@@ -1,0 +1,639 @@
+[
+  {
+    "id_activitat": "A01",
+    "nom_activitat": "Consentiment informat",
+    "id_fase": "S",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Presencial; abans de qualsevol activitat",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "S",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "S",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A04",
+    "nom_activitat": "Avaluació neuropsicològica",
+    "id_fase": "S",
+    "minuts_durada": 75,
+    "grups_consultoris_simultanis": [
+      "NPS",
+      "SALA_NPS"
+    ],
+    "servei": "Neuropsicologia",
+    "restriccio_implicada": "Descans posterior de 15 min",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A05",
+    "nom_activitat": "RM cerebral",
+    "id_fase": "S",
+    "minuts_durada": 50,
+    "grups_consultoris_simultanis": [
+      "RM",
+      "SALA_RM"
+    ],
+    "servei": "Imatge",
+    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A06",
+    "nom_activitat": "PET amiloide",
+    "id_fase": "S",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "PET",
+      "SALA_PET"
+    ],
+    "servei": "Imatge",
+    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A07",
+    "nom_activitat": "PET tau",
+    "id_fase": "S",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "PET",
+      "SALA_PET"
+    ],
+    "servei": "Imatge",
+    "restriccio_implicada": "Opcional; només si acceptat i elegible",
+    "obligatoria": false
+  },
+  {
+    "id_activitat": "A08",
+    "nom_activitat": "Validació elegibilitat / autorització simulada",
+    "id_fase": "S",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "S",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "B",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "B",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A04",
+    "nom_activitat": "Avaluació neuropsicològica",
+    "id_fase": "B",
+    "minuts_durada": 75,
+    "grups_consultoris_simultanis": [
+      "NPS",
+      "SALA_NPS"
+    ],
+    "servei": "Neuropsicologia",
+    "restriccio_implicada": "Descans posterior de 15 min",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A08",
+    "nom_activitat": "Validació elegibilitat / autorització simulada",
+    "id_fase": "B",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A09",
+    "nom_activitat": "Administració i observació simulades",
+    "id_fase": "B",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "CADIRA"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "B",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "W4",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "W4",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A08",
+    "nom_activitat": "Validació elegibilitat / autorització simulada",
+    "id_fase": "W4",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A09",
+    "nom_activitat": "Administració i observació simulades",
+    "id_fase": "W4",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "CADIRA"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "W4",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "W8",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "W8",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A05",
+    "nom_activitat": "RM cerebral",
+    "id_fase": "W8",
+    "minuts_durada": 50,
+    "grups_consultoris_simultanis": [
+      "RM",
+      "SALA_RM"
+    ],
+    "servei": "Imatge",
+    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A08",
+    "nom_activitat": "Validació elegibilitat / autorització simulada",
+    "id_fase": "W8",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A09",
+    "nom_activitat": "Administració i observació simulades",
+    "id_fase": "W8",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "CADIRA"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "W8",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "W12",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "W12",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A04",
+    "nom_activitat": "Avaluació neuropsicològica",
+    "id_fase": "W12",
+    "minuts_durada": 75,
+    "grups_consultoris_simultanis": [
+      "NPS",
+      "SALA_NPS"
+    ],
+    "servei": "Neuropsicologia",
+    "restriccio_implicada": "Descans posterior de 15 min",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A08",
+    "nom_activitat": "Validació elegibilitat / autorització simulada",
+    "id_fase": "W12",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A09",
+    "nom_activitat": "Administració i observació simulades",
+    "id_fase": "W12",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "CADIRA"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "W12",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "W16",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "W16",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A05",
+    "nom_activitat": "RM cerebral",
+    "id_fase": "W16",
+    "minuts_durada": 50,
+    "grups_consultoris_simultanis": [
+      "RM",
+      "SALA_RM"
+    ],
+    "servei": "Imatge",
+    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A08",
+    "nom_activitat": "Validació elegibilitat / autorització simulada",
+    "id_fase": "W16",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A09",
+    "nom_activitat": "Administració i observació simulades",
+    "id_fase": "W16",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "CADIRA"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "W16",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "W20",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "W20",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A08",
+    "nom_activitat": "Validació elegibilitat / autorització simulada",
+    "id_fase": "W20",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A09",
+    "nom_activitat": "Administració i observació simulades",
+    "id_fase": "W20",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "CADIRA"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "W20",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A02",
+    "nom_activitat": "Visita neurològica i revisió clínica",
+    "id_fase": "W24",
+    "minuts_durada": 45,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "AE i medicació concomitant a partir de B",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A03",
+    "nom_activitat": "Constants i extracció",
+    "id_fase": "W24",
+    "minuts_durada": 30,
+    "grups_consultoris_simultanis": [
+      "ENF",
+      "BOX"
+    ],
+    "servei": "Infermeria",
+    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A04",
+    "nom_activitat": "Avaluació neuropsicològica",
+    "id_fase": "W24",
+    "minuts_durada": 75,
+    "grups_consultoris_simultanis": [
+      "NPS",
+      "SALA_NPS"
+    ],
+    "servei": "Neuropsicologia",
+    "restriccio_implicada": "Descans posterior de 15 min",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A05",
+    "nom_activitat": "RM cerebral",
+    "id_fase": "W24",
+    "minuts_durada": 50,
+    "grups_consultoris_simultanis": [
+      "RM",
+      "SALA_RM"
+    ],
+    "servei": "Imatge",
+    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior",
+    "obligatoria": true
+  },
+  {
+    "id_activitat": "A07",
+    "nom_activitat": "PET tau",
+    "id_fase": "W24",
+    "minuts_durada": 120,
+    "grups_consultoris_simultanis": [
+      "PET",
+      "SALA_PET"
+    ],
+    "servei": "Imatge",
+    "restriccio_implicada": "Opcional; només si acceptat i elegible",
+    "obligatoria": false
+  },
+  {
+    "id_activitat": "A10",
+    "nom_activitat": "Tancament de visita i revisió",
+    "id_fase": "W24",
+    "minuts_durada": 20,
+    "grups_consultoris_simultanis": [
+      "NEU",
+      "CONS"
+    ],
+    "servei": "Neurologia",
+    "restriccio_implicada": "Última activitat obligatòria de la visita",
+    "obligatoria": true
+  }
+]

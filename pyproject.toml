@@ -1,0 +1,24 @@
+[project]
+name = "neuro-ruta-02"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Danae", email = "danae.canillas@dataspurs.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "openpyxl>=3.1.5",
+    "ortools>=9.15.6755",
+    "pandas>=3.1.2",
+    "streamlit>=1.68.0",
+]
+
+[project.scripts]
+neuro-ruta-02 = "neuro_ruta_02:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"

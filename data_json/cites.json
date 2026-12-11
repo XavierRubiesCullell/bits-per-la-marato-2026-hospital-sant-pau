@@ -1,0 +1,26 @@
+[
+  {
+    "id_consultori": "NEU01;CON01",
+    "id_pacient": "P001",
+    "id_activitat": "A01",
+    "dia": "2027-02-01",
+    "hora_inici": "09:00",
+    "hora_fi": "09:30",
+    "observacions": "Cita inicial AP001 (CONFIRMED)",
+    "id_cita": "AP001",
+    "id_fase": "S",
+    "estat": "CONFIRMED"
+  },
+  {
+    "id_consultori": "RM01;RM_SALA",
+    "id_pacient": "P001",
+    "id_activitat": "A05",
+    "dia": "2027-02-02",
+    "hora_inici": "09:00",
+    "hora_fi": "09:50",
+    "observacions": "Cita inicial AP002 (CONFIRMED)",
+    "id_cita": "AP002",
+    "id_fase": "S",
+    "estat": "CONFIRMED"
+  }
+]

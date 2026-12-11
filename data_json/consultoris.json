@@ -1,0 +1,542 @@
+[
+  {
+    "id_consultori": "NEU01",
+    "id_grup_consultoris": "NEU",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Neurologia 1",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "NEU02",
+    "id_grup_consultoris": "NEU",
+    "dies_setmana_disponibles": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "09:00",
+    "hora_final": "15:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Neurologia 2",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "NPS01",
+    "id_grup_consultoris": "NPS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "09:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Neuropsicologia 1",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "NPS02",
+    "id_grup_consultoris": "NPS",
+    "dies_setmana_disponibles": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "13:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Neuropsicologia 2",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "INF01",
+    "id_grup_consultoris": "ENF",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Infermeria 1",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "INF02",
+    "id_grup_consultoris": "ENF",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Infermeria 2",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "PET01",
+    "id_grup_consultoris": "PET",
+    "dies_setmana_disponibles": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Equip i personal PET",
+    "edifici": "B",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "RM01",
+    "id_grup_consultoris": "RM",
+    "dies_setmana_disponibles": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Equip i personal RM",
+    "edifici": "B",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "CON01",
+    "id_grup_consultoris": "CONS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "16:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Consulta 1",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "CON02",
+    "id_grup_consultoris": "CONS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "16:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Consulta 2",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "NPSALA01",
+    "id_grup_consultoris": "SALA_NPS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Sala neuropsicologia 1",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "NPSALA02",
+    "id_grup_consultoris": "SALA_NPS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Sala neuropsicologia 2",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "BOX01",
+    "id_grup_consultoris": "BOX",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Box infermeria 1",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "BOX02",
+    "id_grup_consultoris": "BOX",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Box infermeria 2",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "CAD01",
+    "id_grup_consultoris": "CADIRA",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Cadira infusió 1",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "CAD02",
+    "id_grup_consultoris": "CADIRA",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Cadira infusió 2",
+    "edifici": "A",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "PET_SALA",
+    "id_grup_consultoris": "SALA_PET",
+    "dies_setmana_disponibles": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Sala PET",
+    "edifici": "B",
+    "capacitat": 1
+  },
+  {
+    "id_consultori": "RM_SALA",
+    "id_grup_consultoris": "SALA_RM",
+    "dies_setmana_disponibles": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00",
+    "dates_tancament": [
+      "2027-01-01",
+      "2027-01-06",
+      "2027-03-26",
+      "2027-03-29",
+      "2027-06-24",
+      "2027-09-24",
+      "2027-12-06",
+      "2027-12-08",
+      "2027-12-24",
+      "2027-12-31"
+    ],
+    "nom": "Sala RM",
+    "edifici": "B",
+    "capacitat": 1
+  }
+]
