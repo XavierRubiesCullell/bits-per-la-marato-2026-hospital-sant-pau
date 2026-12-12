@@ -7,12 +7,24 @@ from src.scheduler import resoldre_pacient_unic
 
 
 def main() -> None:
-    plan = resoldre_pacient_unic("P001")
-    for cita in plan:
+    res = resoldre_pacient_unic("P001")
+    dia_anterior = None
+    for cita in res["cites"]:
+        if cita["dia"] != dia_anterior:
+            if dia_anterior is not None:
+                print("-" * 92)
+            dia_anterior = cita["dia"]
         print(
-            f"{cita['dia']} | {cita['hora_inici']}-{cita['hora_fi']} | "
-            f"Fase {cita['fase_id']:3s} | {cita['activitat_id']} ({cita['nom_activitat'][:28]:28s}) | "
+            f"{cita['dia']} | {cita['hora_inici']}-{cita['hora_fi']} ({cita['durada_min']:3d}m) | "
+            f"Fase {cita['fase_id']:3s} | {cita['activitat_id']} ({cita['nom_activitat'][:26]:26s}) | "
             f"Recursos: {cita['recursos']}"
+        )
+
+    print("\n=== FITES D'INFORME (sense consum de recursos) ===")
+    for fita in res["fites_informe"]:
+        print(
+            f"{fita['dia']} | {fita['hora_disponible']} | Fase {fita['fase_id']:3s} | "
+            f"{fita['id_fita']} (origen: {fita['activitat_origen']})"
         )
 
 

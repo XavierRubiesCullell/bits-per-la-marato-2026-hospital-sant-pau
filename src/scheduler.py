@@ -1,4 +1,5 @@
 from __future__ import annotations
+from dataclasses import dataclass
 from datetime import datetime
 from typing import List, Dict, Tuple, Any
 import json
@@ -10,16 +11,53 @@ from src.utils import resol_ruta, data_a_int, int_a_data, min_to_hhmm
 
 ORDRE_FASES = ["S", "B", "W4", "W8", "W12", "W16", "W20", "W24"]
 
+# Hora (minuts des de mitjanit) en què un informe se suposa disponible (08:00, R09)
+MINUT_INFORME_DISPONIBLE = 8 * 60
+
+
+@dataclass(frozen=True)
+class FitaInforme:
+    """Disponibilitat del resultat/informe d'una prova.
+
+    No consumeix sala, personal ni temps actiu del pacient: és una fita de
+    dependència que s'allibera a les 08:00 de D + dies_retard (R04, R05, R09).
+    """
+    id_fita: str
+    id_fase: str
+    id_activitat_origen: str
+    dies_retard: int
+    minut_disponible: int = MINUT_INFORME_DISPONIBLE
+
+
+def _fites_informe_protocol() -> List[FitaInforme]:
+    """Fites d'informe que defineix el protocol (R04, R05, R09).
+
+    - Selecció (S): A03 (D+2), A05 (D+1), A06 (D+1) abans d'A08.
+    - Seguiment W8 i W16: A05 (D+1) abans d'A08.
+    """
+    return [
+        FitaInforme("INF_S_A03", "S", "A03", dies_retard=2),
+        FitaInforme("INF_S_A05", "S", "A05", dies_retard=1),
+        FitaInforme("INF_S_A06", "S", "A06", dies_retard=1),
+        FitaInforme("INF_W8_A05", "W8", "A05", dies_retard=1),
+        FitaInforme("INF_W16_A05", "W16", "A05", dies_retard=1),
+    ]
+
 
 def resoldre_pacient_unic(
     id_pacient_obj: str = "P001",
     data_dir: str = "data/processed",
     forats: List[ForatValid] | None = None,
-) -> List[Dict[str, Any]]:
+) -> Dict[str, List[Dict[str, Any]]]:
     """
-    PAS 1 + PAS 2:
-    Defineix l'espai de solucions i les restriccions dures (R01-R12)
-    per a un sol pacient, sense funció objectiu (cerca de factibilitat).
+    Resol la planificació d'un sol pacient amb:
+      1. Un espai de solucions a partir dels forats vàlids.
+      2. Fites d'informe explícites (FitaInforme) desacoblades de recursos i sales.
+      3. Les restriccions dures R01-R12 (sense funció objectiu: cerca factible).
+
+    Retorna un diccionari amb:
+      - 'cites': activitats amb els seus recursos.
+      - 'fites_informe': moments en què un informe queda disponible.
     """
     pacients = carregar_json(Pacient, f"{resol_ruta(data_dir)}/pacients.json")
     protocols = carregar_json(Protocol, f"{resol_ruta(data_dir)}/protocols.json")
@@ -115,6 +153,23 @@ def resoldre_pacient_unic(
 
         model.AddExactlyOne(bools_tasca)
 
+    # --- Fites d'informe: variables de disponibilitat (sense sala ni temps actiu) ---
+    fites_protocol = _fites_informe_protocol()
+    dia_fita_var: Dict[str, cp_model.IntVar] = {}
+    min_fita_var: Dict[str, cp_model.IntVar] = {}
+
+    for fita in fites_protocol:
+        clau_origen = (fita.id_fase, fita.id_activitat_origen)
+        if clau_origen not in dia_var:
+            continue
+        df_v = model.NewIntVar(0, 400, f"dia_{fita.id_fita}")
+        mf_v = model.NewIntVar(0, 1440, f"min_{fita.id_fita}")
+        # L'informe queda disponible a D + dies_retard a les 08:00 (R09)
+        model.Add(df_v == dia_var[clau_origen] + fita.dies_retard)
+        model.Add(mf_v == fita.minut_disponible)
+        dia_fita_var[fita.id_fita] = df_v
+        min_fita_var[fita.id_fita] = mf_v
+
     # =========================================================================
     # PAS 2: RESTRICCIONS DURES (R01 - R12)
     # =========================================================================
@@ -150,25 +205,27 @@ def resoldre_pacient_unic(
                 model.Add(dia_var[(f_t, a_t)] != dia_tancament).OnlyEnforceIf(mateix_dia_f.Not())
                 model.Add(inici_var[(f_t, a_t)] >= fi_tancament).OnlyEnforceIf(mateix_dia_f)
 
-    # Funció auxiliar per imposar: tasca A acaba abans que comenci tasca B
-    def _precedencia_estricta(t_abans: Tuple[str, str], t_despres: Tuple[str, str], dies_retard: int = 0):
+    # Funció auxiliar per imposar: tasca A acaba abans que comenci tasca B (mateix dia o posteriors)
+    def _precedencia_estricta(t_abans: Tuple[str, str], t_despres: Tuple[str, str]):
         if t_abans not in dia_var or t_despres not in dia_var:
             return
-        if dies_retard > 0:
-            # Informes disponibles a les 08:00 (minut 480) de D + dies_retard (R04, R05, R09)
-            model.Add(dia_var[t_despres] >= dia_var[t_abans] + dies_retard)
-            es_dia_exacte_informe = model.NewBoolVar(f"inf_{t_abans}_{t_despres}")
-            model.Add(dia_var[t_despres] == dia_var[t_abans] + dies_retard).OnlyEnforceIf(es_dia_exacte_informe)
-            model.Add(dia_var[t_despres] != dia_var[t_abans] + dies_retard).OnlyEnforceIf(es_dia_exacte_informe.Not())
-            model.Add(inici_var[t_despres] >= 480).OnlyEnforceIf(es_dia_exacte_informe)
-        else:
-            model.Add(dia_var[t_despres] >= dia_var[t_abans])
-            mateix_d = model.NewBoolVar(f"prec_{t_abans}_{t_despres}")
-            model.Add(dia_var[t_despres] == dia_var[t_abans]).OnlyEnforceIf(mateix_d)
-            model.Add(dia_var[t_despres] != dia_var[t_abans]).OnlyEnforceIf(mateix_d.Not())
-            model.Add(inici_var[t_despres] >= fi_var[t_abans]).OnlyEnforceIf(mateix_d)
+        model.Add(dia_var[t_despres] >= dia_var[t_abans])
+        mateix_d = model.NewBoolVar(f"prec_{t_abans}_{t_despres}")
+        model.Add(dia_var[t_despres] == dia_var[t_abans]).OnlyEnforceIf(mateix_d)
+        model.Add(dia_var[t_despres] != dia_var[t_abans]).OnlyEnforceIf(mateix_d.Not())
+        model.Add(inici_var[t_despres] >= fi_var[t_abans]).OnlyEnforceIf(mateix_d)
 
-    # --- R01, R03, R04, R05, R06, R09: Precedències internes i retards d'informes ---
+    # Funció auxiliar per imposar: la tasca B va després que la fita d'informe sigui disponible
+    def _despres_de_fita(id_fita: str, t_despres: Tuple[str, str]):
+        if id_fita not in dia_fita_var or t_despres not in dia_var:
+            return
+        model.Add(dia_var[t_despres] >= dia_fita_var[id_fita])
+        mateix_d_fita = model.NewBoolVar(f"fita_{id_fita}_{t_despres}")
+        model.Add(dia_var[t_despres] == dia_fita_var[id_fita]).OnlyEnforceIf(mateix_d_fita)
+        model.Add(dia_var[t_despres] != dia_fita_var[id_fita]).OnlyEnforceIf(mateix_d_fita.Not())
+        model.Add(inici_var[t_despres] >= min_fita_var[id_fita]).OnlyEnforceIf(mateix_d_fita)
+
+    # --- R01, R03, R04, R05, R06, R09: Precedències internes i dependències de fites ---
     for f_id in fases_actives:
         acts_fase = [a for (f, a, _) in tasques if f == f_id]
 
@@ -176,29 +233,29 @@ def resoldre_pacient_unic(
         if f_id == "S" and "A01" in acts_fase:
             for a_altra in acts_fase:
                 if a_altra != "A01":
-                    _precedencia_estricta(("S", "A01"), ("S", a_altra), dies_retard=0)
+                    _precedencia_estricta(("S", "A01"), ("S", a_altra))
 
         # R03: A03 abans d'A02 en cada visita
         if "A03" in acts_fase and "A02" in acts_fase:
-            _precedencia_estricta((f_id, "A03"), (f_id, "A02"), dies_retard=0)
+            _precedencia_estricta((f_id, "A03"), (f_id, "A02"))
 
-        # R03, R04, R05, R09: Validació A08 després d'A02 i resultats requerits
+        # R03, R04, R05, R09: Validació A08 després d'A02 i de les fites d'informe requerides
         if "A08" in acts_fase:
-            _precedencia_estricta((f_id, "A02"), (f_id, "A08"), dies_retard=0)
+            _precedencia_estricta((f_id, "A02"), (f_id, "A08"))
             if f_id == "S":
-                # A Selecció: informes A03 (D+2), A05 (D+1), A06 (D+1) abans d'A08
-                _precedencia_estricta(("S", "A03"), ("S", "A08"), dies_retard=2)
-                _precedencia_estricta(("S", "A05"), ("S", "A08"), dies_retard=1)
-                _precedencia_estricta(("S", "A06"), ("S", "A08"), dies_retard=1)
+                # A Selecció: A08 després dels informes d'A03 (D+2), A05 (D+1) i A06 (D+1)
+                _despres_de_fita("INF_S_A03", ("S", "A08"))
+                _despres_de_fita("INF_S_A05", ("S", "A08"))
+                _despres_de_fita("INF_S_A06", ("S", "A08"))
             else:
-                # A B..W20: A03 sense informe, però RM a W8 i W16 amb informe D+1 abans d'A08
-                _precedencia_estricta((f_id, "A03"), (f_id, "A08"), dies_retard=0)
+                # A B..W20: A03 sense informe; RM a W8 i W16 amb informe D+1 abans d'A08
+                _precedencia_estricta((f_id, "A03"), (f_id, "A08"))
                 if f_id in ("W8", "W16") and "A05" in acts_fase:
-                    _precedencia_estricta((f_id, "A05"), (f_id, "A08"), dies_retard=1)
+                    _despres_de_fita(f"INF_{f_id}_A05", (f_id, "A08"))
 
         # R05: Administració A09 després d'A08
         if "A09" in acts_fase and "A08" in acts_fase:
-            _precedencia_estricta((f_id, "A08"), (f_id, "A09"), dies_retard=0)
+            _precedencia_estricta((f_id, "A08"), (f_id, "A09"))
 
         # R06: PET amiloide (A06) i PET tau (A07) en dies diferents
         if "A06" in acts_fase and "A07" in acts_fase:
@@ -208,7 +265,7 @@ def resoldre_pacient_unic(
         if "A10" in acts_fase:
             for a_altra in acts_fase:
                 if a_altra != "A10":
-                    _precedencia_estricta((f_id, a_altra), (f_id, "A10"), dies_retard=0)
+                    _precedencia_estricta((f_id, a_altra), (f_id, "A10"))
 
     # --- R08: No solapament del pacient, descans post-A04 (15m), trasllat (5m o 15m) i límit actiu diari ---
     for i in range(len(tasques)):
@@ -267,7 +324,7 @@ def resoldre_pacient_unic(
 
     print(f"Estat del solver per a {id_pacient_obj}: {solver.StatusName(status)}")
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        return []
+        return {"cites": [], "fites_informe": []}
 
     print(f"Dia D0 assignat: {int_a_data(solver.Value(d0_var))}\n")
 
@@ -280,6 +337,7 @@ def resoldre_pacient_unic(
 
         cand_escollit = next(cand for b, cand in seleccio_forats[clau] if solver.Value(b) == 1)
         agenda.append({
+            "tipus": "ACTIVITAT",
             "pacient_id": id_pacient_obj,
             "fase_id": f_id,
             "activitat_id": a_id,
@@ -291,15 +349,43 @@ def resoldre_pacient_unic(
             "recursos": cand_escollit.recursos_assignats,
         })
 
+    fites_resoltes: List[Dict[str, Any]] = []
+    for fita in fites_protocol:
+        if fita.id_fita in dia_fita_var:
+            fites_resoltes.append({
+                "tipus": "FITA_INFORME",
+                "id_fita": fita.id_fita,
+                "pacient_id": id_pacient_obj,
+                "fase_id": fita.id_fase,
+                "activitat_origen": fita.id_activitat_origen,
+                "dia": int_a_data(solver.Value(dia_fita_var[fita.id_fita])),
+                "hora_disponible": min_to_hhmm(solver.Value(min_fita_var[fita.id_fita])),
+                "durada_min": 0,
+                "recursos": [],
+            })
+
     agenda.sort(key=lambda x: (x["dia"], x["hora_inici"]))
-    return agenda
+    fites_resoltes.sort(key=lambda x: (x["dia"], x["hora_disponible"]))
+    return {"cites": agenda, "fites_informe": fites_resoltes}
 
 
 if __name__ == "__main__":
-    plan = resoldre_pacient_unic("P001")
-    for cita in plan:
+    res = resoldre_pacient_unic("P001")
+    dia_anterior = None
+    for cita in res["cites"]:
+        if cita["dia"] != dia_anterior:
+            if dia_anterior is not None:
+                print("-" * 92)
+            dia_anterior = cita["dia"]
         print(
-            f"{cita['dia']} | {cita['hora_inici']}-{cita['hora_fi']} | "
-            f"Fase {cita['fase_id']:3s} | {cita['activitat_id']} ({cita['nom_activitat'][:28]:28s}) | "
+            f"{cita['dia']} | {cita['hora_inici']}-{cita['hora_fi']} ({cita['durada_min']:3d}m) | "
+            f"Fase {cita['fase_id']:3s} | {cita['activitat_id']} ({cita['nom_activitat'][:26]:26s}) | "
             f"Recursos: {cita['recursos']}"
+        )
+
+    print("\n=== FITES D'INFORME (sense consum de recursos) ===")
+    for fita in res["fites_informe"]:
+        print(
+            f"{fita['dia']} | {fita['hora_disponible']} | Fase {fita['fase_id']:3s} | "
+            f"{fita['id_fita']} (origen: {fita['activitat_origen']})"
         )
