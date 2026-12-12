@@ -28,7 +28,7 @@ complicat, per això ho resolem amb un planificador.
 
 ```
 data/
-  raw/          Excel d'entrada i fites_informe.yaml
+  raw/          Excel d'entrada i informes.yaml
   processed/    JSONs generats
 notebooks/      Exploració i gràfics
 plots/          Gràfics exportats

@@ -16,13 +16,13 @@ MINUT_INFORME_DISPONIBLE = 8 * 60
 
 
 @dataclass(frozen=True)
-class FitaInforme:
+class Informe:
     """Disponibilitat del resultat/informe d'una prova.
 
-    No consumeix sala, personal ni temps actiu del pacient: és una fita de
-    dependència que s'allibera a les 08:00 de D + dies_retard (R04, R05, R09).
+    No consumeix sala, personal ni temps actiu del pacient: és una dependència
+    que s'allibera a les 08:00 de D + dies_retard (R04, R05, R09).
     """
-    id_fita: str
+    id_informe: str
     id_fase: str
     id_activitat_origen: str
     dies_retard: int
@@ -30,25 +30,25 @@ class FitaInforme:
     minut_disponible: int = MINUT_INFORME_DISPONIBLE
 
 
-def carregar_fites_informe(data_dir: str) -> List[FitaInforme]:
-    """Construeix les fites a partir de `fites_informe.json` (derivat de
-    data/raw/fites_informe.yaml per generar_dades)."""
-    ruta = f"{resol_ruta(data_dir)}/fites_informe.json"
+def carregar_informes(data_dir: str) -> List[Informe]:
+    """Construeix els informes a partir de `informes.json` (derivat de
+    data/raw/informes.yaml per generar_dades)."""
+    ruta = f"{resol_ruta(data_dir)}/informes.json"
     with open(ruta, "r", encoding="utf-8") as f:
         dades = json.load(f)
-    fites: List[FitaInforme] = []
+    informes: List[Informe] = []
     for d in dades:
         consumidors = tuple(d.get("consumidors", []))
-        fites.append(
-            FitaInforme(
-                id_fita=f"INF_{d['fase']}_{d['origen']}",
+        informes.append(
+            Informe(
+                id_informe=f"INF_{d['fase']}_{d['origen']}",
                 id_fase=d["fase"],
                 id_activitat_origen=d["origen"],
                 dies_retard=int(d["dies_retard"]),
                 consumidors=consumidors,
             )
         )
-    return fites
+    return informes
 
 
 def resoldre_pacient_unic(
@@ -59,12 +59,12 @@ def resoldre_pacient_unic(
     """
     Resol la planificació d'un sol pacient amb:
       1. Un espai de solucions a partir dels forats vàlids.
-      2. Fites d'informe explícites (FitaInforme) desacoblades de recursos i sales.
+      2. Informes explícits (Informe) desacoblats de recursos i sales.
       3. Les restriccions dures R01-R12 (sense funció objectiu: cerca factible).
 
     Retorna un diccionari amb:
       - 'cites': activitats amb els seus recursos.
-      - 'fites_informe': moments en què un informe queda disponible.
+      - 'informes': moments en què un informe queda disponible.
     """
     pacients = carregar_json(Pacient, f"{resol_ruta(data_dir)}/pacients.json")
     protocols = carregar_json(Protocol, f"{resol_ruta(data_dir)}/protocols.json")
@@ -160,22 +160,22 @@ def resoldre_pacient_unic(
 
         model.AddExactlyOne(bools_tasca)
 
-    # --- Fites d'informe: variables de disponibilitat (sense sala ni temps actiu) ---
-    fites_protocol = carregar_fites_informe(data_dir)
-    dia_fita_var: Dict[str, cp_model.IntVar] = {}
-    min_fita_var: Dict[str, cp_model.IntVar] = {}
+    # --- Informes: variables de disponibilitat (sense sala ni temps actiu) ---
+    informes_protocol = carregar_informes(data_dir)
+    dia_informe_var: Dict[str, cp_model.IntVar] = {}
+    min_informe_var: Dict[str, cp_model.IntVar] = {}
 
-    for fita in fites_protocol:
-        clau_origen = (fita.id_fase, fita.id_activitat_origen)
+    for informe in informes_protocol:
+        clau_origen = (informe.id_fase, informe.id_activitat_origen)
         if clau_origen not in dia_var:
             continue
-        df_v = model.NewIntVar(0, 400, f"dia_{fita.id_fita}")
-        mf_v = model.NewIntVar(0, 1440, f"min_{fita.id_fita}")
+        df_v = model.NewIntVar(0, 400, f"dia_{informe.id_informe}")
+        mf_v = model.NewIntVar(0, 1440, f"min_{informe.id_informe}")
         # L'informe queda disponible a D + dies_retard a les 08:00 (R09)
-        model.Add(df_v == dia_var[clau_origen] + fita.dies_retard)
-        model.Add(mf_v == fita.minut_disponible)
-        dia_fita_var[fita.id_fita] = df_v
-        min_fita_var[fita.id_fita] = mf_v
+        model.Add(df_v == dia_var[clau_origen] + informe.dies_retard)
+        model.Add(mf_v == informe.minut_disponible)
+        dia_informe_var[informe.id_informe] = df_v
+        min_informe_var[informe.id_informe] = mf_v
 
     # =========================================================================
     # PAS 2: RESTRICCIONS DURES (R01 - R12)
@@ -222,17 +222,17 @@ def resoldre_pacient_unic(
         model.Add(dia_var[t_despres] != dia_var[t_abans]).OnlyEnforceIf(mateix_d.Not())
         model.Add(inici_var[t_despres] >= fi_var[t_abans]).OnlyEnforceIf(mateix_d)
 
-    # Funció auxiliar per imposar: la tasca B va després que la fita d'informe sigui disponible
-    def _despres_de_fita(id_fita: str, t_despres: Tuple[str, str]):
-        if id_fita not in dia_fita_var or t_despres not in dia_var:
+    # Funció auxiliar per imposar: la tasca B va després que l'informe sigui disponible
+    def _despres_de_informe(id_informe: str, t_despres: Tuple[str, str]):
+        if id_informe not in dia_informe_var or t_despres not in dia_var:
             return
-        model.Add(dia_var[t_despres] >= dia_fita_var[id_fita])
-        mateix_d_fita = model.NewBoolVar(f"fita_{id_fita}_{t_despres}")
-        model.Add(dia_var[t_despres] == dia_fita_var[id_fita]).OnlyEnforceIf(mateix_d_fita)
-        model.Add(dia_var[t_despres] != dia_fita_var[id_fita]).OnlyEnforceIf(mateix_d_fita.Not())
-        model.Add(inici_var[t_despres] >= min_fita_var[id_fita]).OnlyEnforceIf(mateix_d_fita)
+        model.Add(dia_var[t_despres] >= dia_informe_var[id_informe])
+        mateix_d_informe = model.NewBoolVar(f"informe_{id_informe}_{t_despres}")
+        model.Add(dia_var[t_despres] == dia_informe_var[id_informe]).OnlyEnforceIf(mateix_d_informe)
+        model.Add(dia_var[t_despres] != dia_informe_var[id_informe]).OnlyEnforceIf(mateix_d_informe.Not())
+        model.Add(inici_var[t_despres] >= min_informe_var[id_informe]).OnlyEnforceIf(mateix_d_informe)
 
-    # --- R01, R03, R04, R05, R06, R09: Precedències internes i dependències de fites ---
+    # --- R01, R03, R04, R05, R06, R09: Precedències internes i dependències d'informes ---
     for f_id in fases_actives:
         acts_fase = [a for (f, a, _) in tasques if f == f_id]
 
@@ -250,7 +250,7 @@ def resoldre_pacient_unic(
         if "A08" in acts_fase:
             _precedencia_estricta((f_id, "A02"), (f_id, "A08"))
             # A les fases sense informe d'A08 (B..W20 excepte W8/W16), A03 ja ha de precedir
-            if f_id not in [f.id_fase for f in fites_protocol]:
+            if f_id not in [i.id_fase for i in informes_protocol]:
                 _precedencia_estricta((f_id, "A03"), (f_id, "A08"))
 
         # R05: Administració A09 després d'A08
@@ -267,11 +267,11 @@ def resoldre_pacient_unic(
                 if a_altra != "A10":
                     _precedencia_estricta((f_id, a_altra), (f_id, "A10"))
 
-    # --- Dependències de fites d'informe (R04, R05, R09) ---
+    # --- Dependències d'informes (R04, R05, R09) ---
     # Cada consumidor declarat al YAML ha d'anar després que el seu informe sigui disponible.
-    for fita in fites_protocol:
-        for consumidor in fita.consumidors:
-            _despres_de_fita(fita.id_fita, (fita.id_fase, consumidor))
+    for informe in informes_protocol:
+        for consumidor in informe.consumidors:
+            _despres_de_informe(informe.id_informe, (informe.id_fase, consumidor))
 
     # --- R08: No solapament del pacient, descans post-A04 (15m), trasllat (5m o 15m) i límit actiu diari ---
     for i in range(len(tasques)):
@@ -355,24 +355,24 @@ def resoldre_pacient_unic(
             "recursos": cand_escollit.recursos_assignats,
         })
 
-    fites_resoltes: List[Dict[str, Any]] = []
-    for fita in fites_protocol:
-        if fita.id_fita in dia_fita_var:
-            fites_resoltes.append({
-                "tipus": "FITA_INFORME",
-                "id_fita": fita.id_fita,
+    informes_resolts: List[Dict[str, Any]] = []
+    for informe in informes_protocol:
+        if informe.id_informe in dia_informe_var:
+            informes_resolts.append({
+                "tipus": "INFORME",
+                "id_informe": informe.id_informe,
                 "pacient_id": id_pacient_obj,
-                "fase_id": fita.id_fase,
-                "activitat_origen": fita.id_activitat_origen,
-                "dia": int_a_data(solver.Value(dia_fita_var[fita.id_fita])),
-                "hora_disponible": min_to_hhmm(solver.Value(min_fita_var[fita.id_fita])),
+                "fase_id": informe.id_fase,
+                "activitat_origen": informe.id_activitat_origen,
+                "dia": int_a_data(solver.Value(dia_informe_var[informe.id_informe])),
+                "hora_disponible": min_to_hhmm(solver.Value(min_informe_var[informe.id_informe])),
                 "durada_min": 0,
                 "recursos": [],
             })
 
     agenda.sort(key=lambda x: (x["dia"], x["hora_inici"]))
-    fites_resoltes.sort(key=lambda x: (x["dia"], x["hora_disponible"]))
-    return {"cites": agenda, "fites_informe": fites_resoltes}
+    informes_resolts.sort(key=lambda x: (x["dia"], x["hora_disponible"]))
+    return {"cites": agenda, "informes": informes_resolts}
 
 
 if __name__ == "__main__":
@@ -389,9 +389,9 @@ if __name__ == "__main__":
             f"Recursos: {cita['recursos']}"
         )
 
-    print("\n=== FITES D'INFORME (sense consum de recursos) ===")
-    for fita in res["fites_informe"]:
+    print("\n=== INFORMES (sense consum de recursos) ===")
+    for informe in res["informes"]:
         print(
-            f"{fita['dia']} | {fita['hora_disponible']} | Fase {fita['fase_id']:3s} | "
-            f"{fita['id_fita']} (origen: {fita['activitat_origen']})"
+            f"{informe['dia']} | {informe['hora_disponible']} | Fase {informe['fase_id']:3s} | "
+            f"{informe['id_informe']} (origen: {informe['activitat_origen']})"
         )

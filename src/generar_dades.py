@@ -18,12 +18,12 @@ from src.models import (
 from src.utils import resol_ruta, iso_days_to_bool_list, str_to_bool, llegir_taula
 
 
-def carregar_fites(base_dir: str = "data/raw") -> List[Dict]:
-    """Llegeix les fites d'informe del YAML (font única de relacions origen→consumidor)."""
-    ruta = os.path.join(resol_ruta(base_dir), "fites_informe.yaml")
+def carregar_informes(base_dir: str = "data/raw") -> List[Dict]:
+    """Llegeix els informes del YAML (font única de relacions origen→consumidor)."""
+    ruta = os.path.join(resol_ruta(base_dir), "informes.yaml")
     with open(ruta, "r", encoding="utf-8") as f:
         contingut = yaml.safe_load(f) or {}
-    return contingut.get("fites", [])
+    return contingut.get("informes", [])
 
 
 def carregar_i_generar_objectes(
@@ -113,15 +113,17 @@ def carregar_i_generar_objectes(
     llista_fase: List[Fase] = []
     llista_activitat_per_fase: List[Activitat] = []
 
-    # Fites d'informe: relacions origen -> consumidors per fase (R04, R05, R09)
-    fites = carregar_fites(base_dir)
-    resultat_requerit_per: Dict[tuple, List[str]] = {}   # (fase, origen) -> consumidors
-    requereix_resultats_de: Dict[tuple, List[str]] = {}  # (fase, consumidor) -> orígens
-    for fita in fites:
-        fase, origen = fita["fase"], fita["origen"]
-        consumidors = list(fita.get("consumidors", []))
-        resultat_requerit_per.setdefault((fase, origen), []).extend(consumidors)
+    # Informes: relacions origen -> consumidors per fase (R04, R05, R09)
+    informes = carregar_informes(base_dir)
+    resultat_requerit_per: Dict[tuple, Dict[str, int]] = {}  # (fase, origen) -> {consumidor: dies_retard}
+    requereix_resultats_de: Dict[tuple, List[str]] = {}       # (fase, consumidor) -> orígens
+    for informe in informes:
+        fase, origen = informe["fase"], informe["origen"]
+        dies_retard = int(informe["dies_retard"])
+        consumidors = list(informe.get("consumidors", []))
+        per_origen = resultat_requerit_per.setdefault((fase, origen), {})
         for consumidor in consumidors:
+            per_origen[consumidor] = dies_retard
             requereix_resultats_de.setdefault((fase, consumidor), []).append(origen)
 
     for _, v_row in df_visites.iterrows():
@@ -140,7 +142,7 @@ def carregar_i_generar_objectes(
                         minuts_durada=base["minuts_durada"],
                         grups_consultoris_simultanis=list(base["grups_consultoris_simultanis"]),
                         servei=base["servei"],
-                        resultat_requerit_per=list(resultat_requerit_per.get((v_id, act_id), [])),
+                        resultat_requerit_per=dict(resultat_requerit_per.get((v_id, act_id), {})),
                         requereix_resultats_de=list(requereix_resultats_de.get((v_id, act_id), [])),
                     )
                     acts_fase.append(act_inst)
@@ -225,8 +227,8 @@ def main():
     desar_json(dades["cites"], str(out_dir / "cites.json"))
     desar_json(dades["bloquejos"], str(out_dir / "bloquejos.json"))
 
-    with open(out_dir / "fites_informe.json", "w", encoding="utf-8") as f:
-        json.dump(carregar_fites("data/raw"), f, indent=2, ensure_ascii=False)
+    with open(out_dir / "informes.json", "w", encoding="utf-8") as f:
+        json.dump(carregar_informes("data/raw"), f, indent=2, ensure_ascii=False)
 
     print(f"JSONs generats correctament a {out_dir}/:")
     for k, v in dades.items():

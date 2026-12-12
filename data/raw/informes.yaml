@@ -1,15 +1,17 @@
-# Fites d'informe del protocol NEURO-RUTA 02.
+# Informes del protocol NEURO-RUTA 02.
 #
 # Cada entrada descriu que l'activitat `origen` d'una fase genera un resultat
-# que queda disponible a les 08:00 de D + dies_retard (dies naturals), i quines
-# activitats de la mateixa fase el necessiten (`consumidors`).
+# que queda disponible a les 08:00 de D + dies_retard (dies naturals). El camp
+# `consumidors` mapeja cada activitat que necessita el resultat amb el retard
+# que li aplica.
 #
 # Aquest fitxer és la font única: `generar_dades.py` l'usa per omplir els camps
-# `resultat_requerit_per` (a l'origen) i `requereix_resultats_de` (al consumidor)
-# de cada Activitat, i per generar `data/processed/fites_informe.json`.
+# `resultat_requerit_per` (a l'origen, dict consumidor->dies_retard) i
+# `requereix_resultats_de` (al consumidor, llista d'orígens) de cada Activitat,
+# i per generar `data/processed/informes.json`.
 #
 # Regles cobertes: R04 (Selecció), R05 (RM a W8/W16), R09 (l'hora del resultat).
-fites:
+informes:
   - fase: S
     origen: A03
     dies_retard: 2

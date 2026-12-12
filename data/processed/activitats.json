@@ -9,7 +9,7 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -22,7 +22,7 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -35,7 +35,7 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -48,7 +48,7 @@
       "SALA_NPS"
     ],
     "servei": "Neuropsicologia",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -61,7 +61,7 @@
       "SALA_RM"
     ],
     "servei": "Imatge",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -74,7 +74,7 @@
       "SALA_PET"
     ],
     "servei": "Imatge",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -87,7 +87,7 @@
       "SALA_PET"
     ],
     "servei": "Imatge",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -100,7 +100,7 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -113,7 +113,7 @@
       "CADIRA"
     ],
     "servei": "Infermeria",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   },
   {
@@ -126,7 +126,7 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "resultat_requerit_per": [],
+    "resultat_requerit_per": {},
     "requereix_resultats_de": []
   }
 ]

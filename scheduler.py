@@ -20,11 +20,11 @@ def main() -> None:
             f"Recursos: {cita['recursos']}"
         )
 
-    print("\n=== FITES D'INFORME (sense consum de recursos) ===")
-    for fita in res["fites_informe"]:
+    print("\n=== INFORMES (sense consum de recursos) ===")
+    for informe in res["informes"]:
         print(
-            f"{fita['dia']} | {fita['hora_disponible']} | Fase {fita['fase_id']:3s} | "
-            f"{fita['id_fita']} (origen: {fita['activitat_origen']})"
+            f"{informe['dia']} | {informe['hora_disponible']} | Fase {informe['fase_id']:3s} | "
+            f"{informe['id_informe']} (origen: {informe['activitat_origen']})"
         )
 
 
