@@ -1290,6 +1290,7 @@ dependencies = [
     { name = "openpyxl" },
     { name = "ortools" },
     { name = "pandas" },
+    { name = "pyyaml" },
     { name = "streamlit" },
 ]
 
@@ -1301,6 +1302,7 @@ requires-dist = [
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "ortools", specifier = ">=9.15.6755" },
     { name = "pandas", specifier = ">=3.1.2" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "streamlit", specifier = ">=1.68.0" },
 ]
 

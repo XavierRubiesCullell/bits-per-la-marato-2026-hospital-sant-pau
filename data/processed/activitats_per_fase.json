@@ -9,7 +9,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Presencial; abans de qualsevol activitat"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -21,7 +22,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -33,7 +35,10 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [
+      "A08"
+    ],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A04",
@@ -45,7 +50,8 @@
       "SALA_NPS"
     ],
     "servei": "Neuropsicologia",
-    "restriccio_implicada": "Descans posterior de 15 min"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A05",
@@ -57,7 +63,10 @@
       "SALA_RM"
     ],
     "servei": "Imatge",
-    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior"
+    "resultat_requerit_per": [
+      "A08"
+    ],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A06",
@@ -69,7 +78,10 @@
       "SALA_PET"
     ],
     "servei": "Imatge",
-    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior"
+    "resultat_requerit_per": [
+      "A08"
+    ],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A07",
@@ -81,7 +93,8 @@
       "SALA_PET"
     ],
     "servei": "Imatge",
-    "restriccio_implicada": "Opcional; només si acceptat i elegible"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A08",
@@ -93,7 +106,12 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": [
+      "A03",
+      "A05",
+      "A06"
+    ]
   },
   {
     "id_activitat": "A10",
@@ -105,7 +123,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -117,7 +136,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -129,7 +149,8 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A04",
@@ -141,7 +162,8 @@
       "SALA_NPS"
     ],
     "servei": "Neuropsicologia",
-    "restriccio_implicada": "Descans posterior de 15 min"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A08",
@@ -153,7 +175,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A09",
@@ -165,7 +188,8 @@
       "CADIRA"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A10",
@@ -177,7 +201,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -189,7 +214,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -201,7 +227,8 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A08",
@@ -213,7 +240,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A09",
@@ -225,7 +253,8 @@
       "CADIRA"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A10",
@@ -237,7 +266,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -249,7 +279,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -261,7 +292,8 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A05",
@@ -273,7 +305,10 @@
       "SALA_RM"
     ],
     "servei": "Imatge",
-    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior"
+    "resultat_requerit_per": [
+      "A08"
+    ],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A08",
@@ -285,7 +320,10 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": [
+      "A05"
+    ]
   },
   {
     "id_activitat": "A09",
@@ -297,7 +335,8 @@
       "CADIRA"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A10",
@@ -309,7 +348,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -321,7 +361,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -333,7 +374,8 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A04",
@@ -345,7 +387,8 @@
       "SALA_NPS"
     ],
     "servei": "Neuropsicologia",
-    "restriccio_implicada": "Descans posterior de 15 min"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A08",
@@ -357,7 +400,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A09",
@@ -369,7 +413,8 @@
       "CADIRA"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A10",
@@ -381,7 +426,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -393,7 +439,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -405,7 +452,8 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A05",
@@ -417,7 +465,10 @@
       "SALA_RM"
     ],
     "servei": "Imatge",
-    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior"
+    "resultat_requerit_per": [
+      "A08"
+    ],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A08",
@@ -429,7 +480,10 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": [
+      "A05"
+    ]
   },
   {
     "id_activitat": "A09",
@@ -441,7 +495,8 @@
       "CADIRA"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A10",
@@ -453,7 +508,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -465,7 +521,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -477,7 +534,8 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A08",
@@ -489,7 +547,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Revisió de resultats; presencial en aquest exercici"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A09",
@@ -501,7 +560,8 @@
       "CADIRA"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Reserva contínua de 120 min; sense dosi ni pauta clínica real"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A10",
@@ -513,7 +573,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A02",
@@ -525,7 +586,8 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "AE i medicació concomitant a partir de B"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A03",
@@ -537,7 +599,8 @@
       "BOX"
     ],
     "servei": "Infermeria",
-    "restriccio_implicada": "Resultat analític simulat a les 08:00 del segon dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A04",
@@ -549,7 +612,8 @@
       "SALA_NPS"
     ],
     "servei": "Neuropsicologia",
-    "restriccio_implicada": "Descans posterior de 15 min"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A05",
@@ -561,7 +625,8 @@
       "SALA_RM"
     ],
     "servei": "Imatge",
-    "restriccio_implicada": "Informe simulat a les 08:00 del dia natural posterior"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A07",
@@ -573,7 +638,8 @@
       "SALA_PET"
     ],
     "servei": "Imatge",
-    "restriccio_implicada": "Opcional; només si acceptat i elegible"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   },
   {
     "id_activitat": "A10",
@@ -585,6 +651,7 @@
       "CONS"
     ],
     "servei": "Neurologia",
-    "restriccio_implicada": "Última activitat obligatòria de la visita"
+    "resultat_requerit_per": [],
+    "requereix_resultats_de": []
   }
 ]

@@ -46,7 +46,8 @@ class Activitat:
     minuts_durada: int
     grups_consultoris_simultanis: List[str]
     servei: str
-    restriccio_implicada: str
+    resultat_requerit_per: List[str] = field(default_factory=list)   # ids d'activitats consumidores dins la fase
+    requereix_resultats_de: List[str] = field(default_factory=list)  # ids d'activitats origen necessàries
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

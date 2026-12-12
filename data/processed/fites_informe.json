@@ -1,0 +1,42 @@
+[
+  {
+    "fase": "S",
+    "origen": "A03",
+    "dies_retard": 2,
+    "consumidors": [
+      "A08"
+    ]
+  },
+  {
+    "fase": "S",
+    "origen": "A05",
+    "dies_retard": 1,
+    "consumidors": [
+      "A08"
+    ]
+  },
+  {
+    "fase": "S",
+    "origen": "A06",
+    "dies_retard": 1,
+    "consumidors": [
+      "A08"
+    ]
+  },
+  {
+    "fase": "W8",
+    "origen": "A05",
+    "dies_retard": 1,
+    "consumidors": [
+      "A08"
+    ]
+  },
+  {
+    "fase": "W16",
+    "origen": "A05",
+    "dies_retard": 1,
+    "consumidors": [
+      "A08"
+    ]
+  }
+]

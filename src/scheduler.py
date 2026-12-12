@@ -26,22 +26,29 @@ class FitaInforme:
     id_fase: str
     id_activitat_origen: str
     dies_retard: int
+    consumidors: Tuple[str, ...] = ()
     minut_disponible: int = MINUT_INFORME_DISPONIBLE
 
 
-def _fites_informe_protocol() -> List[FitaInforme]:
-    """Fites d'informe que defineix el protocol (R04, R05, R09).
-
-    - Selecció (S): A03 (D+2), A05 (D+1), A06 (D+1) abans d'A08.
-    - Seguiment W8 i W16: A05 (D+1) abans d'A08.
-    """
-    return [
-        FitaInforme("INF_S_A03", "S", "A03", dies_retard=2),
-        FitaInforme("INF_S_A05", "S", "A05", dies_retard=1),
-        FitaInforme("INF_S_A06", "S", "A06", dies_retard=1),
-        FitaInforme("INF_W8_A05", "W8", "A05", dies_retard=1),
-        FitaInforme("INF_W16_A05", "W16", "A05", dies_retard=1),
-    ]
+def carregar_fites_informe(data_dir: str) -> List[FitaInforme]:
+    """Construeix les fites a partir de `fites_informe.json` (derivat de
+    data/raw/fites_informe.yaml per generar_dades)."""
+    ruta = f"{resol_ruta(data_dir)}/fites_informe.json"
+    with open(ruta, "r", encoding="utf-8") as f:
+        dades = json.load(f)
+    fites: List[FitaInforme] = []
+    for d in dades:
+        consumidors = tuple(d.get("consumidors", []))
+        fites.append(
+            FitaInforme(
+                id_fita=f"INF_{d['fase']}_{d['origen']}",
+                id_fase=d["fase"],
+                id_activitat_origen=d["origen"],
+                dies_retard=int(d["dies_retard"]),
+                consumidors=consumidors,
+            )
+        )
+    return fites
 
 
 def resoldre_pacient_unic(
@@ -154,7 +161,7 @@ def resoldre_pacient_unic(
         model.AddExactlyOne(bools_tasca)
 
     # --- Fites d'informe: variables de disponibilitat (sense sala ni temps actiu) ---
-    fites_protocol = _fites_informe_protocol()
+    fites_protocol = carregar_fites_informe(data_dir)
     dia_fita_var: Dict[str, cp_model.IntVar] = {}
     min_fita_var: Dict[str, cp_model.IntVar] = {}
 
@@ -239,19 +246,12 @@ def resoldre_pacient_unic(
         if "A03" in acts_fase and "A02" in acts_fase:
             _precedencia_estricta((f_id, "A03"), (f_id, "A02"))
 
-        # R03, R04, R05, R09: Validació A08 després d'A02 i de les fites d'informe requerides
+        # R03, R04, R05, R09: Validació A08 després d'A02
         if "A08" in acts_fase:
             _precedencia_estricta((f_id, "A02"), (f_id, "A08"))
-            if f_id == "S":
-                # A Selecció: A08 després dels informes d'A03 (D+2), A05 (D+1) i A06 (D+1)
-                _despres_de_fita("INF_S_A03", ("S", "A08"))
-                _despres_de_fita("INF_S_A05", ("S", "A08"))
-                _despres_de_fita("INF_S_A06", ("S", "A08"))
-            else:
-                # A B..W20: A03 sense informe; RM a W8 i W16 amb informe D+1 abans d'A08
+            # A les fases sense informe d'A08 (B..W20 excepte W8/W16), A03 ja ha de precedir
+            if f_id not in [f.id_fase for f in fites_protocol]:
                 _precedencia_estricta((f_id, "A03"), (f_id, "A08"))
-                if f_id in ("W8", "W16") and "A05" in acts_fase:
-                    _despres_de_fita(f"INF_{f_id}_A05", (f_id, "A08"))
 
         # R05: Administració A09 després d'A08
         if "A09" in acts_fase and "A08" in acts_fase:
@@ -266,6 +266,12 @@ def resoldre_pacient_unic(
             for a_altra in acts_fase:
                 if a_altra != "A10":
                     _precedencia_estricta((f_id, a_altra), (f_id, "A10"))
+
+    # --- Dependències de fites d'informe (R04, R05, R09) ---
+    # Cada consumidor declarat al YAML ha d'anar després que el seu informe sigui disponible.
+    for fita in fites_protocol:
+        for consumidor in fita.consumidors:
+            _despres_de_fita(fita.id_fita, (fita.id_fase, consumidor))
 
     # --- R08: No solapament del pacient, descans post-A04 (15m), trasllat (5m o 15m) i límit actiu diari ---
     for i in range(len(tasques)):
