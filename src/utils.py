@@ -12,9 +12,18 @@ DATA_BASE = datetime(2027, 1, 1)
 
 
 def resol_ruta(ruta: str) -> str:
-    """Resol una ruta relativa respecte l'arrel del projecte."""
+    """Resol una ruta relativa.
+
+    Si la ruta (o el seu directori, si és un fitxer) ja existeix respecte el
+    directori de treball, es deixa tal qual; si no, es resol respecte l'arrel
+    del projecte. Les rutes absolutes no es toquen.
+    """
     p = Path(ruta)
-    return str(p if p.is_absolute() else ARREL_PROJECTE / p)
+    if p.is_absolute():
+        return str(p)
+    if p.exists() or p.parent.exists():
+        return str(p.resolve())
+    return str(ARREL_PROJECTE / p)
 
 
 def iso_days_to_bool_list(iso_str: str) -> List[bool]:
