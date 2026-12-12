@@ -19,42 +19,8 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [
-      {
-        "id_consultori": "NEU01;CON01",
-        "id_pacient": "P001",
-        "id_activitat": "A01",
-        "dia": "2027-02-01",
-        "hora_inici": "09:00",
-        "hora_fi": "09:30",
-        "observacions": "Cita inicial AP001 (CONFIRMED)"
-      },
-      {
-        "id_consultori": "RM01;RM_SALA",
-        "id_pacient": "P001",
-        "id_activitat": "A05",
-        "dia": "2027-02-02",
-        "hora_inici": "09:00",
-        "hora_fi": "09:50",
-        "observacions": "Cita inicial AP002 (CONFIRMED)"
-      }
-    ],
-    "restriccions_calendari": [
-      {
-        "entitat": "Pacient",
-        "id": "P001",
-        "dia": "2027-02-01",
-        "hora_inici": "09:00",
-        "hora_fi": "09:30"
-      },
-      {
-        "entitat": "Pacient",
-        "id": "P001",
-        "dia": "2027-02-02",
-        "hora_inici": "09:00",
-        "hora_fi": "09:50"
-      }
-    ]
+    "llista_proves_programades": [],
+    "restriccions_calendari": []
   },
   {
     "id_pacient": "P002",

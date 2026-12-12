@@ -61,15 +61,6 @@ def carregar_i_generar_objectes(
     df_disp = _llegir_taula(base_dir, prefix_csv, "disponibilitat_participants", excel_path)
     df_cal = _llegir_taula(base_dir, prefix_csv, "calendaris_2027", excel_path)
 
-    # Cites inicials (pot estar com a CSV o dins l'Excel)
-    try:
-        df_cites = _llegir_taula(base_dir, prefix_csv, "cites_inicials", excel_path)
-    except FileNotFoundError:
-        df_cites = pd.DataFrame(columns=[
-            "appointment_id", "participant_id", "visit_id", "activity_id",
-            "data", "inici", "fi", "resource_ids", "status"
-        ])
-
     # 1. BLOQUEIGS (tancaments generals + franges BUSY/RESERVED dels recursos)
     llista_bloqueig: List[Bloqueig] = []
 
@@ -107,6 +98,7 @@ def carregar_i_generar_objectes(
                 dies_setmana_disponibles=_iso_days_to_bool_list(row["dies_setmana_iso"]),
                 hora_inicial=str(row["inici_habitual"]),
                 hora_final=str(row["fi_habitual"]),
+                edifici=str(row.get("edifici", "")),
             )
         )
 
@@ -176,23 +168,8 @@ def carregar_i_generar_objectes(
 
     protocol = Protocol(id_protocol=id_protocol, llista_fase=llista_fase)
 
-    # 4. CITES INICIALS
+    # 4. CITES INICIALS (cap: no se n'agafen de l'Excel)
     llista_cita: List[Cita] = []
-    cites_per_pacient: Dict[str, List[Cita]] = {}
-
-    for _, row in df_cites.iterrows():
-        p_id = str(row["participant_id"])
-        cita = Cita(
-            id_consultori=str(row["resource_ids"]),
-            id_pacient=p_id,
-            id_activitat=str(row["activity_id"]),
-            dia=str(row["data"])[:10],
-            hora_inici=str(row["inici"]),
-            hora_fi=str(row["fi"]),
-            observacions=f"Cita inicial {row.get('appointment_id', '')} ({row.get('status', '')})",
-        )
-        llista_cita.append(cita)
-        cites_per_pacient.setdefault(p_id, []).append(cita)
 
     # 5. PACIENTS
     llista_pacient: List[Pacient] = []
@@ -213,19 +190,6 @@ def carregar_i_generar_objectes(
         h_ini = min(hores_inici) if hores_inici else None
         h_fi = max(hores_fi) if hores_fi else None
 
-        # Bloquejos associats a les cites ja confirmades del pacient
-        restriccions_p = [
-            Bloqueig(
-                entitat="Pacient",
-                id=p_id,
-                dia=c.dia,
-                hora_inici=c.hora_inici,
-                hora_fi=c.hora_fi,
-            )
-            for c in cites_per_pacient.get(p_id, [])
-        ]
-        llista_bloqueig.extend(restriccions_p)
-
         llista_pacient.append(
             Pacient(
                 id_pacient=p_id,
@@ -236,8 +200,8 @@ def carregar_i_generar_objectes(
                 elegible_tau=_str_to_bool(p_row["elegible_tau"]),
                 temps_max_estudi=int(p_row["max_min_actius_dia"]),
                 requereix_acompanyant=_str_to_bool(p_row["acompanyant_nps"]),
-                llista_proves_programades=cites_per_pacient.get(p_id, []),
-                restriccions_calendari=restriccions_p,
+                llista_proves_programades=[],
+                restriccions_calendari=[],
                 dies_setmana_disponibles=dies_bool,
                 hora_inicial=h_ini,
                 hora_final=h_fi,

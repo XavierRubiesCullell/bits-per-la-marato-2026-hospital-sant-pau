@@ -76,6 +76,7 @@ class ForatValid:
     durada_activitat_min: int
     durada_reserva_recurs_min: int
     recursos_assignats: List[str]
+    edificis: List[str]
 
     def to_dict(self) -> Dict:
         return asdict(self)
@@ -172,6 +173,7 @@ def generar_finestres_valides(
                     ini_m = _hhmm_to_min(cita_fixa.hora_inici)
                     fi_m = _hhmm_to_min(cita_fixa.hora_fi)
                     recs = [r.strip() for r in cita_fixa.id_consultori.split(";") if r.strip()]
+                    edifs = sorted({c.edifici for c in consultoris if c.id_consultori in recs and c.edifici})
                     forats_totals.append(
                         ForatValid(
                             id_pacient=p.id_pacient,
@@ -188,6 +190,7 @@ def generar_finestres_valides(
                             durada_activitat_min=act.minuts_durada,
                             durada_reserva_recurs_min=act.minuts_durada + BUFFER_POST_ACTIVITAT_MIN,
                             recursos_assignats=recs,
+                            edificis=edifs,
                         )
                     )
                     continue
@@ -249,6 +252,7 @@ def generar_finestres_valides(
                         for c_ini, c_fi in intervals_comuns:
                             if (c_fi - c_ini) >= act.minuts_durada:
                                 recs_ids = [r.id_consultori for r in tupla_rec]
+                                edifs = sorted({r.edifici for r in tupla_rec if r.edifici})
                                 forats_totals.append(
                                     ForatValid(
                                         id_pacient=p.id_pacient,
@@ -265,6 +269,7 @@ def generar_finestres_valides(
                                         durada_activitat_min=act.minuts_durada,
                                         durada_reserva_recurs_min=durada_total_recurs,
                                         recursos_assignats=recs_ids,
+                                        edificis=edifs,
                                     )
                                 )
 

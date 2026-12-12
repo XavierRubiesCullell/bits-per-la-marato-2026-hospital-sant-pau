@@ -12,7 +12,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "NEU02",
@@ -27,7 +28,8 @@
       false
     ],
     "hora_inicial": "09:00",
-    "hora_final": "15:00"
+    "hora_final": "15:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "NPS01",
@@ -42,7 +44,8 @@
       false
     ],
     "hora_inicial": "09:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "NPS02",
@@ -57,7 +60,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "13:00"
+    "hora_final": "13:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "INF01",
@@ -72,7 +76,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "INF02",
@@ -87,7 +92,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "PET01",
@@ -102,7 +108,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "B"
   },
   {
     "id_consultori": "RM01",
@@ -117,7 +124,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "B"
   },
   {
     "id_consultori": "CON01",
@@ -132,7 +140,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "16:00"
+    "hora_final": "16:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "CON02",
@@ -147,7 +156,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "16:00"
+    "hora_final": "16:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "NPSALA01",
@@ -162,7 +172,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "15:00"
+    "hora_final": "15:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "NPSALA02",
@@ -177,7 +188,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "15:00"
+    "hora_final": "15:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "BOX01",
@@ -192,7 +204,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "15:00"
+    "hora_final": "15:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "BOX02",
@@ -207,7 +220,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "15:00"
+    "hora_final": "15:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "CAD01",
@@ -222,7 +236,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "15:00"
+    "hora_final": "15:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "CAD02",
@@ -237,7 +252,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "15:00"
+    "hora_final": "15:00",
+    "edifici": "A"
   },
   {
     "id_consultori": "PET_SALA",
@@ -252,7 +268,8 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "B"
   },
   {
     "id_consultori": "RM_SALA",
@@ -267,6 +284,7 @@
       false
     ],
     "hora_inicial": "08:00",
-    "hora_final": "14:00"
+    "hora_final": "14:00",
+    "edifici": "B"
   }
 ]

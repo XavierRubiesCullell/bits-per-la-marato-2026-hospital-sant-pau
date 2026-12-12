@@ -18,8 +18,13 @@ dependencies = [
 ]
 
 [project.scripts]
-neuro-ruta-02 = "neuro_ruta_02:main"
+neuro-ruta-02 = "src:main"
 
 [build-system]
 requires = ["uv_build>=0.13.14,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "src"
+module-root = ""
+

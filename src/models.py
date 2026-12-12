@@ -112,6 +112,7 @@ class Consultori:
     dies_setmana_disponibles: List[bool]  # 7 booleans [Dilluns .. Diumenge]
     hora_inicial: str
     hora_final: str
+    edifici: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)

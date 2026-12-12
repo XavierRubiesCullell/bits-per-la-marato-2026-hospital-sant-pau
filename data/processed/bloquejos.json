@@ -15972,19 +15972,5 @@
     "dia": "2027-12-30",
     "hora_inici": "13:30",
     "hora_fi": "14:00"
-  },
-  {
-    "entitat": "Pacient",
-    "id": "P001",
-    "dia": "2027-02-01",
-    "hora_inici": "09:00",
-    "hora_fi": "09:30"
-  },
-  {
-    "entitat": "Pacient",
-    "id": "P001",
-    "dia": "2027-02-02",
-    "hora_inici": "09:00",
-    "hora_fi": "09:50"
   }
 ]
