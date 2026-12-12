@@ -14,50 +14,15 @@ from src.models import (
     Cita,
     carregar_json,
 )
+from src.utils import (
+    resol_ruta,
+    hhmm_to_min,
+    min_to_hhmm,
+    restar_intervals,
+    intersecar_intervals,
+)
 
 BUFFER_POST_ACTIVITAT_MIN = 10  # Regla R07: +10 min postactivitat a cada recurs
-
-
-def _hhmm_to_min(hhmm: str) -> int:
-    h, m = map(int, hhmm.split(":"))
-    return h * 60 + m
-
-
-def _min_to_hhmm(mins: int) -> str:
-    return f"{mins // 60:02d}:{mins % 60:02d}"
-
-
-def _restar_intervals(
-    base: List[Tuple[int, int]], bloquejats: List[Tuple[int, int]]
-) -> List[Tuple[int, int]]:
-    """Donada una llista d'intervals lliures [ini, fi), hi resta els intervals ocupats."""
-    lliures = list(base)
-    for b_ini, b_fi in bloquejats:
-        nous_lliures: List[Tuple[int, int]] = []
-        for l_ini, l_fi in lliures:
-            if b_fi <= l_ini or b_ini >= l_fi:
-                nous_lliures.append((l_ini, l_fi))
-            else:
-                if b_ini > l_ini:
-                    nous_lliures.append((l_ini, b_ini))
-                if b_fi < l_fi:
-                    nous_lliures.append((b_fi, l_fi))
-        lliures = nous_lliures
-    return [(a, b) for a, b in lliures if b > a]
-
-
-def _intersecar_intervals(
-    llista_a: List[Tuple[int, int]], llista_b: List[Tuple[int, int]]
-) -> List[Tuple[int, int]]:
-    """Calcula la intersecció temporal entre dues llistes d'intervals [ini, fi)."""
-    resultat: List[Tuple[int, int]] = []
-    for a_ini, a_fi in llista_a:
-        for b_ini, b_fi in llista_b:
-            ini = max(a_ini, b_ini)
-            fi = min(a_fi, b_fi)
-            if fi > ini:
-                resultat.append((ini, fi))
-    return resultat
 
 
 @dataclass
@@ -93,11 +58,11 @@ def generar_finestres_valides(
     finestres màximes per fase (D0_min + dia_min .. D0_max + dia_max) per obtenir
     tots els forats candidats reals per a cada pacient, fase i activitat.
     """
-    pacients: List[Pacient] = carregar_json(Pacient, f"{data_dir}/pacients.json")
-    consultoris: List[Consultori] = carregar_json(Consultori, f"{data_dir}/consultoris.json")
-    protocols: List[Protocol] = carregar_json(Protocol, f"{data_dir}/protocols.json")
-    bloquejos: List[Bloqueig] = carregar_json(Bloqueig, f"{data_dir}/bloquejos.json")
-    cites: List[Cita] = carregar_json(Cita, f"{data_dir}/cites.json")
+    pacients: List[Pacient] = carregar_json(Pacient, f"{resol_ruta(data_dir)}/pacients.json")
+    consultoris: List[Consultori] = carregar_json(Consultori, f"{resol_ruta(data_dir)}/consultoris.json")
+    protocols: List[Protocol] = carregar_json(Protocol, f"{resol_ruta(data_dir)}/protocols.json")
+    bloquejos: List[Bloqueig] = carregar_json(Bloqueig, f"{resol_ruta(data_dir)}/bloquejos.json")
+    cites: List[Cita] = carregar_json(Cita, f"{resol_ruta(data_dir)}/cites.json")
 
     protocol = protocols[0]
     noms_dies = ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"]
@@ -115,14 +80,14 @@ def generar_finestres_valides(
                 blocs_recurs.setdefault((b.id, b.dia), []).append((0, 24 * 60))
             else:
                 blocs_recurs.setdefault((b.id, b.dia), []).append(
-                    (_hhmm_to_min(b.hora_inici), _hhmm_to_min(b.hora_fi))
+                    (hhmm_to_min(b.hora_inici), hhmm_to_min(b.hora_fi))
                 )
         elif b.entitat == "Pacient" and b.id is not None:
             if b.hora_inici is None or b.hora_fi is None:
                 blocs_pacient.setdefault((b.id, b.dia), []).append((0, 24 * 60))
             else:
                 blocs_pacient.setdefault((b.id, b.dia), []).append(
-                    (_hhmm_to_min(b.hora_inici), _hhmm_to_min(b.hora_fi))
+                    (hhmm_to_min(b.hora_inici), hhmm_to_min(b.hora_fi))
                 )
 
     # Indexar consultoris per grup
@@ -141,17 +106,17 @@ def generar_finestres_valides(
             return []
         if not c.dies_setmana_disponibles[dt.weekday()]:
             return []
-        base = [(_hhmm_to_min(c.hora_inicial), _hhmm_to_min(c.hora_final))]
+        base = [(hhmm_to_min(c.hora_inicial), hhmm_to_min(c.hora_final))]
         ocupats = blocs_recurs.get((c.id_consultori, dia_str), [])
-        return _restar_intervals(base, ocupats)
+        return restar_intervals(base, ocupats)
 
     forats_totals: List[ForatValid] = []
 
     for p in pacients:
         if not p.hora_inicial or not p.hora_final:
             continue
-        p_ini = _hhmm_to_min(p.hora_inicial)
-        p_fi = _hhmm_to_min(p.hora_final)
+        p_ini = hhmm_to_min(p.hora_inicial)
+        p_fi = hhmm_to_min(p.hora_final)
         d0_min_dt = datetime.strptime(p.d0_min, "%Y-%m-%d")
         d0_max_dt = datetime.strptime(p.d0_max, "%Y-%m-%d")
 
@@ -170,8 +135,8 @@ def generar_finestres_valides(
                 cita_fixa = cites_confirmades.get((p.id_pacient, act.id_activitat))
                 if cita_fixa:
                     dt_fixa = datetime.strptime(cita_fixa.dia, "%Y-%m-%d")
-                    ini_m = _hhmm_to_min(cita_fixa.hora_inici)
-                    fi_m = _hhmm_to_min(cita_fixa.hora_fi)
+                    ini_m = hhmm_to_min(cita_fixa.hora_inici)
+                    fi_m = hhmm_to_min(cita_fixa.hora_fi)
                     recs = [r.strip() for r in cita_fixa.id_consultori.split(";") if r.strip()]
                     edifs = sorted({c.edifici for c in consultoris if c.id_consultori in recs and c.edifici})
                     forats_totals.append(
@@ -186,7 +151,7 @@ def generar_finestres_valides(
                             fi_min=fi_m,
                             hora_inici=cita_fixa.hora_inici,
                             hora_fi_activitat=cita_fixa.hora_fi,
-                            hora_fi_recurs=_min_to_hhmm(fi_m + BUFFER_POST_ACTIVITAT_MIN),
+                            hora_fi_recurs=min_to_hhmm(fi_m + BUFFER_POST_ACTIVITAT_MIN),
                             durada_activitat_min=act.minuts_durada,
                             durada_reserva_recurs_min=act.minuts_durada + BUFFER_POST_ACTIVITAT_MIN,
                             recursos_assignats=recs,
@@ -224,7 +189,7 @@ def generar_finestres_valides(
                     if not p.dies_setmana_disponibles[dt.weekday()]:
                         continue
 
-                    intervals_p = _restar_intervals(
+                    intervals_p = restar_intervals(
                         [(p_ini, p_fi)], blocs_pacient.get((p.id_pacient, dia_str), [])
                     )
                     if not intervals_p:
@@ -234,7 +199,7 @@ def generar_finestres_valides(
                         # Intersecció de disponibilitat de tots els recursos simultanis
                         intervals_rec = _intervals_recurs_dia(tupla_rec[0], dt)
                         for extra_rec in tupla_rec[1:]:
-                            intervals_rec = _intersecar_intervals(
+                            intervals_rec = intersecar_intervals(
                                 intervals_rec, _intervals_recurs_dia(extra_rec, dt)
                             )
                         if not intervals_rec:
@@ -247,7 +212,7 @@ def generar_finestres_valides(
                             for r_ini, r_fi in intervals_rec
                             if (r_fi - r_ini) >= durada_total_recurs
                         ]
-                        intervals_comuns = _intersecar_intervals(intervals_p, intervals_rec_ajustats)
+                        intervals_comuns = intersecar_intervals(intervals_p, intervals_rec_ajustats)
 
                         for c_ini, c_fi in intervals_comuns:
                             if (c_fi - c_ini) >= act.minuts_durada:
@@ -263,9 +228,9 @@ def generar_finestres_valides(
                                         dia_setmana=noms_dies[dt.weekday()],
                                         inici_min=c_ini,
                                         fi_min=c_fi,
-                                        hora_inici=_min_to_hhmm(c_ini),
-                                        hora_fi_activitat=_min_to_hhmm(c_fi),
-                                        hora_fi_recurs=_min_to_hhmm(c_fi + BUFFER_POST_ACTIVITAT_MIN),
+                                        hora_inici=min_to_hhmm(c_ini),
+                                        hora_fi_activitat=min_to_hhmm(c_fi),
+                                        hora_fi_recurs=min_to_hhmm(c_fi + BUFFER_POST_ACTIVITAT_MIN),
                                         durada_activitat_min=act.minuts_durada,
                                         durada_reserva_recurs_min=durada_total_recurs,
                                         recursos_assignats=recs_ids,
@@ -274,7 +239,7 @@ def generar_finestres_valides(
                                 )
 
     if guardar_json_sortida:
-        with open(guardar_json_sortida, "w", encoding="utf-8") as f:
+        with open(resol_ruta(guardar_json_sortida), "w", encoding="utf-8") as f:
             json.dump([x.to_dict() for x in forats_totals], f, indent=2, ensure_ascii=False)
 
     return forats_totals

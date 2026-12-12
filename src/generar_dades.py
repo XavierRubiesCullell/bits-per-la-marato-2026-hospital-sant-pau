@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List
 import pandas as pd
 
 from src.models import (
@@ -13,36 +13,7 @@ from src.models import (
     Bloqueig,
     desar_json,
 )
-
-
-def _iso_days_to_bool_list(iso_str: str) -> List[bool]:
-    """Converteix '1;2;3;4' (1=Dilluns .. 7=Diumenge) en [True, True, True, True, False, False, False]."""
-    dies = [False] * 7
-    if pd.isna(iso_str) or not str(iso_str).strip():
-        return dies
-    for token in str(iso_str).split(";"):
-        token = token.strip()
-        if token.isdigit():
-            idx = int(token) - 1
-            if 0 <= idx < 7:
-                dies[idx] = True
-    return dies
-
-
-def _str_to_bool(val) -> bool:
-    if isinstance(val, bool):
-        return val
-    return str(val).strip().upper() in {"YES", "TRUE", "1", "SI", "SÍ"}
-
-
-def _llegir_taula(base_dir: str, prefix_csv: str, nom_taula: str, excel_path: Optional[str] = None) -> pd.DataFrame:
-    """Llegeix la taula des del CSV corresponent; si no existeix com a CSV, la busca dins el llibre Excel."""
-    ruta_csv = os.path.join(base_dir, f"{prefix_csv}{nom_taula}.csv")
-    if os.path.exists(ruta_csv):
-        return pd.read_csv(ruta_csv)
-    if excel_path and os.path.exists(excel_path):
-        return pd.read_excel(excel_path, sheet_name=nom_taula)
-    raise FileNotFoundError(f"No s'ha trobat ni {ruta_csv} ni la pestanya '{nom_taula}' a {excel_path}")
+from src.utils import resol_ruta, iso_days_to_bool_list, str_to_bool, llegir_taula
 
 
 def carregar_i_generar_objectes(
@@ -50,16 +21,16 @@ def carregar_i_generar_objectes(
     prefix_csv: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm - ",
     excel_fallback: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm",
 ) -> Dict[str, List]:
-    excel_path = os.path.join(base_dir, excel_fallback)
+    excel_path = os.path.join(resol_ruta(base_dir), excel_fallback)
 
-    df_tancaments = _llegir_taula(base_dir, prefix_csv, "tancaments", excel_path)
-    df_recursos = _llegir_taula(base_dir, prefix_csv, "recursos", excel_path)
-    df_visites = _llegir_taula(base_dir, prefix_csv, "visites", excel_path)
-    df_activitats = _llegir_taula(base_dir, prefix_csv, "activitats", excel_path)
-    df_soa = _llegir_taula(base_dir, prefix_csv, "schedule_of_activities", excel_path)
-    df_participants = _llegir_taula(base_dir, prefix_csv, "participants", excel_path)
-    df_disp = _llegir_taula(base_dir, prefix_csv, "disponibilitat_participants", excel_path)
-    df_cal = _llegir_taula(base_dir, prefix_csv, "calendaris_2027", excel_path)
+    df_tancaments = llegir_taula(base_dir, prefix_csv, "tancaments", excel_path)
+    df_recursos = llegir_taula(base_dir, prefix_csv, "recursos", excel_path)
+    df_visites = llegir_taula(base_dir, prefix_csv, "visites", excel_path)
+    df_activitats = llegir_taula(base_dir, prefix_csv, "activitats", excel_path)
+    df_soa = llegir_taula(base_dir, prefix_csv, "schedule_of_activities", excel_path)
+    df_participants = llegir_taula(base_dir, prefix_csv, "participants", excel_path)
+    df_disp = llegir_taula(base_dir, prefix_csv, "disponibilitat_participants", excel_path)
+    df_cal = llegir_taula(base_dir, prefix_csv, "calendaris_2027", excel_path)
 
     # 1. BLOQUEIGS (tancaments generals + franges BUSY/RESERVED dels recursos)
     llista_bloqueig: List[Bloqueig] = []
@@ -95,7 +66,7 @@ def carregar_i_generar_objectes(
             Consultori(
                 id_consultori=str(row["resource_id"]),
                 id_grup_consultoris=str(row["group_id"]),
-                dies_setmana_disponibles=_iso_days_to_bool_list(row["dies_setmana_iso"]),
+                dies_setmana_disponibles=iso_days_to_bool_list(row["dies_setmana_iso"]),
                 hora_inicial=str(row["inici_habitual"]),
                 hora_final=str(row["fi_habitual"]),
                 edifici=str(row.get("edifici", "")),
@@ -196,10 +167,10 @@ def carregar_i_generar_objectes(
                 id_assaig=str(p_row["study_id"]),
                 d0_min=str(p_row["d0_min"])[:10],
                 d0_max=str(p_row["d0_max"])[:10],
-                accepta_tau=_str_to_bool(p_row["accepta_tau"]),
-                elegible_tau=_str_to_bool(p_row["elegible_tau"]),
+                accepta_tau=str_to_bool(p_row["accepta_tau"]),
+                elegible_tau=str_to_bool(p_row["elegible_tau"]),
                 temps_max_estudi=int(p_row["max_min_actius_dia"]),
-                requereix_acompanyant=_str_to_bool(p_row["acompanyant_nps"]),
+                requereix_acompanyant=str_to_bool(p_row["acompanyant_nps"]),
                 llista_proves_programades=[],
                 restriccions_calendari=[],
                 dies_setmana_disponibles=dies_bool,
@@ -222,7 +193,7 @@ def carregar_i_generar_objectes(
 
 def main():
     dades = carregar_i_generar_objectes(base_dir="data/raw")
-    out_dir = Path("data/processed")
+    out_dir = Path(resol_ruta("data/processed"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
     desar_json(dades["pacients"], str(out_dir / "pacients.json"))

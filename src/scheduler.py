@@ -6,23 +6,9 @@ from ortools.sat.python import cp_model
 
 from src.models import Pacient, Protocol, carregar_json
 from src.preparar_forats import generar_finestres_valides, ForatValid
+from src.utils import resol_ruta, data_a_int, int_a_data, min_to_hhmm
 
-# Data base per convertir dates ISO a enters (dia 0 = 2027-01-01)
-DATA_BASE = datetime(2027, 1, 1)
 ORDRE_FASES = ["S", "B", "W4", "W8", "W12", "W16", "W20", "W24"]
-
-
-def _data_a_int(dia_str: str) -> int:
-    return (datetime.strptime(dia_str, "%Y-%m-%d") - DATA_BASE).days
-
-
-def _int_a_data(dia_int: int) -> str:
-    from datetime import timedelta
-    return (DATA_BASE + timedelta(days=dia_int)).strftime("%Y-%m-%d")
-
-
-def _min_a_hhmm(mins: int) -> str:
-    return f"{mins // 60:02d}:{mins % 60:02d}"
 
 
 def resoldre_pacient_unic(
@@ -35,8 +21,8 @@ def resoldre_pacient_unic(
     Defineix l'espai de solucions i les restriccions dures (R01-R12)
     per a un sol pacient, sense funció objectiu (cerca de factibilitat).
     """
-    pacients = carregar_json(Pacient, f"{data_dir}/pacients.json")
-    protocols = carregar_json(Protocol, f"{data_dir}/protocols.json")
+    pacients = carregar_json(Pacient, f"{resol_ruta(data_dir)}/pacients.json")
+    protocols = carregar_json(Protocol, f"{resol_ruta(data_dir)}/protocols.json")
     protocol = protocols[0]
 
     pacient = next(p for p in pacients if p.id_pacient == id_pacient_obj)
@@ -84,7 +70,7 @@ def resoldre_pacient_unic(
         if not candidats:
             raise ValueError(f"Sense forats candidats per a {id_pacient_obj} -> {clau}")
 
-        dies_possibles = sorted({_data_a_int(c.dia) for c in candidats})
+        dies_possibles = sorted({data_a_int(c.dia) for c in candidats})
         min_ini = min(c.inici_min for c in candidats)
         max_fi = max(c.fi_min for c in candidats)
 
@@ -109,7 +95,7 @@ def resoldre_pacient_unic(
             bools_tasca.append(b)
             seleccio_forats[clau].append((b, cand))
 
-            d_cand = _data_a_int(cand.dia)
+            d_cand = data_a_int(cand.dia)
             model.Add(d_v == d_cand).OnlyEnforceIf(b)
             model.Add(i_v >= cand.inici_min).OnlyEnforceIf(b)
             model.Add(f_v <= cand.fi_min).OnlyEnforceIf(b)
@@ -139,8 +125,8 @@ def resoldre_pacient_unic(
 
     # --- R02: Dia D0 (A09 de Basal) dins [d0_min, d0_max] i finestres de cada fase ---
     d0_var = dia_var[("B", "A09")]
-    model.Add(d0_var >= _data_a_int(pacient.d0_min))
-    model.Add(d0_var <= _data_a_int(pacient.d0_max))
+    model.Add(d0_var >= data_a_int(pacient.d0_min))
+    model.Add(d0_var <= data_a_int(pacient.d0_max))
 
     for id_fase, id_act, _ in tasques:
         fase_obj = info_fases[id_fase]
@@ -262,7 +248,7 @@ def resoldre_pacient_unic(
             model.Add(inici_var[(f1, a1)] >= fi_var[(f2, a2)] + marge_2_1).OnlyEnforceIf([mateix_dia, t1_abans_t2.Not()])
 
     # Límit diari de minuts actius (max_min_actius_dia, ex. 240 min) per cada dia amb activitat
-    tots_dies_candidats = sorted({_data_a_int(f.dia) for f in forats_p})
+    tots_dies_candidats = sorted({data_a_int(f.dia) for f in forats_p})
     for d in tots_dies_candidats:
         terms_actius = []
         for f_id, a_id, dur in tasques:
@@ -283,7 +269,7 @@ def resoldre_pacient_unic(
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         return []
 
-    print(f"Dia D0 assignat: {_int_a_data(solver.Value(d0_var))}\n")
+    print(f"Dia D0 assignat: {int_a_data(solver.Value(d0_var))}\n")
 
     agenda: List[Dict[str, Any]] = []
     for f_id, a_id, dur in tasques:
@@ -298,9 +284,9 @@ def resoldre_pacient_unic(
             "fase_id": f_id,
             "activitat_id": a_id,
             "nom_activitat": cand_escollit.nom_activitat,
-            "dia": _int_a_data(d_val),
-            "hora_inici": _min_a_hhmm(i_val),
-            "hora_fi": _min_a_hhmm(f_val),
+            "dia": int_a_data(d_val),
+            "hora_inici": min_to_hhmm(i_val),
+            "hora_fi": min_to_hhmm(f_val),
             "durada_min": dur,
             "recursos": cand_escollit.recursos_assignats,
         })
