@@ -1,0 +1,4 @@
+{
+  "python.analysis.extraPaths": ["."],
+  "jupyter.interactiveWindow.textEditor.executeSelection": true
+}

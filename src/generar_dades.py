@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 import pandas as pd
 
-from .models import (
+from src.models import (
     Pacient,
     Consultori,
     Protocol,

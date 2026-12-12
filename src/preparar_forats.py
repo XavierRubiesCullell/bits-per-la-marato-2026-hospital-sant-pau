@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import List, Dict, Tuple, Optional
 import json
 
-from .models import (
+from src.models import (
     Pacient,
     Consultori,
     Protocol,

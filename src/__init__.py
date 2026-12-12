@@ -1,4 +1,4 @@
 def main() -> None:
-    from .generar_dades import main as _generar
+    from src.generar_dades import main as _generar
 
     _generar()

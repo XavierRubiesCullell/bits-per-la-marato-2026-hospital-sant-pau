@@ -4,8 +4,8 @@ from typing import List, Dict, Tuple, Any
 import json
 from ortools.sat.python import cp_model
 
-from .models import Pacient, Protocol, carregar_json
-from .preparar_forats import generar_finestres_valides, ForatValid
+from src.models import Pacient, Protocol, carregar_json
+from src.preparar_forats import generar_finestres_valides, ForatValid
 
 # Data base per convertir dates ISO a enters (dia 0 = 2027-01-01)
 DATA_BASE = datetime(2027, 1, 1)
