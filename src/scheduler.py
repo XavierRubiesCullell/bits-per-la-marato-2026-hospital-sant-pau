@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse
 import json
+import logging
 import warnings
 from dataclasses import dataclass
 from typing import List, Dict, Tuple, Any, Optional
@@ -9,6 +10,8 @@ from ortools.sat.python import cp_model
 from src.models import Pacient, Protocol, Cita, Estudi
 from src.preparar_forats import generar_finestres_valides, ForatValid
 from src.utils import resol_ruta, data_a_int, int_a_data, min_to_hhmm, hhmm_to_min
+
+logger = logging.getLogger("neuro_ruta.scheduler")
 
 ORDRE_FASES = ["S", "B", "W4", "W8", "W12", "W16", "W20", "W24"]
 MINUT_INFORME_DISPONIBLE = 8 * 60  # 08:00 del matí (Regla R09)
@@ -640,6 +643,33 @@ def _extreure_cites_estudi(solver, variables, pacients: List[Pacient]) -> List[C
     return cites
 
 
+def _log_ranking(metriques: List[Dict[str, Any]], estrategia: str) -> None:
+    logger.info("Rànquing d'ordenació (%s):", estrategia)
+    for pos, m in enumerate(metriques, start=1):
+        logger.info(
+            "  #%2d %s | Índex Dificultat: %6.1f | Tau: %-5s | Finestra D0: %2d dies | "
+            "Dies setmana: %d | Mín. forats/tasca: %d",
+            pos,
+            m["id_pacient"],
+            m["index_dificultat"],
+            "sí" if m["tau"] else "no",
+            m["finestra_d0_dies"],
+            m["dies_setmana"],
+            m["min_forats_tasca"],
+        )
+
+
+def _diagnostic_r11(acumulats: List[Pacient], pacient: Pacient) -> str:
+    """Missatge de diagnòstic quan un pacient no encaixa amb els ja planificats."""
+    noms_ok = [x.id_pacient for x in acumulats if x.id_pacient != pacient.id_pacient]
+    return (
+        f"Conflicte de capacitat compartida (R07/R11) en incorporar el pacient "
+        f"{pacient.id_pacient} amb el grup ja planificat {noms_ok}. "
+        f"Causa probable: saturació dels recursos crítics (PET01 o RM01) dins de la "
+        f"finestra D0 [{pacient.d0_min} .. {pacient.d0_max}]."
+    )
+
+
 def _planificar_pacients_estudi(
     pacients: List[Pacient],
     protocol: Protocol,
@@ -658,13 +688,20 @@ def _planificar_pacients_estudi(
       - 'global': resol i optimitza tots els pacients simultàniament des de zero.
     """
     if not pacients:
+        logger.warning("No hi ha pacients per planificar.")
         return None
 
-    ordenats, _ = ordenar_pacients_per_index(
+    ordenats, metriques = ordenar_pacients_per_index(
         pacients, protocol, forats_index, estrategia=estrategia_ordre
     )
+    _log_ranking(metriques, estrategia_ordre)
 
     if mode == "global":
+        logger.info(
+            "Mode GLOBAL simultani: resolent %d pacients alhora (límit %.1fs)...",
+            len(ordenats),
+            temps_limit_segons,
+        )
         model, variables = _construir_model_base(
             ordenats,
             protocol,
@@ -679,7 +716,24 @@ def _planificar_pacients_estudi(
         solver.parameters.num_search_workers = 8
         status = solver.Solve(model)
         if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            logger.info(
+                "Mode GLOBAL: %s | score objectiu: %d | %.2fs",
+                solver.StatusName(status),
+                int(solver.ObjectiveValue()),
+                solver.WallTime(),
+            )
             return solver, variables
+        if status == cp_model.INFEASIBLE:
+            logger.warning(
+                "Mode GLOBAL: INFEASIBLE. Conflicte global de capacitat (R07/R11): "
+                "impossible encaixar tots els pacients alhora amb els recursos disponibles."
+            )
+        else:
+            logger.warning(
+                "Mode GLOBAL: temps esgotat (%.1fs) sense trobar solució factible (R11: no s'ha "
+                "demostrat INFEASIBLE).",
+                solver.WallTime(),
+            )
         return None
 
     acumulats: List[Pacient] = []
@@ -704,6 +758,10 @@ def _planificar_pacients_estudi(
         temps_acumulat += solver.WallTime()
 
         if status == cp_model.INFEASIBLE and len(acumulats) > 1:
+            logger.warning(
+                "[Etapa 1] +%s xoca amb els anteriors fixats -> reajustant calendari global...",
+                pacient.id_pacient,
+            )
             model, variables = _construir_model_base(
                 acumulats,
                 protocol,
@@ -721,11 +779,33 @@ def _planificar_pacients_estudi(
             temps_acumulat += solver.WallTime()
 
         if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            if status == cp_model.INFEASIBLE:
+                logger.warning(_diagnostic_r11(acumulats, pacient))
+            else:
+                logger.warning(
+                    "El solver ha exhaurit el temps (%.1fs) verificant el pacient %s "
+                    "(no s'ha demostrat INFEASIBLE; R11).",
+                    solver.WallTime(),
+                    pacient.id_pacient,
+                )
             return None
 
+        logger.info(
+            "[Etapa 1] +%s (%d/%d) -> %s (%.2fs)",
+            pacient.id_pacient,
+            len(acumulats),
+            len(ordenats),
+            solver.StatusName(status),
+            solver.WallTime(),
+        )
         solver_feasible, vars_feasible = solver, variables
         assignacions = _extreure_assignacions(solver, variables)
 
+    temps_opt = max(20.0, temps_limit_segons - temps_acumulat)
+    logger.info(
+        "[Etapa 2] Optimitzant criteris SOFT globalment (Warm-Start) durant màx %.1fs...",
+        temps_opt,
+    )
     model, variables = _construir_model_base(
         ordenats,
         protocol,
@@ -737,12 +817,28 @@ def _planificar_pacients_estudi(
     )
     _aplicar_hints(assignacions, model, variables)
     solver = cp_model.CpSolver()
-    solver.parameters.max_time_in_seconds = max(20.0, temps_limit_segons - temps_acumulat)
+    solver.parameters.max_time_in_seconds = temps_opt
     solver.parameters.num_search_workers = 8
     status = solver.Solve(model)
 
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        logger.info(
+            "[Etapa 2] %s | score objectiu: %d | %.2fs",
+            solver.StatusName(status),
+            int(solver.ObjectiveValue()),
+            solver.WallTime(),
+        )
         return solver, variables
+
+    if status == cp_model.INFEASIBLE:
+        logger.warning(
+            "Etapa 2 INFEASIBLE: conflicte global de capacitat (R07/R11)."
+        )
+    else:
+        logger.warning(
+            "Etapa 2: temps esgotat (%.1fs); retornant la solució factible de l'Etapa 1 (R11).",
+            solver.WallTime(),
+        )
     return solver_feasible, vars_feasible
 
 
@@ -781,9 +877,19 @@ def planificar_protocol(
     if not pacients:
         return []
 
+    logger.info(
+        "Planificant protocol %s: %d pacients | perfil %s | ordre %s | mode %s.",
+        id_protocol,
+        len(pacients),
+        perfil_defecte,
+        estrategia_ordre,
+        mode,
+    )
+
     forats = generar_finestres_valides(
         estudi, id_protocol, guardar_json_sortida=None
     )
+    logger.info("Forats candidats generats: %d.", len(forats))
 
     forats_index: Dict[Tuple[str, str, str], List[ForatValid]] = {}
     for f in forats:
@@ -870,6 +976,11 @@ def _imprimir_resum(cites: List[Cita]) -> None:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+        datefmt="%H:%M:%S",
+    )
     parser = argparse.ArgumentParser(description="Motor d'optimització clínica CP-SAT (NEURO-RUTA-02).")
     parser.add_argument(
         "--estudi",
