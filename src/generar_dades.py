@@ -83,31 +83,19 @@ def carregar_i_generar_objectes(
             )
         )
 
-    # 3. ACTIVITATS (catàleg base) & FASES & PROTOCOL
+    # 3. ACTIVITATS & FASES & PROTOCOL
     cataleg_activitats: Dict[str, dict] = {}
-    llista_activitat_cataleg: List[Activitat] = []
 
     for _, row in df_activitats.iterrows():
         act_id = str(row["activity_id"])
         grups = [g.strip() for g in str(row["grups_simultanis"]).split(";") if g.strip()]
-        info = {
+        cataleg_activitats[act_id] = {
             "id_activitat": act_id,
             "nom_activitat": str(row["nom"]),
             "minuts_durada": int(row["durada_min"]),
             "grups_consultoris_simultanis": grups,
             "servei": str(row["servei"]),
         }
-        cataleg_activitats[act_id] = info
-        llista_activitat_cataleg.append(
-            Activitat(
-                id_activitat=act_id,
-                nom_activitat=info["nom_activitat"],
-                id_fase=None,
-                minuts_durada=info["minuts_durada"],
-                grups_consultoris_simultanis=info["grups_consultoris_simultanis"],
-                servei=info["servei"],
-            )
-        )
 
     id_protocol = str(df_participants["study_id"].iloc[0]) if not df_participants.empty else "NEURO-RUTA-02"
     llista_fase: List[Fase] = []
@@ -206,8 +194,7 @@ def carregar_i_generar_objectes(
         "consultoris": llista_consultori,
         "protocols": [protocol],
         "fases": llista_fase,
-        "activitats_cataleg": llista_activitat_cataleg,
-        "activitats_per_fase": llista_activitat_per_fase,
+        "activitats": llista_activitat_per_fase,
         "cites": llista_cita,
         "bloquejos": llista_bloqueig,
     }
@@ -222,8 +209,7 @@ def main():
     desar_json(dades["consultoris"], str(out_dir / "consultoris.json"))
     desar_json(dades["protocols"], str(out_dir / "protocols.json"))
     desar_json(dades["fases"], str(out_dir / "fases.json"))
-    desar_json(dades["activitats_cataleg"], str(out_dir / "activitats.json"))
-    desar_json(dades["activitats_per_fase"], str(out_dir / "activitats_per_fase.json"))
+    desar_json(dades["activitats"], str(out_dir / "activitats.json"))
     desar_json(dades["cites"], str(out_dir / "cites.json"))
     desar_json(dades["bloquejos"], str(out_dir / "bloquejos.json"))
 
