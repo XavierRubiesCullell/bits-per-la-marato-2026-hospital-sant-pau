@@ -66,12 +66,6 @@ uv run python -m src.scheduler --perfil equilibrat --ordre facil_primer --resum
 El planificador llegeix l'`Estudi`, planifica els pacients del protocol indicat
 i retorna les cites generades.
 
-I si vols mirar les dades i els gràfics:
-
-```bash
-uv run jupyter lab notebooks/
-```
-
 ## Comandes del planificador
 
 Totes parteixen de l'`Estudi` (`--estudi`, per defecte `data/processed/estudi.json`):
@@ -86,7 +80,7 @@ uv run python -m src.scheduler -p P001 P002 --perfil treballador
 # Perfils individuals per pacient
 uv run python -m src.scheduler --perfils P001:treballador P002:jubilat
 
-# Resolució global simultània (tots alhora) en lloc d'incremental
+# Resolució global simultània (tots alhora) en lloc de sequential
 uv run python -m src.scheduler --mode global
 
 # Ordre d'inserció alternatiu
@@ -100,8 +94,30 @@ uv run python -m src.scheduler --protocol NEURO-RUTA-02
 ```
 
 Opcions: `-p/--pacients`, `--perfil`, `--perfils`, `--ordre`
-(`facil_primer` | `dificil_primer` | `id`), `--mode` (`incremental` | `global`),
+(`facil_primer` | `dificil_primer` | `id`), `--mode` (`sequential` | `global`),
 `-t/--temps`, `--resum`, `--exportar`, `--estudi`, `--protocol`.
+
+Ajuda completa:
+
+```bash
+uv run python -m src.scheduler --help
+```
+
+## Altres comandes
+
+```bash
+# Generar l'Estudi des de l'Excel de data/raw/ (equivalent: uv run neuro-ruta-02)
+uv run python -m src.generar_dades
+
+# Calcular i comptar els forats vàlids de l'Estudi
+uv run python -m src.preparar_forats
+
+# Executar el planificador sobre tots els protocols de l'Estudi
+uv run python -m src.executar_proves
+
+# Notebooks d'exploració i gràfics
+uv run jupyter lab notebooks/
+```
 
 ## Què hi ha als notebooks
 
