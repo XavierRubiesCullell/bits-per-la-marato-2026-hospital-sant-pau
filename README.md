@@ -9,12 +9,15 @@ Repositor per al repte "Plan better research better" de l'Hospital de Sant Pau a
 │   ├── raw/            # Dades d'entrada (Excel: NEURO_RUTA_02_calendaris_i_dades_2027.xlsm)
 │   └── processed/      # JSONs generats a partir de les dades d'entrada
 ├── notebooks/
-│   └── consulta_dades.ipynb   # Exploració dels objectes generats
+│   ├── consulta_dades.ipynb                       # Exploració dels objectes generats
+│   └── neuro_ruta_project_finestres_valides.ipynb # Finestres i forats vàlids (genera gràfics)
+├── plots/              # Gràfics PNG generats pel notebook de finestres
 ├── src/
 │   └── neuro_ruta_02/
 │       ├── __init__.py
-│       ├── models.py          # Dataclasses del domini
-│       └── generar_dades.py   # Generació dels JSONs
+│       ├── models.py            # Dataclasses del domini
+│       ├── generar_dades.py     # Generació dels JSONs
+│       └── preparar_forats.py   # Càlcul de finestres/forats vàlids
 ├── pyproject.toml
 └── uv.lock
 ```
@@ -73,3 +76,13 @@ uv run jupyter lab notebooks/consulta_dades.ipynb
 ```
 
 El notebook afegeix automàticament `src/` al `sys.path` i llegeix els JSONs de `../data/processed/`.
+
+## Generar els gràfics
+
+El notebook `notebooks/neuro_ruta_project_finestres_valides.ipynb` calcula les finestres vàlides i desa els gràfics a `plots/`:
+
+```bash
+uv run jupyter lab notebooks/neuro_ruta_project_finestres_valides.ipynb
+```
+
+Els fitxers PNG es guarden a `plots/` (`01_mapa_calor_disponibilitat.png`, `02_linia_temporal_P001.png`, `03_competencia_pet01.png`).
