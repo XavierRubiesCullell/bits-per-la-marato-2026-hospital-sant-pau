@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 import sys
 from typing import Any, Dict, List, Set, Tuple
@@ -17,10 +17,13 @@ if str(ARREL) not in sys.path:
     sys.path.insert(0, str(ARREL))
 
 from src.config import ESCALES_BASE, GRUPS_SALA_FIDELITAT, MINUT_INFORME_DISPONIBLE, PERFILS_PACIENT
-from src.models import Bloqueig, Cita, Estudi, Pacient, Protocol
+from src.models import Cita, Estudi, Pacient, Protocol
 from src.preparar_franges import BUFFER_POST_ACTIVITAT_MIN, generar_finestres_valides
 from src.scheduler import ordenar_pacients_per_index, planificar_protocol
 from src.utils import data_a_int, hhmm_to_min, resol_ruta
+
+RUTA_ESTUDI_BASE = "data/processed/estudi.json"
+RUTA_ESTUDI_PLANIFICAT = "data/processed/estudi_planificat.json"
 
 st.set_page_config(
     page_title="NEURO-RUTA-02 · Clinical Trial Command Center",
@@ -33,7 +36,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 1.4rem; padding-bottom: 2rem; }
+    .block-container { padding-top: 1.3rem; padding-bottom: 2rem; }
     div[data-testid="stMetric"] {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -65,23 +68,61 @@ st.markdown(
 
 
 # ==============================================================================
-# FUNCIONS AUXILIARS D'ANÀLISI, AUDITORIA I GRÀFICS
+# CÀRREGA, PERSISTÈNCIA I CACHE
 # ==============================================================================
 def carregar_estudi_inicial(ruta: str) -> Estudi:
     return Estudi.carregar(resol_ruta(ruta))
 
 
-RUTA_ESTUDI_BASE = "data/processed/estudi.json"
-RUTA_ESTUDI_PLANIFICAT = "data/processed/estudi_planificat.json"
-
-
 def carregar_estudi_arrencada() -> Estudi:
     """Carrega l'Estudi planificat si existeix (arrencada ràpida); si no, la base."""
-    if Path(resol_ruta(RUTA_ESTUDI_PLANIFICAT)).exists():
-        return carregar_estudi_inicial(RUTA_ESTUDI_PLANIFICAT)
+    ruta_plan = Path(resol_ruta(RUTA_ESTUDI_PLANIFICAT))
+    if ruta_plan.exists():
+        est = carregar_estudi_inicial(RUTA_ESTUDI_PLANIFICAT)
+        if est.llista_cites:
+            return est
     return carregar_estudi_inicial(RUTA_ESTUDI_BASE)
 
 
+def desar_estudi_planificat(estudi: Estudi) -> None:
+    estudi.desar(resol_ruta(RUTA_ESTUDI_PLANIFICAT))
+
+
+@st.cache_data(show_spinner=False)
+def obtenir_ranking_dificultat(_pacients_json: List[Dict[str, Any]], _estudi_base_dict: Dict[str, Any], id_protocol: str) -> pd.DataFrame:
+    """Calcula l'índex de dificultat base un sol cop per cohort i el guarda en memòria cau."""
+    est_buit = Estudi.from_dict(_estudi_base_dict)
+    est_buit.llista_pacients = [Pacient.from_dict(p) for p in _pacients_json]
+    est_buit.llista_cites = []
+
+    protocol_obj = next(p for p in est_buit.llista_protocols if p.id_protocol == id_protocol)
+    pacients_prot = [p for p in est_buit.llista_pacients if p.id_protocol == id_protocol]
+    if not pacients_prot:
+        return pd.DataFrame()
+
+    fr_base = generar_finestres_valides(est_buit, id_protocol)
+    fr_idx = defaultdict(list)
+    for f in fr_base:
+        fr_idx[(f.id_pacient, f.id_fase, f.id_activitat)].append(f)
+
+    _, metriques_ord = ordenar_pacients_per_index(
+        pacients_prot, protocol_obj, fr_idx, estrategia="dificil_primer"
+    )
+    return pd.DataFrame(metriques_ord)[
+        ["id_pacient", "index_dificultat", "tau", "finestra_d0_dies", "dies_setmana", "min_franges_tasca"]
+    ].rename(columns={
+        "id_pacient": "Pacient",
+        "index_dificultat": "Índex",
+        "tau": "Subestudi Tau",
+        "finestra_d0_dies": "Finestra D0 (d)",
+        "dies_setmana": "Dies/setm",
+        "min_franges_tasca": "Mín. franges",
+    })
+
+
+# ==============================================================================
+# FUNCIONS D'AUDITORIA, KPIS, EXPORTACIÓ I GRÀFICS
+# ==============================================================================
 def auditar_restriccions_dures(estudi: Estudi, id_protocol: str) -> Dict[str, Dict[str, Any]]:
     """Verifica matemàticament les cites actuals contra les regles dures R01-R12."""
     protocol = next((p for p in estudi.llista_protocols if p.id_protocol == id_protocol), None)
@@ -106,9 +147,7 @@ def auditar_restriccions_dures(estudi: Estudi, id_protocol: str) -> Dict[str, Di
             if r:
                 ocupacio_rec_dia[(r, c.dia)].append((ini, fi + BUFFER_POST_ACTIVITAT_MIN, c.id_pacient))
 
-    # 1. Finestres D0 i Fases
-    err_finestres = 0
-    checks_finestres = 0
+    err_finestres = checks_finestres = 0
     for pid, p in pacients.items():
         if "B-A09" not in cites_p[pid]:
             continue
@@ -125,9 +164,7 @@ def auditar_restriccions_dures(estudi: Estudi, id_protocol: str) -> Dict[str, Di
                 if not (d0_int + f_obj.dia_min <= d_c <= d0_int + f_obj.dia_max):
                     err_finestres += 1
 
-    # 2. Precedències, Incompatibilitats i Informes (R06, R09)
-    err_prec = 0
-    checks_prec = 0
+    err_prec = checks_prec = 0
     for pid, mapa_c in cites_p.items():
         for id_prova, c_dest in mapa_c.items():
             act = protocol.obtenir_prova(id_prova)
@@ -155,9 +192,7 @@ def auditar_restriccions_dures(estudi: Estudi, id_protocol: str) -> Dict[str, Di
                 if d_dest < d_disp or (d_dest == d_disp and ini_dest < h_min):
                     err_prec += 1
 
-    # 3. NoOverlap de Recursos + Buffer 10 min (R07, R11)
-    err_rec = 0
-    checks_rec = 0
+    err_rec = checks_rec = 0
     for _, intervals in ocupacio_rec_dia.items():
         ints_ord = sorted(intervals, key=lambda x: x[0])
         for i in range(len(ints_ord) - 1):
@@ -165,9 +200,7 @@ def auditar_restriccions_dures(estudi: Estudi, id_protocol: str) -> Dict[str, Di
             if ints_ord[i][1] > ints_ord[i + 1][0]:
                 err_rec += 1
 
-    # 4. Trasllats Edifici A<->B, Descans i Màxim 240 min/dia (R08, R12)
-    err_pac = 0
-    checks_pac = 0
+    err_pac = checks_pac = 0
     for (pid, _), llista_c in cites_p_dia.items():
         p = pacients[pid]
         ord_c = sorted(llista_c, key=lambda x: hhmm_to_min(x.hora_inici))
@@ -202,7 +235,7 @@ def auditar_restriccions_dures(estudi: Estudi, id_protocol: str) -> Dict[str, Di
         },
         "recursos": {
             "titol": "Capacitat Compartida i +10 min Preparació Sala (R07, R11)",
-            "detall": "Zero solapaments en els 18 consultoris/equips (PET01, RM01, sales) incloent 10 min de neteja post-prova.",
+            "detall": "Zero solapaments en els consultoris/equips (PET01, RM01, sales) incloent 10 min de neteja post-prova.",
             "infraccions": err_rec,
             "comprovacions": checks_rec,
         },
@@ -225,44 +258,148 @@ def calcular_kpis_pacient(estudi: Estudi, pacient: Pacient, protocol: Protocol) 
     for c in cites:
         per_dia[c.dia].append(c)
 
-    espera_total = 0
-    canvis_edifici = 0
+    espera_total = canvis_edifici = deficit_respir = 0
     for llista in per_dia.values():
-        if len(llista) >= 2:
-            ini_min = min(hhmm_to_min(x.hora_inici) for x in llista)
-            fi_max = max(hhmm_to_min(x.hora_fi) for x in llista)
-            actiu = sum(hhmm_to_min(x.hora_fi) - hhmm_to_min(x.hora_inici) for x in llista)
+        ord_d = sorted(llista, key=lambda x: hhmm_to_min(x.hora_inici))
+        if len(ord_d) >= 2:
+            ini_min = hhmm_to_min(ord_d[0].hora_inici)
+            fi_max = max(hhmm_to_min(x.hora_fi) for x in ord_d)
+            actiu = sum(hhmm_to_min(x.hora_fi) - hhmm_to_min(x.hora_inici) for x in ord_d)
             espera_total += max(0, (fi_max - ini_min) - actiu)
 
             edifs_dia = {
                 "B" if "B" in {edifici_rec.get(r.strip(), "") for r in x.id_consultori.split(";")} else "A"
-                for x in llista
+                for x in ord_d
             }
             if len(edifs_dia) > 1:
                 canvis_edifici += 1
 
-    # Canvis de sala en grups de fidelitat
+            for i in range(len(ord_d) - 1):
+                dur_i = hhmm_to_min(ord_d[i].hora_fi) - hhmm_to_min(ord_d[i].hora_inici)
+                if dur_i >= 75:
+                    pausa = hhmm_to_min(ord_d[i + 1].hora_inici) - hhmm_to_min(ord_d[i].hora_fi)
+                    deficit_respir += max(0, 30 - pausa)
+
     sales_per_grup: Dict[str, List[str]] = defaultdict(list)
+    dies_per_fase: Dict[str, List[int]] = defaultdict(list)
+    dia_a10_fase: Dict[str, int] = {}
+    desv_d0 = 0
+
+    d_min_p, d_max_p = data_a_int(pacient.d0_min), data_a_int(pacient.d0_max)
+    d0_pref = d_min_p + (d_max_p - d_min_p) // 2
+
     for c in cites:
+        f_id, a_id = c.id_prova.split("-", 1)
+        d_int = data_a_int(c.dia)
+        dies_per_fase[f_id].append(d_int)
+        if a_id == "A10":
+            dia_a10_fase[f_id] = d_int
+        if c.id_prova == "B-A09":
+            desv_d0 = abs(d_int - d0_pref)
+
         act = protocol.obtenir_prova(c.id_prova)
-        if not act:
-            continue
-        grups = [g for g in act.grups_consultoris_simultanis if g in GRUPS_SALA_FIDELITAT]
-        if grups:
-            sales_per_grup[grups[0]].append(c.id_consultori.split(";")[-1].strip())
+        if act:
+            grups = [g for g in act.grups_consultoris_simultanis if g in GRUPS_SALA_FIDELITAT]
+            if grups:
+                sales_per_grup[grups[0]].append(c.id_consultori.split(";")[-1].strip())
+
     canvis_sala = sum(
         sum(1 for i in range(len(s) - 1) if s[i] != s[i + 1])
         for s in sales_per_grup.values()
+    )
+    span_fases = sum(
+        max(0, dia_a10_fase[f_id] - min(dies_f))
+        for f_id, dies_f in dies_per_fase.items()
+        if len(dies_f) >= 2 and f_id in dia_a10_fase
     )
 
     return {
         "cites": len(cites),
         "dies_presencials": len(per_dia),
+        "desv_d0": desv_d0,
         "espera_min": espera_total,
         "canvis_edifici": canvis_edifici,
         "canvis_sala": canvis_sala,
+        "deficit_respir": deficit_respir,
+        "span_fase": span_fases,
         "llista_cites": cites,
     }
+
+
+def calcular_desglossament_objectiu(estudi: Estudi, id_protocol: str) -> pd.DataFrame:
+    """Calcula l'aportació real de cada criteri SOFT al valor Z de l'agenda actual."""
+    protocol = next(p for p in estudi.llista_protocols if p.id_protocol == id_protocol)
+    pacients = [p for p in estudi.llista_pacients if p.id_protocol == id_protocol]
+
+    acumulat = defaultdict(int)
+    unitats_brutes = defaultdict(int)
+    mapa_camps = {
+        "dies": "dies_presencials",
+        "d0": "desv_d0",
+        "edifici": "canvis_edifici",
+        "espera": "espera_min",
+        "sala": "canvis_sala",
+        "respir": "deficit_respir",
+        "span_fase": "span_fase",
+    }
+    noms = {
+        "dies": "Dies presencials",
+        "d0": "Desviació D0 preferit",
+        "edifici": "Canvis d'edifici (A↔B)",
+        "espera": "Espera intradia (min)",
+        "sala": "Canvis de sala/box",
+        "respir": "Dèficit respir post-prova",
+        "span_fase": "Amplitud de fase (dies)",
+    }
+
+    for p in pacients:
+        kp = calcular_kpis_pacient(estudi, p, protocol)
+        perf = p.perfil or "equilibrat"
+        w = PERFILS_PACIENT.get(perf, PERFILS_PACIENT["equilibrat"])
+        for clau, camp_kp in mapa_camps.items():
+            val = kp[camp_kp]
+            unitats_brutes[clau] += val
+            acumulat[clau] += ESCALES_BASE.get(clau, 0) * w.get(clau, 0) * val
+
+    total_z = max(1, sum(acumulat.values()))
+    files = [
+        {
+            "Criteri": noms[k],
+            "Unitats Totals Cohort": unitats_brutes[k],
+            "Cost Ponderat (Z_k)": acumulat[k],
+            "% del Score Z": round(100.0 * acumulat[k] / total_z, 1),
+        }
+        for k in mapa_camps
+    ]
+    return pd.DataFrame(files).sort_values("Cost Ponderat (Z_k)", ascending=False)
+
+
+def generar_ics_pacient(pacient: Pacient, cites: List[Cita], protocol: Protocol) -> str:
+    """Genera un fitxer iCalendar (.ics) estàndard perquè el pacient l'importi al mòbil."""
+    linies = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Hospital de Sant Pau//NEURO-RUTA-02//CA",
+        "CALSCALE:GREGORIAN",
+    ]
+    for c in cites:
+        act = protocol.obtenir_prova(c.id_prova)
+        titol = f"[{c.id_prova}] {act.nom_activitat if act else 'Visita Assaig'}"
+        d_clean = c.dia.replace("-", "")
+        h_ini = c.hora_inici.replace(":", "") + "00"
+        h_fi = c.hora_fi.replace(":", "") + "00"
+        linies.extend([
+            "BEGIN:VEVENT",
+            f"UID:{c.id_cita}@santpau.cat",
+            f"DTSTART:{d_clean}T{h_ini}",
+            f"DTEND:{d_clean}T{h_fi}",
+            f"SUMMARY:{titol} ({pacient.id_pacient})",
+            f"LOCATION:Hospital de Sant Pau - Sala {c.id_consultori}",
+            f"DESCRIPTION:Protocol {pacient.id_protocol} · Recursos: {c.id_consultori}",
+            "END:VEVENT",
+        ])
+    linies.append("END:VCALENDAR")
+    return "\r\n".join(linies)
 
 
 def construir_plotly_swimlane(
@@ -275,7 +412,7 @@ def construir_plotly_swimlane(
     pacients = sorted(
         [p for p in estudi.llista_pacients if p.id_protocol == id_protocol],
         key=lambda x: x.id_pacient,
-        reverse=True,  # Perquè P001 quedi a dalt de tot a l'eix Y
+        reverse=True,
     )
     ids_p = {p.id_pacient for p in pacients}
     cites = [c for c in estudi.llista_cites if c.id_pacient in ids_p]
@@ -310,42 +447,33 @@ def construir_plotly_swimlane(
 
     fig = go.Figure()
 
-    # 1. Bandes horitzontals d'horitzó i finestra D0
-    first_horitzo = True
-    first_d0 = True
+    # Bandes agrupades en només 2 traces (molt més lleuger per al navegador)
+    hor_x, hor_y, d0_x, d0_y = [], [], [], []
     for p in pacients:
         d0_min_dt = datetime.strptime(p.d0_min, "%Y-%m-%d")
         d0_max_dt = datetime.strptime(p.d0_max, "%Y-%m-%d")
         ini_h = (d0_min_dt + timedelta(days=offset_min)).strftime("%Y-%m-%d")
         fi_h = (d0_max_dt + timedelta(days=offset_max)).strftime("%Y-%m-%d")
+        hor_x.extend([ini_h, fi_h, None])
+        hor_y.extend([p.id_pacient, p.id_pacient, None])
+        d0_x.extend([p.d0_min, p.d0_max, None])
+        d0_y.extend([p.id_pacient, p.id_pacient, None])
 
-        fig.add_trace(
-            go.Scatter(
-                x=[ini_h, fi_h],
-                y=[p.id_pacient, p.id_pacient],
-                mode="lines",
-                line=dict(color="#e2e8f0", width=12),
-                name="Horitzó protocol (S..W24)",
-                showlegend=first_horitzo,
-                hoverinfo="skip",
-            )
+    fig.add_trace(
+        go.Scatter(
+            x=hor_x, y=hor_y, mode="lines",
+            line=dict(color="#e2e8f0", width=12),
+            name="Horitzó protocol (S..W24)", hoverinfo="skip",
         )
-        first_horitzo = False
-
-        fig.add_trace(
-            go.Scatter(
-                x=[p.d0_min, p.d0_max],
-                y=[p.id_pacient, p.id_pacient],
-                mode="lines",
-                line=dict(color="#bae6fd", width=12),
-                name="Finestra basal D0",
-                showlegend=first_d0,
-                hovertemplate=f"<b>{p.id_pacient}</b> · Finestra D0: {p.d0_min} → {p.d0_max}<extra></extra>",
-            )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=d0_x, y=d0_y, mode="lines",
+            line=dict(color="#bae6fd", width=12),
+            name="Finestra basal D0", hoverinfo="skip",
         )
-        first_d0 = False
+    )
 
-    # 2. Punts de disponibilitat base i cites assignades
     disp_x, disp_y, disp_txt = [], [], []
     norm_x, norm_y, norm_txt = [], [], []
     crit_x, crit_y, crit_txt = [], [], []
@@ -395,33 +523,31 @@ def construir_plotly_swimlane(
         go.Scatter(
             x=disp_x, y=disp_y, mode="markers",
             marker=dict(color="#60a5fa", size=6, opacity=0.65),
-            name="Dia disponible base",
-            text=disp_txt, hovertemplate="%{text}<extra></extra>",
+            name="Dia disponible base", text=disp_txt, hovertemplate="%{text}<extra></extra>",
         )
     )
-    fig.add_trace(
-        go.Scatter(
-            x=norm_x, y=norm_y, mode="markers",
-            marker=dict(color="#1d4ed8", size=10, symbol="diamond"),
-            name="Visita assignada",
-            text=norm_txt, hovertemplate="%{text}<extra></extra>",
+    if norm_x:
+        fig.add_trace(
+            go.Scatter(
+                x=norm_x, y=norm_y, mode="markers",
+                marker=dict(color="#1d4ed8", size=10, symbol="diamond"),
+                name="Visita assignada", text=norm_txt, hovertemplate="%{text}<extra></extra>",
+            )
         )
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=crit_x, y=crit_y, mode="markers",
-            marker=dict(color="#dc2626", size=11, symbol="diamond"),
-            name="Visita amb PET01 / RM01",
-            text=crit_txt, hovertemplate="%{text}<extra></extra>",
+    if crit_x:
+        fig.add_trace(
+            go.Scatter(
+                x=crit_x, y=crit_y, mode="markers",
+                marker=dict(color="#dc2626", size=11, symbol="diamond"),
+                name="Visita amb PET01 / RM01", text=crit_txt, hovertemplate="%{text}<extra></extra>",
+            )
         )
-    )
     if nou_x:
         fig.add_trace(
             go.Scatter(
                 x=nou_x, y=nou_y, mode="markers",
                 marker=dict(color="#16a34a", size=12, symbol="diamond", line=dict(width=1.5, color="#bbf7d0")),
-                name=f"Nou pacient ({id_nou})",
-                text=nou_txt, hovertemplate="%{text}<extra></extra>",
+                name=f"Nou pacient ({id_nou})", text=nou_txt, hovertemplate="%{text}<extra></extra>",
             )
         )
     if mog_x:
@@ -429,8 +555,7 @@ def construir_plotly_swimlane(
             go.Scatter(
                 x=mog_x, y=mog_y, mode="markers",
                 marker=dict(color="#f59e0b", size=12, symbol="diamond", line=dict(width=1.5, color="#78350f")),
-                name="Cita reajustada",
-                text=mog_txt, hovertemplate="%{text}<extra></extra>",
+                name="Cita reajustada", text=mog_txt, hovertemplate="%{text}<extra></extra>",
             )
         )
 
@@ -447,7 +572,7 @@ def construir_plotly_swimlane(
 
 
 def construir_ocupacio_setmanal_critics(estudi: Estudi) -> go.Figure:
-    """Gràfic de càrrega setmanal dels equips coll d'ampolla PET01 i RM01."""
+    """Gràfic de càrrega setmanal dels equips coll d'ampolla amb línia de sostre de PET01."""
     files = []
     for c in estudi.llista_cites:
         recs = [r.strip() for r in c.id_consultori.split(";")]
@@ -470,15 +595,31 @@ def construir_ocupacio_setmanal_critics(estudi: Estudi) -> go.Figure:
             go.Bar(x=sub["Setmana"], y=sub["Hores"], name=rec, marker_color=colors[rec])
         )
 
+    # Sostre real de capacitat setmanal de PET01 calculat des dels consultoris de l'Estudi
+    pet_obj = next((c for c in estudi.llista_consultoris if c.id_consultori == "PET01"), None)
+    if pet_obj:
+        dies_pet = sum(1 for d in pet_obj.dies_setmana_disponibles if d)
+        hores_dia_pet = (hhmm_to_min(pet_obj.hora_final) - hhmm_to_min(pet_obj.hora_inicial)) / 60.0
+        cap_pet_setm = round(dies_pet * hores_dia_pet, 1)
+        if cap_pet_setm > 0:
+            fig.add_hline(
+                y=cap_pet_setm,
+                line_dash="dot",
+                line_color="#dc2626",
+                annotation_text=f"Sostre capacitat PET01 ({cap_pet_setm}h/setm)",
+                annotation_position="top right",
+                annotation_font_color="#dc2626",
+            )
+
     fig.update_layout(
         barmode="group",
-        height=290,
-        margin=dict(l=20, r=20, t=25, b=30),
+        height=300,
+        margin=dict(l=20, r=20, t=30, b=30),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
         xaxis=dict(title="Setmana (Dilluns)", showgrid=False),
         yaxis=dict(title="Hores reservades (+buffer 10m)", gridcolor="#f1f5f9"),
-        legend=dict(orientation="h", y=1.12),
+        legend=dict(orientation="h", y=1.14),
     )
     return fig
 
@@ -489,14 +630,32 @@ def construir_ocupacio_setmanal_critics(estudi: Estudi) -> go.Figure:
 if "estudi" not in st.session_state:
     estudi_ini = carregar_estudi_arrencada()
     if not estudi_ini.llista_cites and estudi_ini.llista_protocols:
+        id_p0 = estudi_ini.llista_protocols[0].id_protocol
         with st.spinner("Planificant calendari base inicial amb OR-Tools CP-SAT..."):
-            estudi_ini.planificar_protocol(
-                estudi_ini.llista_protocols[0].id_protocol,
-                temps_limit_segons=90.0,
-            )
+            cites_ini = planificar_protocol(estudi_ini, id_p0, temps_limit_segons=60.0)
+            if cites_ini:
+                estudi_ini.llista_cites = cites_ini
+                desar_estudi_planificat(estudi_ini)
     st.session_state["estudi"] = estudi_ini
     st.session_state["ultim_resultat_insercio"] = None
     st.session_state["ultima_viabilitat"] = None
+
+# Valors per defecte dels controls del simulador (per als botons Preset d'1 clic)
+defaults_sim = {
+    "sim_perfil": "equilibrat",
+    "sim_d0_min": date(2027, 2, 8),
+    "sim_d0_max": date(2027, 2, 13),
+    "sim_tau": True,
+    "sim_max_min": 240,
+    "sim_dies": ["Dl", "Dt", "Dc", "Dj", "Dv"],
+    "sim_h_ini": "08:00",
+    "sim_h_fi": "15:00",
+    "sim_moure": True,
+    "sim_pes": 12,
+}
+for k_def, v_def in defaults_sim.items():
+    if k_def not in st.session_state:
+        st.session_state[k_def] = v_def
 
 estudi: Estudi = st.session_state["estudi"]
 protocols_ids = [p.id_protocol for p in estudi.llista_protocols]
@@ -522,7 +681,7 @@ with st.sidebar:
         "Perfil SOFT global",
         options=["(Perfil propi de cada pacient)", "equilibrat", "treballador", "jubilat"],
     )
-    temps_limit = st.slider("Temps màxim CP-SAT (s)", min_value=20, max_value=300, value=90, step=10)
+    temps_limit = st.slider("Temps màxim CP-SAT (s)", min_value=20, max_value=300, value=60, step=10)
 
     col_b1, col_b2 = st.columns(2)
     if col_b1.button("🚀 Replanificar", use_container_width=True, type="primary"):
@@ -539,22 +698,26 @@ with st.sidebar:
             if noves_cites is not None:
                 ids_p = {p.id_pacient for p in estudi.llista_pacients if p.id_protocol == id_protocol}
                 estudi.llista_cites = [c for c in estudi.llista_cites if c.id_pacient not in ids_p] + noves_cites
+                desar_estudi_planificat(estudi)
                 st.session_state["ultim_resultat_insercio"] = None
-                st.success(f"Agenda optimitzada ({len(noves_cites)} cites).")
+                st.success(f"Agenda optimitzada i desada ({len(noves_cites)} cites).")
             else:
                 st.error("No s'ha trobat cap solució factible.")
 
-    if col_b2.button("🔄 Reset Dades", use_container_width=True):
-        est_reset = carregar_estudi_arrencada()
-        if not est_reset.llista_cites and est_reset.llista_protocols:
-            with st.spinner("Planificant calendari base..."):
-                est_reset.planificar_protocol(
-                    id_protocol,
-                    temps_limit_segons=float(temps_limit),
-                    perfil_defecte=None if perfil_global.startswith("(") else perfil_global,
-                    estrategia_ordre=ordre_solver,
-                    mode=mode_solver,
-                )
+    if col_b2.button("🔄 Reset Cohort", use_container_width=True):
+        est_reset = carregar_estudi_inicial(RUTA_ESTUDI_BASE)
+        with st.spinner("Restaurant els 10 pacients originals..."):
+            noves_cites = planificar_protocol(
+                est_reset,
+                id_protocol,
+                temps_limit_segons=float(temps_limit),
+                perfil_defecte=None if perfil_global.startswith("(") else perfil_global,
+                estrategia_ordre=ordre_solver,
+                mode=mode_solver,
+            )
+            if noves_cites:
+                est_reset.llista_cites = noves_cites
+                desar_estudi_planificat(est_reset)
         st.session_state["estudi"] = est_reset
         st.session_state["ultim_resultat_insercio"] = None
         st.session_state["ultima_viabilitat"] = None
@@ -601,7 +764,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
 # PESTANYA 1: VISIÓ GLOBAL I TIMELINE SWIMLANE
 # ------------------------------------------------------------------------------
 with tab1:
-    st.subheader(" Planificació Anual sobre Disponibilitat Base")
+    st.subheader("Planificació Anual sobre Disponibilitat Base")
     st.caption(
         "Cada fila mostra l'horitzó complet del pacient (S..W24), la seva finestra basal D0 (blau clar), "
         "els dies hàbils on estava disponible (punts blaus) i on el solver ha col·locat les visites (rombes)."
@@ -618,34 +781,10 @@ with tab1:
 
     with c_right:
         st.markdown("#### Rànquing per Índex de Dificultat")
-        franges_totes = generar_finestres_valides(estudi, id_protocol)
-        idx_f = defaultdict(list)
-        for f in franges_totes if "franges_totes" in locals() else []:
-            pass
-        # Calculem l'índex sobre disponibilitat base perquè sigui informatiu
-        est_buit = Estudi(
-            llista_pacients=pacients_prot,
-            llista_consultoris=estudi.llista_consultoris,
-            llista_protocols=[protocol_obj],
-            llista_bloquejos=estudi.llista_bloquejos,
-            llista_cites=[],
-        )
-        fr_base = generar_finestres_valides(est_buit, id_protocol)
-        fr_idx = defaultdict(list)
-        for f in fr_base:
-            fr_idx[(f.id_pacient, f.id_fase, f.id_activitat)].append(f)
-        _, metriques_ord = ordenar_pacients_per_index(pacients_prot, protocol_obj, fr_idx, estrategia="dificil_primer")
-        df_rank = pd.DataFrame(metriques_ord)[
-            ["id_pacient", "index_dificultat", "tau", "finestra_d0_dies", "dies_setmana", "min_franges_tasca"]
-        ].rename(columns={
-            "id_pacient": "Pacient",
-            "index_dificultat": "Índex",
-            "tau": "Subestudi Tau",
-            "finestra_d0_dies": "Finestra D0 (d)",
-            "dies_setmana": "Dies/setm",
-            "min_franges_tasca": "Mín. franges",
-        })
-        st.dataframe(df_rank, use_container_width=True, hide_index=True, height=285)
+        pacients_json = [p.to_dict() for p in pacients_prot]
+        est_dict_sense_cites = {**estudi.to_dict(), "llista_cites": []}
+        df_rank = obtenir_ranking_dificultat(pacients_json, est_dict_sense_cites, id_protocol)
+        st.dataframe(df_rank, use_container_width=True, hide_index=True, height=300)
 
 
 # ------------------------------------------------------------------------------
@@ -654,81 +793,141 @@ with tab1:
 with tab2:
     st.subheader("Incorporació Dinàmica d'un Nou Pacient amb l'Agenda en Marxa")
     st.caption(
-        "Avalua a l'instant si un nou participant cap als buits residuals dels consultoris i incorpora'l "
-        "protegint les cites ja confirmades dels pacients anteriors."
+        "Tria un escenari ràpid de demostració o personalitza el candidat per avaluar si cap als buits residuals "
+        "i incorporar-lo protegint l'estabilitat de les cites confirmades."
     )
+
+    # Botons Preset d'1 clic per a la defensa en directe
+    p_col1, p_col2, p_col3 = st.columns(3)
+    if p_col1.button("🟢 Preset 1: Cas Favorable (0 canvis)", use_container_width=True):
+        st.session_state.update({
+            "sim_perfil": "equilibrat",
+            "sim_d0_min": date(2027, 3, 8),
+            "sim_d0_max": date(2027, 3, 19),
+            "sim_tau": False,
+            "sim_max_min": 240,
+            "sim_dies": ["Dl", "Dt", "Dc", "Dj", "Dv"],
+            "sim_h_ini": "08:00",
+            "sim_h_fi": "16:00",
+            "sim_moure": True,
+            "sim_pes": 15,
+            "ultima_viabilitat": None,
+        })
+        st.rerun()
+
+    if p_col2.button("🟠 Preset 2: Tensió PET01 (Pacient Tau en setmana punta)", use_container_width=True):
+        st.session_state.update({
+            "sim_perfil": "treballador",
+            "sim_d0_min": date(2027, 2, 8),
+            "sim_d0_max": date(2027, 2, 12),
+            "sim_tau": True,
+            "sim_max_min": 240,
+            "sim_dies": ["Dl", "Dt", "Dc", "Dj", "Dv"],
+            "sim_h_ini": "08:00",
+            "sim_h_fi": "14:00",
+            "sim_moure": True,
+            "sim_pes": 12,
+            "ultima_viabilitat": None,
+        })
+        st.rerun()
+
+    if p_col3.button("⛔ Preset 3: Test Estabilitat Estricta / Rollback", use_container_width=True):
+        st.session_state.update({
+            "sim_perfil": "jubilat",
+            "sim_d0_min": date(2027, 2, 8),
+            "sim_d0_max": date(2027, 2, 9),
+            "sim_tau": True,
+            "sim_max_min": 150,
+            "sim_dies": ["Dl", "Dt"],
+            "sim_h_ini": "09:30",
+            "sim_h_fi": "13:00",
+            "sim_moure": False,
+            "sim_pes": 20,
+            "ultima_viabilitat": None,
+        })
+        st.rerun()
 
     col_form, col_res = st.columns([1.05, 1.25])
     suggerit_id = f"P{len(estudi.llista_pacients) + 1:03d}"
 
     with col_form:
-        with st.container(border=True):
+        with st.form("form_next_patient"):
             st.markdown("#### 1. Dades del Nou Candidat")
             f1, f2 = st.columns(2)
             nou_id = f1.text_input("ID del Pacient", value=suggerit_id)
-            nou_perfil = f2.selectbox("Perfil de preferències", ["equilibrat", "treballador", "jubilat"])
+            nou_perfil = f2.selectbox("Perfil de preferències", ["equilibrat", "treballador", "jubilat"], key="sim_perfil")
 
             d1, d2 = st.columns(2)
-            nou_d0_min = d1.date_input("Inici finestra D0", value=datetime(2027, 2, 8)).strftime("%Y-%m-%d")
-            nou_d0_max = d2.date_input("Fi finestra D0", value=datetime(2027, 2, 13)).strftime("%Y-%m-%d")
+            d0_min_val = d1.date_input("Inici finestra D0", key="sim_d0_min")
+            d0_max_val = d2.date_input("Fi finestra D0", key="sim_d0_max")
 
             t1, t2 = st.columns(2)
-            es_tau = t1.checkbox("Subestudi Tau (3 PETs crítics)", value=True)
-            max_min_dia = t2.number_input("Màx. minuts actius/dia", min_value=120, max_value=300, value=240, step=15)
+            es_tau = t1.checkbox("Subestudi Tau (3 PETs crítics)", key="sim_tau")
+            max_min_dia = t2.number_input("Màx. minuts actius/dia", min_value=120, max_value=300, step=15, key="sim_max_min")
 
             dies_noms = ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"]
-            dies_sel = st.multiselect("Dies disponibles", options=dies_noms[:5], default=dies_noms[:5])
-            dies_bool = [d in dies_sel for d in dies_noms]
+            dies_sel = st.multiselect("Dies disponibles", options=dies_noms[:5], key="sim_dies")
 
             h1, h2 = st.columns(2)
-            hora_ini = h1.selectbox("Hora inicial", ["08:00", "08:30", "09:00", "09:30"], index=0)
-            hora_fi = h2.selectbox("Hora final", ["13:00", "14:00", "15:00", "16:00", "17:00"], index=2)
+            hora_ini = h1.selectbox("Hora inicial", ["08:00", "08:30", "09:00", "09:30"], key="sim_h_ini")
+            hora_fi = h2.selectbox("Hora final", ["13:00", "14:00", "15:00", "16:00", "17:00"], key="sim_h_fi")
 
             st.markdown("#### 2. Política d'Estabilitat d'Agenda")
-            permetre_moure = st.toggle(
+            permetre_moure = st.checkbox(
                 "Permetre reajustament mínim si no hi ha buit directe",
-                value=True,
+                key="sim_moure",
                 help="Primer intenta 0 canvis. Si és inviable i està actiu, penalitza moure cites confirmades.",
             )
-            pes_stab = st.slider("Pes d'estabilitat (penalització per moure cites)", 1, 30, 12, disabled=not permetre_moure)
-
-            pacient_candidat = Pacient(
-                id_pacient=nou_id.strip(),
-                id_protocol=id_protocol,
-                d0_min=nou_d0_min,
-                d0_max=nou_d0_max,
-                accepta_tau=es_tau,
-                elegible_tau=es_tau,
-                temps_max_estudi=int(max_min_dia),
-                requereix_acompanyant=False,
-                dies_setmana_disponibles=dies_bool,
-                hora_inicial=hora_ini,
-                hora_final=hora_fi,
-                perfil=nou_perfil,
-            )
+            pes_stab = st.slider("Pes d'estabilitat (penalització per moure cites)", 1, 30, key="sim_pes")
 
             b_viab, b_ins = st.columns(2)
-            if b_viab.button("🔍 1. Avaluar Viabilitat", use_container_width=True):
-                try:
-                    st.session_state["ultima_viabilitat"] = estudi.viabilitat_pacient(id_protocol, pacient_candidat)
-                except ValueError as err:
-                    st.error(str(err))
+            accio_viab = b_viab.form_submit_button("🔍 1. Avaluar Viabilitat", use_container_width=True)
+            accio_ins = b_ins.form_submit_button("✅ 2. Incorporar a l'Assaig", use_container_width=True, type="primary")
 
-            if b_ins.button("✅ 2. Incorporar a l'Assaig", use_container_width=True, type="primary"):
-                try:
-                    with st.spinner(f"Encaixant {pacient_candidat.id_pacient} al calendari..."):
-                        res_ins = estudi.afegir_pacient_al_protocol(
-                            id_protocol=id_protocol,
-                            pacient=pacient_candidat,
-                            permetre_moure_existents=permetre_moure,
-                            pes_estabilitat=pes_stab,
-                            temps_limit_segons=60.0,
-                        )
-                        st.session_state["ultim_resultat_insercio"] = res_ins
-                        if res_ins["estat"] != "INFEASIBLE":
-                            st.rerun()
-                except ValueError as err:
-                    st.error(str(err))
+        if accio_viab or accio_ins:
+            if d0_max_val < d0_min_val:
+                st.error("La data de fi de finestra D0 ha de ser igual o posterior a l'inici.")
+            elif not dies_sel:
+                st.error("Selecciona almenys un dia de la setmana disponible.")
+            else:
+                pacient_candidat = Pacient(
+                    id_pacient=nou_id.strip(),
+                    id_protocol=id_protocol,
+                    d0_min=d0_min_val.strftime("%Y-%m-%d"),
+                    d0_max=d0_max_val.strftime("%Y-%m-%d"),
+                    accepta_tau=es_tau,
+                    elegible_tau=es_tau,
+                    temps_max_estudi=int(max_min_dia),
+                    requereix_acompanyant=False,
+                    dies_setmana_disponibles=[d in dies_sel for d in dies_noms],
+                    hora_inicial=hora_ini,
+                    hora_final=hora_fi,
+                    perfil=nou_perfil,
+                )
+
+                if accio_viab:
+                    try:
+                        with st.spinner("Analitzant buits residuals als consultoris..."):
+                            st.session_state["ultima_viabilitat"] = estudi.viabilitat_pacient(id_protocol, pacient_candidat)
+                    except ValueError as err:
+                        st.error(str(err))
+
+                if accio_ins:
+                    try:
+                        with st.spinner(f"Encaixant {pacient_candidat.id_pacient} al calendari..."):
+                            res_ins = estudi.afegir_pacient_al_protocol(
+                                id_protocol=id_protocol,
+                                pacient=pacient_candidat,
+                                permetre_moure_existents=permetre_moure,
+                                pes_estabilitat=pes_stab,
+                                temps_limit_segons=45.0,
+                            )
+                            st.session_state["ultim_resultat_insercio"] = res_ins
+                            if res_ins["estat"] != "INFEASIBLE":
+                                desar_estudi_planificat(estudi)
+                                st.rerun()
+                    except ValueError as err:
+                        st.error(str(err))
 
     with col_res:
         viab = st.session_state.get("ultima_viabilitat")
@@ -762,7 +961,7 @@ with tab2:
                     )
                 else:
                     st.success(
-                        f" Estat: **{res_ins['estat']}** · Mode: `{res_ins['mode_resolucio']}` · "
+                        f"Estat: **{res_ins['estat']}** · Mode: `{res_ins['mode_resolucio']}` · "
                         f"**{len(res_ins['cites_noves_pacient'])}** cites creades · "
                         f"**{res_ins['num_cites_mogudes']}** cites anteriors reajustades."
                     )
@@ -792,9 +991,9 @@ with tab3:
             f"**Horari disponible:** `{pac_obj.hora_inicial} – {pac_obj.hora_final}`"
         )
 
-        if st.button("⚖️ Comparar aquest pacient sota els 3 perfils (Treballador / Equilibrat / Jubilat)", use_container_width=True):
+        if st.button("⚖️ Comparar aquest pacient sota els 3 perfils", use_container_width=True):
             comp_rows = []
-            with st.spinner(f"Simulant els 3 perfils per a {pid_sel}..."):
+            with st.spinner(f"Simulant Treballador / Equilibrat / Jubilat per a {pid_sel}..."):
                 est_individual = Estudi(
                     llista_pacients=[copy.deepcopy(pac_obj)],
                     llista_consultoris=estudi.llista_consultoris,
@@ -804,7 +1003,7 @@ with tab3:
                 )
                 for perf_test in ("treballador", "equilibrat", "jubilat"):
                     cites_sim = planificar_protocol(
-                        est_individual, id_protocol, temps_limit_segons=25.0,
+                        est_individual, id_protocol, temps_limit_segons=12.0,
                         perfil_defecte=perf_test, mode="global",
                     )
                     if cites_sim:
@@ -819,6 +1018,34 @@ with tab3:
                         })
             st.session_state["comparativa_perfils"] = (pid_sel, comp_rows)
 
+        st.divider()
+        st.markdown("##### Entregable per al Pacient")
+        df_cites_p = pd.DataFrame([
+            {
+                "Data": c.dia,
+                "Horari": f"{c.hora_inici} – {c.hora_fi}",
+                "Prova": c.id_prova,
+                "Activitat": (protocol_obj.obtenir_prova(c.id_prova).nom_activitat if protocol_obj.obtenir_prova(c.id_prova) else ""),
+                "Consultoris / Equips": c.id_consultori,
+            }
+            for c in kpis_actuals["llista_cites"]
+        ])
+        dl1, dl2 = st.columns(2)
+        dl1.download_button(
+            "📅 Calendari (.ics)",
+            data=generar_ics_pacient(pac_obj, kpis_actuals["llista_cites"], protocol_obj),
+            file_name=f"SantPau_{pid_sel}_{id_protocol}.ics",
+            mime="text/calendar",
+            use_container_width=True,
+        )
+        dl2.download_button(
+            "📄 Full Cites (.csv)",
+            data=df_cites_p.to_csv(index=False).encode("utf-8"),
+            file_name=f"Full_Cites_{pid_sel}.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+
     with col_sim:
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Dies Presencials", kpis_actuals["dies_presencials"])
@@ -832,17 +1059,7 @@ with tab3:
             st.dataframe(pd.DataFrame(comp_guardada[1]), use_container_width=True, hide_index=True)
 
         st.markdown(f"##### Full de Cites del Pacient (`{pid_sel}`)")
-        df_cites_p = pd.DataFrame([
-            {
-                "Data": c.dia,
-                "Horari": f"{c.hora_inici} – {c.hora_fi}",
-                "Prova": c.id_prova,
-                "Activitat": (protocol_obj.obtenir_prova(c.id_prova).nom_activitat if protocol_obj.obtenir_prova(c.id_prova) else ""),
-                "Consultoris / Equips": c.id_consultori,
-            }
-            for c in kpis_actuals["llista_cites"]
-        ])
-        st.dataframe(df_cites_p, use_container_width=True, hide_index=True, height=320)
+        st.dataframe(df_cites_p, use_container_width=True, hide_index=True, height=340)
 
 
 # ------------------------------------------------------------------------------
@@ -887,8 +1104,8 @@ with tab4:
 
     st.divider()
 
-    # 2. Funció Objectiu Multi-Criteri
-    st.markdown("### 2. Definició de la Funció Objectiu Multi-Criteri")
+    # 2. Funció Objectiu Multi-Criteri + Desglossament real en viu
+    st.markdown("### 2. Definició i Avaluació en Viu de la Funció Objectiu ($Z$)")
     st.markdown(
         "El model minimitza una suma ponderada que combina **l'escala física de normalització ($E_k$)** —per fer comparables "
         "dies sencers amb minuts d'espera—, **el vector de pesos del perfil de cada pacient ($w_{p,k} \\in [0, 10]$)** i, "
@@ -898,6 +1115,35 @@ with tab4:
     \min \; Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}_{\text{soft}}} \Big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \Big)
     \;+\; \lambda_{\text{stab}} \sum_{c \in C_{\text{confirmades}}} \Big( 1000 \cdot \mathbb{I}[\text{dia}_c \neq \text{dia}_c^{\text{ref}}] + 250 \cdot \mathbb{I}[\text{slot}_c \neq \text{slot}_c^{\text{ref}}] \Big)
     """)
+
+    if cites_prot:
+        df_z = calcular_desglossament_objectiu(estudi, id_protocol)
+        score_total_actual = int(df_z["Cost Ponderat (Z_k)"].sum())
+        z_col1, z_col2 = st.columns([1.2, 1])
+        with z_col1:
+            st.markdown(f"##### Desglossament Real de l'Agenda Actual (`Score Z = {score_total_actual:,}`)")
+            st.dataframe(df_z, use_container_width=True, hide_index=True)
+        with z_col2:
+            fig_z = go.Figure(
+                go.Bar(
+                    x=df_z["Cost Ponderat (Z_k)"],
+                    y=df_z["Criteri"],
+                    orientation="h",
+                    marker_color="#0284c7",
+                    text=[f"{p}%" for p in df_z["% del Score Z"]],
+                    textposition="auto",
+                )
+            )
+            fig_z.update_layout(
+                title="Pes relatiu de cada criteri en la solució actual",
+                height=265,
+                margin=dict(l=10, r=10, t=35, b=15),
+                plot_bgcolor="#ffffff",
+                paper_bgcolor="#ffffff",
+                yaxis=dict(autorange="reversed"),
+                xaxis=dict(gridcolor="#f1f5f9"),
+            )
+            st.plotly_chart(fig_z, use_container_width=True)
 
     st.divider()
 
@@ -915,9 +1161,8 @@ with tab4:
 
     c_mat, c_bar = st.columns([1.35, 1])
     with c_mat:
-        files_soft = []
-        for clau, (nom_curt, explicacio) in descripcions_soft.items():
-            files_soft.append({
+        files_soft = [
+            {
                 "Codi": clau,
                 "Criteri SOFT": nom_curt,
                 "Escala Base (E_k)": ESCALES_BASE.get(clau, 0),
@@ -925,12 +1170,14 @@ with tab4:
                 "Equilibrat": PERFILS_PACIENT["equilibrat"].get(clau, 0),
                 "Jubilat": PERFILS_PACIENT["jubilat"].get(clau, 0),
                 "Impacte Clínic": explicacio,
-            })
+            }
+            for clau, (nom_curt, explicacio) in descripcions_soft.items()
+        ]
         st.dataframe(pd.DataFrame(files_soft), use_container_width=True, hide_index=True)
 
     with c_bar:
         fig_pesos = go.Figure()
-        criteris_labels = [ descripcions_soft[k][0] for k in descripcions_soft ]
+        criteris_labels = [descripcions_soft[k][0] for k in descripcions_soft]
         colors_perf = {"treballador": "#2563eb", "equilibrat": "#64748b", "jubilat": "#059669"}
         for perf_nom, col_hex in colors_perf.items():
             fig_pesos.add_trace(
