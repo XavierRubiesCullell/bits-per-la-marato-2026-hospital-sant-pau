@@ -9,7 +9,7 @@ from src.models import (
     Consultori,
     Protocol,
     Fase,
-    Activitat,
+    Prova,
     Bloqueig,
     Cita,
     carregar_json,

@@ -39,21 +39,30 @@ class Cita:
 
 
 @dataclass
-class Activitat:
+class Prova:
+    @property
+    def id_prova(self) -> str:
+        return f"{self.id_fase}-{self.id_activitat}"
+
     id_activitat: str
     nom_activitat: str
     id_fase: Optional[str]  # None al catàleg base; assignat quan s'instancia dins una Fase
     minuts_durada: int
     grups_consultoris_simultanis: List[str]
     servei: str
-    resultat_requerit_per: Dict[str, int] = field(default_factory=dict)  # consumidor -> dies_retard de l'informe
-    requereix_resultats_de: List[str] = field(default_factory=list)      # ids d'activitats origen necessàries
+    dies_generacio_informe: int = 0  # 0 = no genera informe; k>0 = disponible a D+k (08:00)
+    requereix: List[Dict[str, Any]] = field(default_factory=list)  # [{"id_prova": "S-A01", "informe": True}]
+    # Restriccions que son regles (R06, R08)
+    descans_posterior_min: int = 0      # R08: descans minim despres d'aquesta prova
+    opcional: bool = False              # R06: nomes si el pacient compleix la condicio (p.ex. tau)
+    incompatible_dia_amb: List[str] = field(default_factory=list)  # R06: ids de prova en dies diferents
 
     def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
+        return {"id_prova": self.id_prova, **asdict(self)}
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "Activitat":
+    def from_dict(cls, data: Dict[str, Any]) -> "Prova":
+        data = {k: v for k, v in data.items() if k != "id_prova"}
         return cls(**data)
 
 
@@ -64,7 +73,7 @@ class Fase:
     id_protocol: str
     dia_min: int
     dia_max: int
-    llista_activitats: List[Activitat] = field(default_factory=list)
+    llista_activitats: List[Prova] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -78,7 +87,7 @@ class Fase:
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Fase":
-        acts = [Activitat.from_dict(a) for a in data.get("llista_activitats", [])]
+        acts = [Prova.from_dict(a) for a in data.get("llista_activitats", [])]
         return cls(
             id_fase=data["id_fase"],
             nom_fase=data["nom_fase"],

@@ -7,6 +7,7 @@
     "dia_max": -1,
     "llista_activitats": [
       {
+        "id_prova": "S-A01",
         "id_activitat": "A01",
         "nom_activitat": "Consentiment informat",
         "id_fase": "S",
@@ -16,10 +17,14 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "S-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "S",
@@ -29,10 +34,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "S-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "S-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "S",
@@ -42,12 +56,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {
-          "A08": 2
-        },
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 2,
+        "requereix": [
+          {
+            "id_prova": "S-A01",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "S-A04",
         "id_activitat": "A04",
         "nom_activitat": "Avaluació neuropsicològica",
         "id_fase": "S",
@@ -57,10 +78,19 @@
           "SALA_NPS"
         ],
         "servei": "Neuropsicologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "S-A01",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 15,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "S-A05",
         "id_activitat": "A05",
         "nom_activitat": "RM cerebral",
         "id_fase": "S",
@@ -70,12 +100,19 @@
           "SALA_RM"
         ],
         "servei": "Imatge",
-        "resultat_requerit_per": {
-          "A08": 1
-        },
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 1,
+        "requereix": [
+          {
+            "id_prova": "S-A01",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "S-A06",
         "id_activitat": "A06",
         "nom_activitat": "PET amiloide",
         "id_fase": "S",
@@ -85,12 +122,21 @@
           "SALA_PET"
         ],
         "servei": "Imatge",
-        "resultat_requerit_per": {
-          "A08": 1
-        },
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 1,
+        "requereix": [
+          {
+            "id_prova": "S-A01",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": [
+          "S-A07"
+        ]
       },
       {
+        "id_prova": "S-A07",
         "id_activitat": "A07",
         "nom_activitat": "PET tau",
         "id_fase": "S",
@@ -100,10 +146,21 @@
           "SALA_PET"
         ],
         "servei": "Imatge",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "S-A01",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": true,
+        "incompatible_dia_amb": [
+          "S-A06"
+        ]
       },
       {
+        "id_prova": "S-A08",
         "id_activitat": "A08",
         "nom_activitat": "Validació elegibilitat / autorització simulada",
         "id_fase": "S",
@@ -113,14 +170,31 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": [
-          "A03",
-          "A05",
-          "A06"
-        ]
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "S-A03",
+            "informe": true
+          },
+          {
+            "id_prova": "S-A05",
+            "informe": true
+          },
+          {
+            "id_prova": "S-A06",
+            "informe": true
+          },
+          {
+            "id_prova": "S-A02",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "S-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "S",
@@ -130,8 +204,24 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "S-A04",
+            "informe": false
+          },
+          {
+            "id_prova": "S-A07",
+            "informe": false
+          },
+          {
+            "id_prova": "S-A08",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   },
@@ -143,6 +233,7 @@
     "dia_max": 2,
     "llista_activitats": [
       {
+        "id_prova": "B-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "B",
@@ -152,10 +243,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "B-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "B-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "B",
@@ -165,10 +265,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "S-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "B-A04",
         "id_activitat": "A04",
         "nom_activitat": "Avaluació neuropsicològica",
         "id_fase": "B",
@@ -178,10 +287,19 @@
           "SALA_NPS"
         ],
         "servei": "Neuropsicologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "S-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 15,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "B-A08",
         "id_activitat": "A08",
         "nom_activitat": "Validació elegibilitat / autorització simulada",
         "id_fase": "B",
@@ -191,10 +309,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "B-A02",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "B-A09",
         "id_activitat": "A09",
         "nom_activitat": "Administració i observació simulades",
         "id_fase": "B",
@@ -204,10 +331,19 @@
           "CADIRA"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "B-A08",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "B-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "B",
@@ -217,8 +353,20 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "B-A04",
+            "informe": false
+          },
+          {
+            "id_prova": "B-A09",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   },
@@ -230,6 +378,7 @@
     "dia_max": 32,
     "llista_activitats": [
       {
+        "id_prova": "W4-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "W4",
@@ -239,10 +388,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W4-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W4-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "W4",
@@ -252,10 +410,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "B-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W4-A08",
         "id_activitat": "A08",
         "nom_activitat": "Validació elegibilitat / autorització simulada",
         "id_fase": "W4",
@@ -265,10 +432,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W4-A02",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W4-A09",
         "id_activitat": "A09",
         "nom_activitat": "Administració i observació simulades",
         "id_fase": "W4",
@@ -278,10 +454,19 @@
           "CADIRA"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W4-A08",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W4-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "W4",
@@ -291,8 +476,16 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W4-A09",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   },
@@ -304,6 +497,7 @@
     "dia_max": 60,
     "llista_activitats": [
       {
+        "id_prova": "W8-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "W8",
@@ -313,10 +507,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W8-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W8-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "W8",
@@ -326,10 +529,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W4-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W8-A05",
         "id_activitat": "A05",
         "nom_activitat": "RM cerebral",
         "id_fase": "W8",
@@ -339,12 +551,19 @@
           "SALA_RM"
         ],
         "servei": "Imatge",
-        "resultat_requerit_per": {
-          "A08": 1
-        },
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 1,
+        "requereix": [
+          {
+            "id_prova": "W4-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W8-A08",
         "id_activitat": "A08",
         "nom_activitat": "Validació elegibilitat / autorització simulada",
         "id_fase": "W8",
@@ -354,12 +573,23 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": [
-          "A05"
-        ]
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W8-A05",
+            "informe": true
+          },
+          {
+            "id_prova": "W8-A02",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W8-A09",
         "id_activitat": "A09",
         "nom_activitat": "Administració i observació simulades",
         "id_fase": "W8",
@@ -369,10 +599,19 @@
           "CADIRA"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W8-A08",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W8-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "W8",
@@ -382,8 +621,16 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W8-A09",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   },
@@ -395,6 +642,7 @@
     "dia_max": 91,
     "llista_activitats": [
       {
+        "id_prova": "W12-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "W12",
@@ -404,10 +652,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W12-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W12-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "W12",
@@ -417,10 +674,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W8-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W12-A04",
         "id_activitat": "A04",
         "nom_activitat": "Avaluació neuropsicològica",
         "id_fase": "W12",
@@ -430,10 +696,19 @@
           "SALA_NPS"
         ],
         "servei": "Neuropsicologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W8-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 15,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W12-A08",
         "id_activitat": "A08",
         "nom_activitat": "Validació elegibilitat / autorització simulada",
         "id_fase": "W12",
@@ -443,10 +718,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W12-A02",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W12-A09",
         "id_activitat": "A09",
         "nom_activitat": "Administració i observació simulades",
         "id_fase": "W12",
@@ -456,10 +740,19 @@
           "CADIRA"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W12-A08",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W12-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "W12",
@@ -469,8 +762,20 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W12-A04",
+            "informe": false
+          },
+          {
+            "id_prova": "W12-A09",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   },
@@ -482,6 +787,7 @@
     "dia_max": 119,
     "llista_activitats": [
       {
+        "id_prova": "W16-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "W16",
@@ -491,10 +797,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W16-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W16-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "W16",
@@ -504,10 +819,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W12-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W16-A05",
         "id_activitat": "A05",
         "nom_activitat": "RM cerebral",
         "id_fase": "W16",
@@ -517,12 +841,19 @@
           "SALA_RM"
         ],
         "servei": "Imatge",
-        "resultat_requerit_per": {
-          "A08": 1
-        },
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 1,
+        "requereix": [
+          {
+            "id_prova": "W12-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W16-A08",
         "id_activitat": "A08",
         "nom_activitat": "Validació elegibilitat / autorització simulada",
         "id_fase": "W16",
@@ -532,12 +863,23 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": [
-          "A05"
-        ]
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W16-A05",
+            "informe": true
+          },
+          {
+            "id_prova": "W16-A02",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W16-A09",
         "id_activitat": "A09",
         "nom_activitat": "Administració i observació simulades",
         "id_fase": "W16",
@@ -547,10 +889,19 @@
           "CADIRA"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W16-A08",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W16-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "W16",
@@ -560,8 +911,16 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W16-A09",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   },
@@ -573,6 +932,7 @@
     "dia_max": 147,
     "llista_activitats": [
       {
+        "id_prova": "W20-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "W20",
@@ -582,10 +942,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W20-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "W20",
@@ -595,10 +964,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W16-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W20-A08",
         "id_activitat": "A08",
         "nom_activitat": "Validació elegibilitat / autorització simulada",
         "id_fase": "W20",
@@ -608,10 +986,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A02",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W20-A09",
         "id_activitat": "A09",
         "nom_activitat": "Administració i observació simulades",
         "id_fase": "W20",
@@ -621,10 +1008,19 @@
           "CADIRA"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A08",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W20-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "W20",
@@ -634,8 +1030,16 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A09",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   },
@@ -647,6 +1051,7 @@
     "dia_max": 178,
     "llista_activitats": [
       {
+        "id_prova": "W24-A02",
         "id_activitat": "A02",
         "nom_activitat": "Visita neurològica i revisió clínica",
         "id_fase": "W24",
@@ -656,10 +1061,19 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W24-A03",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W24-A03",
         "id_activitat": "A03",
         "nom_activitat": "Constants i extracció",
         "id_fase": "W24",
@@ -669,10 +1083,19 @@
           "BOX"
         ],
         "servei": "Infermeria",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W24-A04",
         "id_activitat": "A04",
         "nom_activitat": "Avaluació neuropsicològica",
         "id_fase": "W24",
@@ -682,10 +1105,19 @@
           "SALA_NPS"
         ],
         "servei": "Neuropsicologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 15,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W24-A05",
         "id_activitat": "A05",
         "nom_activitat": "RM cerebral",
         "id_fase": "W24",
@@ -695,10 +1127,19 @@
           "SALA_RM"
         ],
         "servei": "Imatge",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W24-A07",
         "id_activitat": "A07",
         "nom_activitat": "PET tau",
         "id_fase": "W24",
@@ -708,10 +1149,19 @@
           "SALA_PET"
         ],
         "servei": "Imatge",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W20-A10",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": true,
+        "incompatible_dia_amb": []
       },
       {
+        "id_prova": "W24-A10",
         "id_activitat": "A10",
         "nom_activitat": "Tancament de visita i revisió",
         "id_fase": "W24",
@@ -721,8 +1171,28 @@
           "CONS"
         ],
         "servei": "Neurologia",
-        "resultat_requerit_per": {},
-        "requereix_resultats_de": []
+        "dies_generacio_informe": 0,
+        "requereix": [
+          {
+            "id_prova": "W24-A02",
+            "informe": false
+          },
+          {
+            "id_prova": "W24-A04",
+            "informe": false
+          },
+          {
+            "id_prova": "W24-A05",
+            "informe": false
+          },
+          {
+            "id_prova": "W24-A07",
+            "informe": false
+          }
+        ],
+        "descans_posterior_min": 0,
+        "opcional": false,
+        "incompatible_dia_amb": []
       }
     ]
   }

@@ -1,0 +1,290 @@
+# Restriccions que son regles per a cada prova (fase + activitat).
+#
+# Complementa informes.yaml (que nomes cobreix les dependencies amb informe).
+# Les dependencies de `requereix` son MINIMES (sense arestes transitivament redundants).
+# Camps (tots opcionals):
+#   requereix             ids de prova (fase-activitat) que han d'anar ABANS
+#   descans_posterior_min R08: descans minim despres d'aquesta prova
+#   opcional              R06: nomes si el pacient compleix la condicio (tau)
+#   incompatible_dia_amb  R06: ids de prova (fase-activitat) en dies diferents
+restriccions:
+  # ===========================================================================
+  # FASE S (Selecció) — R01, R03, R04, R06, R08
+  # ===========================================================================
+  - fase: S
+    activitat: A03
+    requereix:
+      - S-A01
+
+  - fase: S
+    activitat: A02
+    requereix:
+      - S-A03
+
+  - fase: S
+    activitat: A04
+    requereix:
+      - S-A01
+    descans_posterior_min: 15
+
+  - fase: S
+    activitat: A05
+    requereix:
+      - S-A01
+
+  - fase: S
+    activitat: A06
+    requereix:
+      - S-A01
+    incompatible_dia_amb:
+      - S-A07
+
+  - fase: S
+    activitat: A07
+    requereix:
+      - S-A01
+    opcional: true
+    incompatible_dia_amb:
+      - S-A06
+
+  - fase: S
+    activitat: A08
+    requereix:
+      - S-A02 # Els informes S-A03, S-A05, S-A06 venen d'informes.yaml
+
+  - fase: S
+    activitat: A10
+    requereix:
+      - S-A04
+      - S-A07 # Opcional: el parser ha d'ignorar-la si el pacient no fa tau
+      - S-A08 # Ja garanteix A01, A02, A03, A05, A06
+
+  # ===========================================================================
+  # FASE B (Basal / D0) — R03, R05, R08, R12
+  # ===========================================================================
+  - fase: B
+    activitat: A03
+    requereix:
+      - S-A10
+
+  - fase: B
+    activitat: A02
+    requereix:
+      - B-A03
+
+  - fase: B
+    activitat: A04
+    requereix:
+      - S-A10
+    descans_posterior_min: 15
+
+  - fase: B
+    activitat: A08
+    requereix:
+      - B-A02 # Ja garanteix B-A03
+
+  - fase: B
+    activitat: A09
+    requereix:
+      - B-A08
+
+  - fase: B
+    activitat: A10
+    requereix:
+      - B-A04
+      - B-A09
+
+  # ===========================================================================
+  # FASE W4 — R03, R05, R12
+  # ===========================================================================
+  - fase: W4
+    activitat: A03
+    requereix:
+      - B-A10
+
+  - fase: W4
+    activitat: A02
+    requereix:
+      - W4-A03
+
+  - fase: W4
+    activitat: A08
+    requereix:
+      - W4-A02
+
+  - fase: W4
+    activitat: A09
+    requereix:
+      - W4-A08
+
+  - fase: W4
+    activitat: A10
+    requereix:
+      - W4-A09
+
+  # ===========================================================================
+  # FASE W8 — R03, R05, R09, R12
+  # ===========================================================================
+  - fase: W8
+    activitat: A03
+    requereix:
+      - W4-A10
+
+  - fase: W8
+    activitat: A02
+    requereix:
+      - W8-A03
+
+  - fase: W8
+    activitat: A05
+    requereix:
+      - W4-A10
+
+  - fase: W8
+    activitat: A08
+    requereix:
+      - W8-A02 # L'informe W8-A05 ve d'informes.yaml
+
+  - fase: W8
+    activitat: A09
+    requereix:
+      - W8-A08
+
+  - fase: W8
+    activitat: A10
+    requereix:
+      - W8-A09
+
+  # ===========================================================================
+  # FASE W12 — R03, R05, R08, R12
+  # ===========================================================================
+  - fase: W12
+    activitat: A03
+    requereix:
+      - W8-A10
+
+  - fase: W12
+    activitat: A02
+    requereix:
+      - W12-A03
+
+  - fase: W12
+    activitat: A04
+    requereix:
+      - W8-A10
+    descans_posterior_min: 15
+
+  - fase: W12
+    activitat: A08
+    requereix:
+      - W12-A02
+
+  - fase: W12
+    activitat: A09
+    requereix:
+      - W12-A08
+
+  - fase: W12
+    activitat: A10
+    requereix:
+      - W12-A04
+      - W12-A09
+
+  # ===========================================================================
+  # FASE W16 — R03, R05, R09, R12
+  # ===========================================================================
+  - fase: W16
+    activitat: A03
+    requereix:
+      - W12-A10
+
+  - fase: W16
+    activitat: A02
+    requereix:
+      - W16-A03
+
+  - fase: W16
+    activitat: A05
+    requereix:
+      - W12-A10
+
+  - fase: W16
+    activitat: A08
+    requereix:
+      - W16-A02 # L'informe W16-A05 ve d'informes.yaml
+
+  - fase: W16
+    activitat: A09
+    requereix:
+      - W16-A08
+
+  - fase: W16
+    activitat: A10
+    requereix:
+      - W16-A09
+
+  # ===========================================================================
+  # FASE W20 — R03, R05, R12
+  # ===========================================================================
+  - fase: W20
+    activitat: A03
+    requereix:
+      - W16-A10
+
+  - fase: W20
+    activitat: A02
+    requereix:
+      - W20-A03
+
+  - fase: W20
+    activitat: A08
+    requereix:
+      - W20-A02
+
+  - fase: W20
+    activitat: A09
+    requereix:
+      - W20-A08
+
+  - fase: W20
+    activitat: A10
+    requereix:
+      - W20-A09
+
+  # ===========================================================================
+  # FASE W24 — R03, R06, R08, R12 (sense A08 ni A09)
+  # ===========================================================================
+  - fase: W24
+    activitat: A03
+    requereix:
+      - W20-A10
+
+  - fase: W24
+    activitat: A02
+    requereix:
+      - W24-A03
+
+  - fase: W24
+    activitat: A04
+    requereix:
+      - W20-A10
+    descans_posterior_min: 15
+
+  - fase: W24
+    activitat: A05
+    requereix:
+      - W20-A10
+
+  - fase: W24
+    activitat: A07
+    requereix:
+      - W20-A10
+    opcional: true
+
+  - fase: W24
+    activitat: A10
+    requereix:
+      - W24-A02
+      - W24-A04
+      - W24-A05
+      - W24-A07 # Opcional: el parser ha d'ignorar-la si el pacient no fa tau

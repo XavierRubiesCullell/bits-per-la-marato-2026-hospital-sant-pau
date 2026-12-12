@@ -2,7 +2,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import List, Dict, Tuple, Any
-import json
 from ortools.sat.python import cp_model
 
 from src.models import Pacient, Protocol, carregar_json
@@ -26,28 +25,24 @@ class Informe:
     id_fase: str
     id_activitat_origen: str
     dies_retard: int
-    consumidors: Tuple[str, ...] = ()
     minut_disponible: int = MINUT_INFORME_DISPONIBLE
 
 
-def carregar_informes(data_dir: str) -> List[Informe]:
-    """Construeix els informes a partir de `informes.json` (derivat de
-    data/raw/informes.yaml per generar_dades)."""
-    ruta = f"{resol_ruta(data_dir)}/informes.json"
-    with open(ruta, "r", encoding="utf-8") as f:
-        dades = json.load(f)
+def construir_informes(protocol: Protocol) -> List[Informe]:
+    """Deriva els informes a partir del camp `dies_generacio_informe` de cada
+    Prova del protocol (id = id_prova, p.ex. "S-A03")."""
     informes: List[Informe] = []
-    for d in dades:
-        consumidors = tuple(d.get("consumidors", []))
-        informes.append(
-            Informe(
-                id_informe=f"INF_{d['fase']}_{d['origen']}",
-                id_fase=d["fase"],
-                id_activitat_origen=d["origen"],
-                dies_retard=int(d["dies_retard"]),
-                consumidors=consumidors,
-            )
-        )
+    for fase in protocol.llista_fase:
+        for act in fase.llista_activitats:
+            if act.dies_generacio_informe > 0:
+                informes.append(
+                    Informe(
+                        id_informe=act.id_prova,
+                        id_fase=fase.id_fase,
+                        id_activitat_origen=act.id_activitat,
+                        dies_retard=act.dies_generacio_informe,
+                    )
+                )
     return informes
 
 
@@ -85,15 +80,17 @@ def resoldre_pacient_unic(
 
     # Identifiquem totes les tasques actives d'aquest pacient segons el protocol i R06 (PET tau)
     tasques: List[Tuple[str, str, int]] = []  # (id_fase, id_activitat, durada_min)
+    _tasques_amb_act: List[Tuple[str, str, Any]] = []  # (id_fase, id_activitat, objecte Prova)
     info_fases: Dict[str, Any] = {}
 
     for fase in protocol.llista_fase:
         info_fases[fase.id_fase] = fase
         for act in fase.llista_activitats:
-            if act.id_activitat == "A07":
-                if not (pacient.accepta_tau and pacient.elegible_tau):
-                    continue
+            # R06: les proves opcionals (p.ex. A07 PET tau) només entren si el pacient compleix la condició
+            if act.opcional and not (pacient.accepta_tau and pacient.elegible_tau):
+                continue
             tasques.append((fase.id_fase, act.id_activitat, act.minuts_durada))
+            _tasques_amb_act.append((fase.id_fase, act.id_activitat, act))
 
     # =========================================================================
     # PAS 1: CREACIÓ DEL MODEL I ESPAI DE SOLUCIONS (VARIABLES)
@@ -161,7 +158,7 @@ def resoldre_pacient_unic(
         model.AddExactlyOne(bools_tasca)
 
     # --- Informes: variables de disponibilitat (sense sala ni temps actiu) ---
-    informes_protocol = carregar_informes(data_dir)
+    informes_protocol = construir_informes(protocol)
     dia_informe_var: Dict[str, cp_model.IntVar] = {}
     min_informe_var: Dict[str, cp_model.IntVar] = {}
 
@@ -232,48 +229,31 @@ def resoldre_pacient_unic(
         model.Add(dia_var[t_despres] != dia_informe_var[id_informe]).OnlyEnforceIf(mateix_d_informe.Not())
         model.Add(inici_var[t_despres] >= min_informe_var[id_informe]).OnlyEnforceIf(mateix_d_informe)
 
-    # --- R01, R03, R04, R05, R06, R09: Precedències internes i dependències d'informes ---
-    for f_id in fases_actives:
-        acts_fase = [a for (f, a, _) in tasques if f == f_id]
+    # --- Regles declarades a cada Prova (R06) ---
+    for f_id, a_id, act in _tasques_amb_act:
+        activa = (f_id, a_id)
 
-        # R01: A01 abans de qualsevol altra activitat a Selecció (S)
-        if f_id == "S" and "A01" in acts_fase:
-            for a_altra in acts_fase:
-                if a_altra != "A01":
-                    _precedencia_estricta(("S", "A01"), ("S", a_altra))
+        # R06: dies diferents respecte de les proves incompatibles
+        for ref in act.incompatible_dia_amb:
+            ref_fase, ref_act = ref.split("-", 1)
+            if (ref_fase, ref_act) in dia_var:
+                model.Add(dia_var[activa] != dia_var[(ref_fase, ref_act)])
 
-        # R03: A03 abans d'A02 en cada visita
-        if "A03" in acts_fase and "A02" in acts_fase:
-            _precedencia_estricta((f_id, "A03"), (f_id, "A02"))
-
-        # R03, R04, R05, R09: Validació A08 després d'A02
-        if "A08" in acts_fase:
-            _precedencia_estricta((f_id, "A02"), (f_id, "A08"))
-            # A les fases sense informe d'A08 (B..W20 excepte W8/W16), A03 ja ha de precedir
-            if f_id not in [i.id_fase for i in informes_protocol]:
-                _precedencia_estricta((f_id, "A03"), (f_id, "A08"))
-
-        # R05: Administració A09 després d'A08
-        if "A09" in acts_fase and "A08" in acts_fase:
-            _precedencia_estricta((f_id, "A08"), (f_id, "A09"))
-
-        # R06: PET amiloide (A06) i PET tau (A07) en dies diferents
-        if "A06" in acts_fase and "A07" in acts_fase:
-            model.Add(dia_var[(f_id, "A06")] != dia_var[(f_id, "A07")])
-
-        # R03 & R06: Tancament A10 és l'última activitat de la visita
-        if "A10" in acts_fase:
-            for a_altra in acts_fase:
-                if a_altra != "A10":
-                    _precedencia_estricta((f_id, a_altra), (f_id, "A10"))
-
-    # --- Dependències d'informes (R04, R05, R09) ---
-    # Cada consumidor declarat al YAML ha d'anar després que el seu informe sigui disponible.
-    for informe in informes_protocol:
-        for consumidor in informe.consumidors:
-            _despres_de_informe(informe.id_informe, (informe.id_fase, consumidor))
+    # --- Dependències declarades a `requereix` (R03, R04, R05, R09) ---
+    # Cada activitat pot requerir d'altres (per id fase-activitat), amb o sense
+    # esperar el seu informe. Si l'informe és requerit, s'aplica `_despres_de_informe`.
+    for f_despres, a_despres, act_despres in _tasques_amb_act:
+        t_despres = (f_despres, a_despres)
+        for req in act_despres.requereix:
+            ref_fase, ref_act = req["id_prova"].split("-", 1)
+            if req.get("informe"):
+                _despres_de_informe(req["id_prova"], t_despres)
+            else:
+                _precedencia_estricta((ref_fase, ref_act), t_despres)
 
     # --- R08: No solapament del pacient, descans post-A04 (15m), trasllat (5m o 15m) i límit actiu diari ---
+    # --- R08: No solapament del pacient, descans posterior, trasllat (5m o 15m) i límit actiu diari ---
+    proves_per_clau = {(f, a): act for f, a, act in _tasques_amb_act}
     for i in range(len(tasques)):
         f1, a1, dur1 = tasques[i]
         for j in range(i + 1, len(tasques)):
@@ -290,9 +270,8 @@ def resoldre_pacient_unic(
             model.Add(edifici_b_var[(f1, a1)] != edifici_b_var[(f2, a2)]).OnlyEnforceIf(canvi_edif)
             model.Add(edifici_b_var[(f1, a1)] == edifici_b_var[(f2, a2)]).OnlyEnforceIf(canvi_edif.Not())
 
-            # Marge entre t1 -> t2: max(15 si a1=='A04' else 0, 15 si canvi_edif else 5)
-            # Equival a: 15 si (a1 == 'A04' o canvi_edif == 1), sinó 5
-            if a1 == "A04":
+            # Marge entre t1 -> t2: 15 si la prova té descans posterior o canvi d'edifici, sinó 5
+            if proves_per_clau[(f1, a1)].descans_posterior_min > 0:
                 marge_1_2 = 15
             else:
                 marge_1_2 = model.NewIntVar(5, 15, f"m12_{f1}_{a1}_{f2}_{a2}")
@@ -300,7 +279,7 @@ def resoldre_pacient_unic(
                 model.Add(marge_1_2 == 5).OnlyEnforceIf(canvi_edif.Not())
 
             # Marge entre t2 -> t1
-            if a2 == "A04":
+            if proves_per_clau[(f2, a2)].descans_posterior_min > 0:
                 marge_2_1 = 15
             else:
                 marge_2_1 = model.NewIntVar(5, 15, f"m21_{f1}_{a1}_{f2}_{a2}")

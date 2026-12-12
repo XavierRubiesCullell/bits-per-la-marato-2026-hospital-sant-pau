@@ -1,5 +1,4 @@
 import os
-import json
 from pathlib import Path
 from typing import Dict, List
 import pandas as pd
@@ -10,7 +9,7 @@ from src.models import (
     Consultori,
     Protocol,
     Fase,
-    Activitat,
+    Prova,
     Cita,
     Bloqueig,
     desar_json,
@@ -24,6 +23,14 @@ def carregar_informes(base_dir: str = "data/raw") -> List[Dict]:
     with open(ruta, "r", encoding="utf-8") as f:
         contingut = yaml.safe_load(f) or {}
     return contingut.get("informes", [])
+
+
+def carregar_restriccions(base_dir: str = "data/raw") -> List[Dict]:
+    """Llegeix les restriccions que són regles per prova (R01, R03, R05, R06, R08, R10)."""
+    ruta = os.path.join(resol_ruta(base_dir), "restriccions.yaml")
+    with open(ruta, "r", encoding="utf-8") as f:
+        contingut = yaml.safe_load(f) or {}
+    return contingut.get("restriccions", [])
 
 
 def carregar_i_generar_objectes(
@@ -99,39 +106,57 @@ def carregar_i_generar_objectes(
 
     id_protocol = str(df_participants["study_id"].iloc[0]) if not df_participants.empty else "NEURO-RUTA-02"
     llista_fase: List[Fase] = []
-    llista_activitat_per_fase: List[Activitat] = []
+    llista_activitat_per_fase: List[Prova] = []
 
-    # Informes: relacions origen -> consumidors per fase (R04, R05, R09)
+    # Informes (R04, R05, R09): el YAML indica, per (fase, origen), el retard de
+    # l'informe i qui el consumeix. Es desplega a:
+    #   - dies_generacio_informe a l'activitat origen
+    #   - una entrada a `requereix` (amb informe=True) de cada consumidor
     informes = carregar_informes(base_dir)
-    resultat_requerit_per: Dict[tuple, Dict[str, int]] = {}  # (fase, origen) -> {consumidor: dies_retard}
-    requereix_resultats_de: Dict[tuple, List[str]] = {}       # (fase, consumidor) -> orígens
+    dies_generacio: Dict[tuple, int] = {}                # (fase, origen) -> dies_retard
+    requereix: Dict[tuple, List[Dict[str, Any]]] = {}    # (fase, consumidor) -> [{"id_prova", "informe"}]
     for informe in informes:
         fase, origen = informe["fase"], informe["origen"]
         dies_retard = int(informe["dies_retard"])
-        consumidors = list(informe.get("consumidors", []))
-        per_origen = resultat_requerit_per.setdefault((fase, origen), {})
-        for consumidor in consumidors:
-            per_origen[consumidor] = dies_retard
-            requereix_resultats_de.setdefault((fase, consumidor), []).append(origen)
+        dies_generacio[(fase, origen)] = dies_retard
+        for consumidor in informe.get("consumidors", []):
+            requereix.setdefault((fase, consumidor), []).append(
+                {"id_prova": f"{fase}-{origen}", "informe": True}
+            )
+
+    # Restriccions que són regles (R01, R03, R05, R06, R08, R10).
+    restriccions = carregar_restriccions(base_dir)
+    regles_per_prova: Dict[tuple, Dict[str, Any]] = {
+        (r["fase"], r["activitat"]): r for r in restriccions
+    }
+    for (fase, activitat), r in regles_per_prova.items():
+        for ref in r.get("requereix", []):
+            requereix.setdefault((fase, activitat), []).append(
+                {"id_prova": ref, "informe": False}
+            )
 
     for _, v_row in df_visites.iterrows():
         v_id = str(v_row["visit_id"])
-        acts_fase: List[Activitat] = []
+        acts_fase: List[Prova] = []
         if v_id in df_soa.columns:
             for _, s_row in df_soa.iterrows():
                 act_id = str(s_row["activity_id"])
                 marca = str(s_row[v_id]).strip().upper()
                 if marca in {"X", "O"} and act_id in cataleg_activitats:
                     base = cataleg_activitats[act_id]
-                    act_inst = Activitat(
+                    regla = regles_per_prova.get((v_id, act_id), {})
+                    act_inst = Prova(
                         id_activitat=act_id,
                         nom_activitat=base["nom_activitat"],
                         id_fase=v_id,
                         minuts_durada=base["minuts_durada"],
                         grups_consultoris_simultanis=list(base["grups_consultoris_simultanis"]),
                         servei=base["servei"],
-                        resultat_requerit_per=dict(resultat_requerit_per.get((v_id, act_id), {})),
-                        requereix_resultats_de=list(requereix_resultats_de.get((v_id, act_id), [])),
+                        dies_generacio_informe=dies_generacio.get((v_id, act_id), 0),
+                        requereix=list(requereix.get((v_id, act_id), [])),
+                        descans_posterior_min=int(regla.get("descans_posterior_min", 0)),
+                        opcional=bool(regla.get("opcional", False)),
+                        incompatible_dia_amb=list(regla.get("incompatible_dia_amb", [])),
                     )
                     acts_fase.append(act_inst)
                     llista_activitat_per_fase.append(act_inst)
@@ -212,9 +237,6 @@ def main():
     desar_json(dades["activitats"], str(out_dir / "activitats.json"))
     desar_json(dades["cites"], str(out_dir / "cites.json"))
     desar_json(dades["bloquejos"], str(out_dir / "bloquejos.json"))
-
-    with open(out_dir / "informes.json", "w", encoding="utf-8") as f:
-        json.dump(carregar_informes("data/raw"), f, indent=2, ensure_ascii=False)
 
     print(f"JSONs generats correctament a {out_dir}/:")
     for k, v in dades.items():
