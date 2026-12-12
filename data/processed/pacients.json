@@ -1,7 +1,7 @@
 [
   {
     "id_pacient": "P001",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-02-13",
     "d0_max": "2027-02-18",
     "accepta_tau": true,
@@ -24,7 +24,7 @@
   },
   {
     "id_pacient": "P002",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-02-15",
     "d0_max": "2027-02-20",
     "accepta_tau": false,
@@ -47,7 +47,7 @@
   },
   {
     "id_pacient": "P003",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-02-20",
     "d0_max": "2027-02-25",
     "accepta_tau": true,
@@ -70,7 +70,7 @@
   },
   {
     "id_pacient": "P004",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-02-22",
     "d0_max": "2027-02-27",
     "accepta_tau": false,
@@ -93,7 +93,7 @@
   },
   {
     "id_pacient": "P005",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-02-27",
     "d0_max": "2027-03-04",
     "accepta_tau": true,
@@ -116,7 +116,7 @@
   },
   {
     "id_pacient": "P006",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-03-01",
     "d0_max": "2027-03-06",
     "accepta_tau": false,
@@ -139,7 +139,7 @@
   },
   {
     "id_pacient": "P007",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-03-06",
     "d0_max": "2027-03-11",
     "accepta_tau": false,
@@ -162,7 +162,7 @@
   },
   {
     "id_pacient": "P008",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-03-08",
     "d0_max": "2027-03-13",
     "accepta_tau": true,
@@ -185,7 +185,7 @@
   },
   {
     "id_pacient": "P009",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-03-13",
     "d0_max": "2027-03-18",
     "accepta_tau": false,
@@ -208,7 +208,7 @@
   },
   {
     "id_pacient": "P010",
-    "id_assaig": "NEURO-RUTA-02",
+    "id_protocol": "NEURO-RUTA-02",
     "d0_min": "2027-03-15",
     "d0_max": "2027-03-20",
     "accepta_tau": false,

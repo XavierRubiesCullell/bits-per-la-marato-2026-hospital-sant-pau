@@ -199,7 +199,7 @@ def carregar_i_generar_objectes(
         llista_pacient.append(
             Pacient(
                 id_pacient=p_id,
-                id_assaig=str(p_row["study_id"]),
+                id_protocol=str(p_row["study_id"]),
                 d0_min=str(p_row["d0_min"])[:10],
                 d0_max=str(p_row["d0_max"])[:10],
                 accepta_tau=str_to_bool(p_row["accepta_tau"]),

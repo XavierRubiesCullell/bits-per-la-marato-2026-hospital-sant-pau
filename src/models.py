@@ -135,7 +135,7 @@ class Consultori:
 @dataclass
 class Pacient:
     id_pacient: str
-    id_assaig: str
+    id_protocol: str
     d0_min: str
     d0_max: str
     accepta_tau: bool
@@ -151,7 +151,7 @@ class Pacient:
     def to_dict(self) -> Dict[str, Any]:
         return {
             "id_pacient": self.id_pacient,
-            "id_assaig": self.id_assaig,
+            "id_protocol": self.id_protocol,
             "d0_min": self.d0_min,
             "d0_max": self.d0_max,
             "accepta_tau": self.accepta_tau,
@@ -171,7 +171,7 @@ class Pacient:
         blocs = [Bloqueig.from_dict(b) for b in data.get("restriccions_calendari", [])]
         return cls(
             id_pacient=data["id_pacient"],
-            id_assaig=data["id_assaig"],
+            id_protocol=data["id_protocol"],
             d0_min=data["d0_min"],
             d0_max=data["d0_max"],
             accepta_tau=data["accepta_tau"],
