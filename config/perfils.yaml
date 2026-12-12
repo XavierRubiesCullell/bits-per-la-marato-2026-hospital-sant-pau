@@ -1,11 +1,11 @@
-# Perfil per defecte assignat a cada pacient si no se n'especifica cap a `per_pacient`.
+# Perfil per defecte assignat a cada pacient si no se n'especifica cap a `perfils_pacients`.
 perfil_defecte: equilibrat
 
 # Perfil individual per pacient (opcional). Exemple:
-#   per_pacient:
+#   perfils_pacients:
 #     P001: treballador
 #     P002: jubilat
-per_pacient: {}
+perfils_pacients: {}
 
 # Perfils de pacient: pesos dels criteris SOFT de la funcio objectiu.
 # Cada criteri pondera un aspecte de l'agenda (dies, D0, edifici, espera, sala, respir, span_fase).

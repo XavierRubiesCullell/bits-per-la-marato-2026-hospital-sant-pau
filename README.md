@@ -107,7 +107,7 @@ poden definir a `config/perfils.yaml`:
 
 ```yaml
 perfil_defecte: equilibrat   # per defecte, tots equilibrats
-per_pacient:
+perfils_pacients:
   P001: treballador
   P002: jubilat
 ```

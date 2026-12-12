@@ -672,22 +672,22 @@ def planificar_protocol(
 
 
 def _imprimir_resultats(cites: List[Cita], nomes_resum: bool) -> None:
-    per_pacient: Dict[str, Dict[str, Any]] = defaultdict(lambda: {"cites": [], "dies": set()})
+    perfils_pacients: Dict[str, Dict[str, Any]] = defaultdict(lambda: {"cites": [], "dies": set()})
     for c in sorted(cites, key=lambda x: (x.id_pacient, x.dia, x.hora_inici)):
-        per_pacient[c.id_pacient]["cites"].append(c)
-        per_pacient[c.id_pacient]["dies"].add(c.dia)
+        perfils_pacients[c.id_pacient]["cites"].append(c)
+        perfils_pacients[c.id_pacient]["dies"].add(c.dia)
 
-    total_dies = sum(len(v["dies"]) for v in per_pacient.values())
-    n_pac = len(per_pacient)
+    total_dies = sum(len(v["dies"]) for v in perfils_pacients.values())
+    n_pac = len(perfils_pacients)
     print(f"\nKPIs globals:\n  - pacients_planificats: {n_pac}\n  - cites_totals: {len(cites)}\n  - dies_presencials_totals: {total_dies}\n  - mitjana_dies_per_pacient: {round(total_dies / max(1, n_pac), 2)}\n\nResum per pacient:")
-    for p_id, info in sorted(per_pacient.items()):
+    for p_id, info in sorted(perfils_pacients.items()):
         dies = sorted(info["dies"])
         print(f"  {p_id}: {len(info['cites']):2d} cites | {len(dies):2d} dies | {dies[0]} .. {dies[-1]}")
 
     if nomes_resum:
         return
 
-    for p_id, info in sorted(per_pacient.items()):
+    for p_id, info in sorted(perfils_pacients.items()):
         print(f"\n{'=' * 96}\nPACIENT {p_id} ({len(info['dies'])} dies presencials)\n{'=' * 96}")
         dia_ant = None
         for c in info["cites"]:
