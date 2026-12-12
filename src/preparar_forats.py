@@ -95,10 +95,10 @@ def generar_finestres_valides(
     for c in consultoris:
         recursos_per_grup.setdefault(c.id_grup_consultoris, []).append(c)
 
-    # Cites inicials confirmades per (pacient, activitat)
+    # Cites inicials confirmades per (pacient, prova)
     cites_confirmades: Dict[Tuple[str, str], Cita] = {}
     for c in cites:
-        cites_confirmades[(c.id_pacient, c.id_activitat)] = c
+        cites_confirmades[(c.id_pacient, c.id_prova)] = c
 
     def _intervals_recurs_dia(c: Consultori, dt: datetime) -> List[Tuple[int, int]]:
         dia_str = dt.strftime("%Y-%m-%d")
@@ -132,7 +132,7 @@ def generar_finestres_valides(
                         continue
 
                 # Si l'activitat ja té cita confirmada (ex. AP001, AP002), aquest és el seu únic slot fix
-                cita_fixa = cites_confirmades.get((p.id_pacient, act.id_activitat))
+                cita_fixa = cites_confirmades.get((p.id_pacient, act.id_prova))
                 if cita_fixa:
                     dt_fixa = datetime.strptime(cita_fixa.dia, "%Y-%m-%d")
                     ini_m = hhmm_to_min(cita_fixa.hora_inici)

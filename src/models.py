@@ -24,7 +24,7 @@ class Bloqueig:
 class Cita:
     id_consultori: str  # Pot contenir diversos IDs separats per ";" (ex. "NEU01;CON01")
     id_pacient: str
-    id_activitat: str
+    id_prova: str  # Format "{id_fase}-{id_activitat}" (ex. "B-A09"), igual que Prova.id_prova
     dia: str  # YYYY-MM-DD
     hora_inici: str  # HH:MM
     hora_fi: str     # HH:MM
