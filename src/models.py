@@ -269,6 +269,15 @@ class Estudi:
 
         self.llista_cites = preservades + noves
 
+    def cites_de_pacient(self, id_pacient: str) -> List[Cita]:
+        """Retorna les cites planificades d'un pacient (font de veritat: llista_cites)."""
+        return [c for c in self.llista_cites if c.id_pacient == id_pacient]
+
+    def cites_de_protocol(self, id_protocol: str) -> List[Cita]:
+        """Retorna les cites planificades d'un protocol a partir dels seus pacients."""
+        ids = {p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol}
+        return [c for c in self.llista_cites if c.id_pacient in ids]
+
     def viabilitat_pacient(
         self,
         id_protocol: str,
