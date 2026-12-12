@@ -677,14 +677,14 @@ def _planificar_pacients_estudi(
     temps_limit_segons: float,
     perfil_defecte: str,
     estrategia_ordre: str,
-    mode: str = "incremental",
+    mode: str = "sequential",
     perfils_per_pacient: Optional[Dict[str, str]] = None,
     pesos_custom: Optional[Dict[str, int]] = None,
 ):
     """Resol la planificació d'una llista de pacients.
 
     Modes:
-      - 'incremental': Etapa 1 (fix & relax per dificultat) + Etapa 2 (optimització global amb Warm-Start).
+      - 'sequential': Etapa 1 (fix & relax per dificultat) + Etapa 2 (optimització global amb Warm-Start).
       - 'global': resol i optimitza tots els pacients simultàniament des de zero.
     """
     if not pacients:
@@ -848,7 +848,7 @@ def planificar_protocol(
     temps_limit_segons: float = 300.0,
     perfil_defecte: str = "equilibrat",
     estrategia_ordre: str = "facil_primer",
-    mode: str = "incremental",
+    mode: str = "sequential",
     perfils_per_pacient: Optional[Dict[str, str]] = None,
     pesos_custom: Optional[Dict[str, int]] = None,
     ids_pacients: Optional[List[str]] = None,
@@ -1018,9 +1018,12 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--mode",
-        choices=["incremental", "global"],
-        default="incremental",
-        help="Estratègia de resolució (incremental: Fix & Relax + Opt | global: tots alhora).",
+        choices=["sequential", "global"],
+        default="sequential",
+        help=(
+            "Estratègia de resolució: sequential (Fix & Relax + optimització global) | "
+            "global (tots alhora amb optimització)."
+        ),
     )
     parser.add_argument(
         "-t",

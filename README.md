@@ -83,7 +83,7 @@ uv run python -m src.scheduler -p P001 P002 --perfil treballador
 # Perfils individuals per pacient
 uv run python -m src.scheduler --perfils P001:treballador P002:jubilat
 
-# Resolució global simultània (tots alhora) en lloc d'incremental
+# Resolució global simultània (tots alhora) en lloc de sequential
 uv run python -m src.scheduler --mode global
 
 # Ordre d'inserció alternatiu
@@ -97,7 +97,7 @@ uv run python -m src.scheduler --protocol NEURO-RUTA-02
 ```
 
 Opcions: `-p/--pacients`, `--perfil`, `--perfils`, `--ordre`
-(`facil_primer` | `dificil_primer` | `id`), `--mode` (`incremental` | `global`),
+(`facil_primer` | `dificil_primer` | `id`), `--mode` (`sequential` | `global`),
 `-t/--temps`, `--resum`, `--exportar`, `--estudi`, `--protocol`.
 
 Ajuda completa:
