@@ -1,8 +1,9 @@
 import os
+from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 import pandas as pd
 
-from models import (
+from .models import (
     Pacient,
     Consultori,
     Protocol,
@@ -45,7 +46,7 @@ def _llegir_taula(base_dir: str, prefix_csv: str, nom_taula: str, excel_path: Op
 
 
 def carregar_i_generar_objectes(
-    base_dir: str = ".",
+    base_dir: str = "data/raw",
     prefix_csv: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm - ",
     excel_fallback: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm",
 ) -> Dict[str, List]:
@@ -256,19 +257,20 @@ def carregar_i_generar_objectes(
 
 
 def main():
-    dades = carregar_i_generar_objectes(base_dir=".")
-    os.makedirs("data_json", exist_ok=True)
+    dades = carregar_i_generar_objectes(base_dir="data/raw")
+    out_dir = Path("data/processed")
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    desar_json(dades["pacients"], "data_json/pacients.json")
-    desar_json(dades["consultoris"], "data_json/consultoris.json")
-    desar_json(dades["protocols"], "data_json/protocols.json")
-    desar_json(dades["fases"], "data_json/fases.json")
-    desar_json(dades["activitats_cataleg"], "data_json/activitats.json")
-    desar_json(dades["activitats_per_fase"], "data_json/activitats_per_fase.json")
-    desar_json(dades["cites"], "data_json/cites.json")
-    desar_json(dades["bloquejos"], "data_json/bloquejos.json")
+    desar_json(dades["pacients"], str(out_dir / "pacients.json"))
+    desar_json(dades["consultoris"], str(out_dir / "consultoris.json"))
+    desar_json(dades["protocols"], str(out_dir / "protocols.json"))
+    desar_json(dades["fases"], str(out_dir / "fases.json"))
+    desar_json(dades["activitats_cataleg"], str(out_dir / "activitats.json"))
+    desar_json(dades["activitats_per_fase"], str(out_dir / "activitats_per_fase.json"))
+    desar_json(dades["cites"], str(out_dir / "cites.json"))
+    desar_json(dades["bloquejos"], str(out_dir / "bloquejos.json"))
 
-    print("JSONs generats correctament a ./data_json/:")
+    print(f"JSONs generats correctament a {out_dir}/:")
     for k, v in dades.items():
         print(f"  - {k}: {len(v)} elements")
 

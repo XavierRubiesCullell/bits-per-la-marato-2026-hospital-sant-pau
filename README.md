@@ -1,2 +1,75 @@
 # bits-per-la-marato-2026-hospital-sant-pau
-Repositor per al repte "Plan better research better" de l'Hopistal de Sant Pau a Bits x la Marató 2026
+Repositor per al repte "Plan better research better" de l'Hospital de Sant Pau a Bits x la Marató 2026.
+
+## Estructura del projecte
+
+```
+.
+├── data/
+│   ├── raw/            # Dades d'entrada (Excel: NEURO_RUTA_02_calendaris_i_dades_2027.xlsm)
+│   └── processed/      # JSONs generats a partir de les dades d'entrada
+├── notebooks/
+│   └── consulta_dades.ipynb   # Exploració dels objectes generats
+├── src/
+│   └── neuro_ruta_02/
+│       ├── __init__.py
+│       ├── models.py          # Dataclasses del domini
+│       └── generar_dades.py   # Generació dels JSONs
+├── pyproject.toml
+└── uv.lock
+```
+
+## Requisits
+
+- [uv](https://docs.astral.sh/uv/) (gestor d'entorn i dependències)
+- Python 3.14 (fixat a `.python-version`)
+
+## Activar l'entorn
+
+L'entorn virtual es gestiona amb `uv`. Per crear-lo i instal·lar les dependències:
+
+```bash
+uv sync
+```
+
+Per activar l'entorn virtual de forma manual:
+
+```bash
+source .venv/bin/activate      # macOS / Linux (zsh/bash)
+# .venv\Scripts\activate       # Windows (PowerShell)
+```
+
+Alternativament, pots executar qualsevol comanda dins l'entorn sense activar-lo, amb `uv run`:
+
+```bash
+uv run python -m neuro_ruta_02.generar_dades
+```
+
+## Generar els JSONs
+
+Assegura't que el fitxer Excel d'entrada és a `data/raw/` i executa:
+
+```bash
+uv run python -m neuro_ruta_02.generar_dades
+```
+
+Els JSONs es desaran a `data/processed/`:
+
+- `pacients.json`
+- `consultoris.json`
+- `protocols.json`
+- `fases.json`
+- `activitats.json`
+- `activitats_per_fase.json`
+- `cites.json`
+- `bloquejos.json`
+
+## Notebook d'exploració
+
+Amb l'entorn activat, obre el notebook:
+
+```bash
+uv run jupyter lab notebooks/consulta_dades.ipynb
+```
+
+El notebook afegeix automàticament `src/` al `sys.path` i llegeix els JSONs de `../data/processed/`.

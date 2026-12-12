@@ -2,15 +2,12 @@
   {
     "id_pacient": "P001",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-02-15",
     "d0_min": "2027-02-13",
     "d0_max": "2027-02-18",
     "accepta_tau": true,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       true,
@@ -30,10 +27,7 @@
         "dia": "2027-02-01",
         "hora_inici": "09:00",
         "hora_fi": "09:30",
-        "observacions": "Cita inicial AP001 (CONFIRMED)",
-        "id_cita": "AP001",
-        "id_fase": "S",
-        "estat": "CONFIRMED"
+        "observacions": "Cita inicial AP001 (CONFIRMED)"
       },
       {
         "id_consultori": "RM01;RM_SALA",
@@ -42,10 +36,7 @@
         "dia": "2027-02-02",
         "hora_inici": "09:00",
         "hora_fi": "09:50",
-        "observacions": "Cita inicial AP002 (CONFIRMED)",
-        "id_cita": "AP002",
-        "id_fase": "S",
-        "estat": "CONFIRMED"
+        "observacions": "Cita inicial AP002 (CONFIRMED)"
       }
     ],
     "restriccions_calendari": [
@@ -54,31 +45,26 @@
         "id": "P001",
         "dia": "2027-02-01",
         "hora_inici": "09:00",
-        "hora_fi": "09:30",
-        "motiu": "Cita confirmada AP001 (A01)"
+        "hora_fi": "09:30"
       },
       {
         "entitat": "Pacient",
         "id": "P001",
         "dia": "2027-02-02",
         "hora_inici": "09:00",
-        "hora_fi": "09:50",
-        "motiu": "Cita confirmada AP002 (A05)"
+        "hora_fi": "09:50"
       }
     ]
   },
   {
     "id_pacient": "P002",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-02-17",
     "d0_min": "2027-02-15",
     "d0_max": "2027-02-20",
     "accepta_tau": false,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": true,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       false,
@@ -96,15 +82,12 @@
   {
     "id_pacient": "P003",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-02-22",
     "d0_min": "2027-02-20",
     "d0_max": "2027-02-25",
     "accepta_tau": true,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       false,
       true,
@@ -122,15 +105,12 @@
   {
     "id_pacient": "P004",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-02-24",
     "d0_min": "2027-02-22",
     "d0_max": "2027-02-27",
     "accepta_tau": false,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       true,
@@ -148,15 +128,12 @@
   {
     "id_pacient": "P005",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-03-01",
     "d0_min": "2027-02-27",
     "d0_max": "2027-03-04",
     "accepta_tau": true,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       true,
@@ -174,15 +151,12 @@
   {
     "id_pacient": "P006",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-03-03",
     "d0_min": "2027-03-01",
     "d0_max": "2027-03-06",
     "accepta_tau": false,
     "elegible_tau": true,
     "temps_max_estudi": 180,
     "requereix_acompanyant": true,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       true,
@@ -200,15 +174,12 @@
   {
     "id_pacient": "P007",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-03-08",
     "d0_min": "2027-03-06",
     "d0_max": "2027-03-11",
     "accepta_tau": false,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       false,
@@ -226,15 +197,12 @@
   {
     "id_pacient": "P008",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-03-10",
     "d0_min": "2027-03-08",
     "d0_max": "2027-03-13",
     "accepta_tau": true,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       false,
       true,
@@ -252,15 +220,12 @@
   {
     "id_pacient": "P009",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-03-15",
     "d0_min": "2027-03-13",
     "d0_max": "2027-03-18",
     "accepta_tau": false,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       true,
@@ -278,15 +243,12 @@
   {
     "id_pacient": "P010",
     "id_assaig": "NEURO-RUTA-02",
-    "d0_preferit": "2027-03-17",
     "d0_min": "2027-03-15",
     "d0_max": "2027-03-20",
     "accepta_tau": false,
     "elegible_tau": true,
     "temps_max_estudi": 240,
     "requereix_acompanyant": false,
-    "estat": "SCREENING_PENDING",
-    "preferencia": "Preferir concentrar visites",
     "dies_setmana_disponibles": [
       true,
       true,

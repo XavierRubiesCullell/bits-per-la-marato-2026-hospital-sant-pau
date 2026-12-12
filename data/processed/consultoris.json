@@ -1,0 +1,272 @@
+[
+  {
+    "id_consultori": "NEU01",
+    "id_grup_consultoris": "NEU",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00"
+  },
+  {
+    "id_consultori": "NEU02",
+    "id_grup_consultoris": "NEU",
+    "dies_setmana_disponibles": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "09:00",
+    "hora_final": "15:00"
+  },
+  {
+    "id_consultori": "NPS01",
+    "id_grup_consultoris": "NPS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "09:00",
+    "hora_final": "14:00"
+  },
+  {
+    "id_consultori": "NPS02",
+    "id_grup_consultoris": "NPS",
+    "dies_setmana_disponibles": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "13:00"
+  },
+  {
+    "id_consultori": "INF01",
+    "id_grup_consultoris": "ENF",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00"
+  },
+  {
+    "id_consultori": "INF02",
+    "id_grup_consultoris": "ENF",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00"
+  },
+  {
+    "id_consultori": "PET01",
+    "id_grup_consultoris": "PET",
+    "dies_setmana_disponibles": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00"
+  },
+  {
+    "id_consultori": "RM01",
+    "id_grup_consultoris": "RM",
+    "dies_setmana_disponibles": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00"
+  },
+  {
+    "id_consultori": "CON01",
+    "id_grup_consultoris": "CONS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "16:00"
+  },
+  {
+    "id_consultori": "CON02",
+    "id_grup_consultoris": "CONS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "16:00"
+  },
+  {
+    "id_consultori": "NPSALA01",
+    "id_grup_consultoris": "SALA_NPS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00"
+  },
+  {
+    "id_consultori": "NPSALA02",
+    "id_grup_consultoris": "SALA_NPS",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00"
+  },
+  {
+    "id_consultori": "BOX01",
+    "id_grup_consultoris": "BOX",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00"
+  },
+  {
+    "id_consultori": "BOX02",
+    "id_grup_consultoris": "BOX",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00"
+  },
+  {
+    "id_consultori": "CAD01",
+    "id_grup_consultoris": "CADIRA",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00"
+  },
+  {
+    "id_consultori": "CAD02",
+    "id_grup_consultoris": "CADIRA",
+    "dies_setmana_disponibles": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "15:00"
+  },
+  {
+    "id_consultori": "PET_SALA",
+    "id_grup_consultoris": "SALA_PET",
+    "dies_setmana_disponibles": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00"
+  },
+  {
+    "id_consultori": "RM_SALA",
+    "id_grup_consultoris": "SALA_RM",
+    "dies_setmana_disponibles": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      false
+    ],
+    "hora_inicial": "08:00",
+    "hora_final": "14:00"
+  }
+]

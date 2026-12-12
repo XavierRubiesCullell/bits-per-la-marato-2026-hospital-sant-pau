@@ -6,10 +6,7 @@
     "dia": "2027-02-01",
     "hora_inici": "09:00",
     "hora_fi": "09:30",
-    "observacions": "Cita inicial AP001 (CONFIRMED)",
-    "id_cita": "AP001",
-    "id_fase": "S",
-    "estat": "CONFIRMED"
+    "observacions": "Cita inicial AP001 (CONFIRMED)"
   },
   {
     "id_consultori": "RM01;RM_SALA",
@@ -18,9 +15,6 @@
     "dia": "2027-02-02",
     "hora_inici": "09:00",
     "hora_fi": "09:50",
-    "observacions": "Cita inicial AP002 (CONFIRMED)",
-    "id_cita": "AP002",
-    "id_fase": "S",
-    "estat": "CONFIRMED"
+    "observacions": "Cita inicial AP002 (CONFIRMED)"
   }
 ]
