@@ -11,7 +11,6 @@ class Bloqueig:
     dia: str  # YYYY-MM-DD
     hora_inici: Optional[str] = None  # HH:MM o None (tot el dia)
     hora_fi: Optional[str] = None     # HH:MM o None (tot el dia)
-    motiu: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -30,9 +29,6 @@ class Cita:
     hora_inici: str  # HH:MM
     hora_fi: str     # HH:MM
     observacions: str = ""
-    id_cita: Optional[str] = None
-    id_fase: Optional[str] = None
-    estat: str = "CONFIRMED"
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -51,7 +47,6 @@ class Activitat:
     grups_consultoris_simultanis: List[str]
     servei: str
     restriccio_implicada: str
-    obligatoria: bool = True  # True ('X') o False ('O' opcional)
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -69,7 +64,6 @@ class Fase:
     dia_min: int
     dia_max: int
     llista_activitats: List[Activitat] = field(default_factory=list)
-    ancora: str = "D0"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -78,7 +72,6 @@ class Fase:
             "id_protocol": self.id_protocol,
             "dia_min": self.dia_min,
             "dia_max": self.dia_max,
-            "ancora": self.ancora,
             "llista_activitats": [a.to_dict() for a in self.llista_activitats],
         }
 
@@ -92,7 +85,6 @@ class Fase:
             dia_min=data["dia_min"],
             dia_max=data["dia_max"],
             llista_activitats=acts,
-            ancora=data.get("ancora", "D0"),
         )
 
 
@@ -120,10 +112,6 @@ class Consultori:
     dies_setmana_disponibles: List[bool]  # 7 booleans [Dilluns .. Diumenge]
     hora_inicial: str
     hora_final: str
-    dates_tancament: List[str] = field(default_factory=list)
-    nom: str = ""
-    edifici: str = ""
-    capacitat: int = 1
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -148,23 +136,17 @@ class Pacient:
     dies_setmana_disponibles: List[bool] = field(default_factory=lambda: [False] * 7)  # [Dl .. Dg]
     hora_inicial: Optional[str] = None
     hora_final: Optional[str] = None
-    d0_preferit: Optional[str] = None
-    estat: str = "SCREENING_PENDING"
-    preferencia: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "id_pacient": self.id_pacient,
             "id_assaig": self.id_assaig,
-            "d0_preferit": self.d0_preferit,
             "d0_min": self.d0_min,
             "d0_max": self.d0_max,
             "accepta_tau": self.accepta_tau,
             "elegible_tau": self.elegible_tau,
             "temps_max_estudi": self.temps_max_estudi,
             "requereix_acompanyant": self.requereix_acompanyant,
-            "estat": self.estat,
-            "preferencia": self.preferencia,
             "dies_setmana_disponibles": self.dies_setmana_disponibles,
             "hora_inicial": self.hora_inicial,
             "hora_final": self.hora_final,
@@ -190,9 +172,6 @@ class Pacient:
             dies_setmana_disponibles=data.get("dies_setmana_disponibles", [False] * 7),
             hora_inicial=data.get("hora_inicial"),
             hora_final=data.get("hora_final"),
-            d0_preferit=data.get("d0_preferit"),
-            estat=data.get("estat", "SCREENING_PENDING"),
-            preferencia=data.get("preferencia", ""),
         )
 
 
