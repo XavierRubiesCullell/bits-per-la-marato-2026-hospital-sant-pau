@@ -29,7 +29,7 @@ class Cita:
     dia: str  # YYYY-MM-DD
     hora_inici: str  # HH:MM
     hora_fi: str     # HH:MM
-    id_cita: str = field(default_factory=lambda: uuid4().hex)  # Identificador únic de la cita
+    id_cita: str = field(default_factory=lambda: uuid4().hex)
     observacions: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
@@ -54,9 +54,8 @@ class Prova:
     servei: str
     dies_generacio_informe: int = 0  # 0 = no genera informe; k>0 = disponible a D+k (08:00)
     requereix: List[Dict[str, Any]] = field(default_factory=list)  # [{"id_prova": "S-A01", "informe": True}]
-    # Restriccions que son regles (R06, R08)
-    descans_posterior_min: int = 0      # R08: descans minim despres d'aquesta prova
-    opcional: bool = False              # R06: nomes si el pacient compleix la condicio (p.ex. tau)
+    descans_posterior_min: int = 0      # R08: descans mínim després d'aquesta prova
+    opcional: bool = False              # R06: només si el pacient compleix la condició (p. ex. tau)
     incompatible_dia_amb: List[str] = field(default_factory=list)  # R06: ids de prova en dies diferents
 
     def to_dict(self) -> Dict[str, Any]:
@@ -105,6 +104,13 @@ class Protocol:
     id_protocol: str
     llista_fase: List[Fase] = field(default_factory=list)
 
+    def obtenir_prova(self, id_prova: str) -> Optional[Prova]:
+        for fase in self.llista_fase:
+            for act in fase.llista_activitats:
+                if act.id_prova == id_prova:
+                    return act
+        return None
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "id_protocol": self.id_protocol,
@@ -144,11 +150,11 @@ class Pacient:
     elegible_tau: bool
     temps_max_estudi: int  # max_min_actius_dia
     requereix_acompanyant: bool
-    perfil: str = "equilibrat"  # perfil SOFT del pacient (treballador/jubilat/equilibrat)
     restriccions_calendari: List[Bloqueig] = field(default_factory=list)
     dies_setmana_disponibles: List[bool] = field(default_factory=lambda: [False] * 7)  # [Dl .. Dg]
     hora_inicial: Optional[str] = None
     hora_final: Optional[str] = None
+    perfil: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -160,10 +166,10 @@ class Pacient:
             "elegible_tau": self.elegible_tau,
             "temps_max_estudi": self.temps_max_estudi,
             "requereix_acompanyant": self.requereix_acompanyant,
-            "perfil": self.perfil,
             "dies_setmana_disponibles": self.dies_setmana_disponibles,
             "hora_inicial": self.hora_inicial,
             "hora_final": self.hora_final,
+            "perfil": self.perfil,
             "restriccions_calendari": [b.to_dict() for b in self.restriccions_calendari],
         }
 
@@ -179,22 +185,17 @@ class Pacient:
             elegible_tau=data["elegible_tau"],
             temps_max_estudi=data["temps_max_estudi"],
             requereix_acompanyant=data["requereix_acompanyant"],
-            perfil=data.get("perfil", "equilibrat"),
             restriccions_calendari=blocs,
             dies_setmana_disponibles=data.get("dies_setmana_disponibles", [False] * 7),
             hora_inicial=data.get("hora_inicial"),
             hora_final=data.get("hora_final"),
+            perfil=data.get("perfil"),
         )
 
 
 @dataclass
 class Estudi:
-    """Agregat arrel d'un assaig clínic i font de veritat del calendari.
-
-    Només conté l'estat i les operacions de domini. La resolució
-    computacional (disponibilitats, validacions i planificació) viu a
-    `src.scheduler`, que és qui modifica `llista_cites`.
-    """
+    """Agregat arrel d'un assaig clínic i font de veritat del calendari."""
 
     llista_pacients: List[Pacient] = field(default_factory=list)
     llista_consultoris: List[Consultori] = field(default_factory=list)
@@ -202,9 +203,6 @@ class Estudi:
     llista_bloquejos: List[Bloqueig] = field(default_factory=list)
     llista_cites: List[Cita] = field(default_factory=list)
 
-    # ------------------------------------------------------------------
-    # Serialització
-    # ------------------------------------------------------------------
     def to_dict(self) -> Dict[str, Any]:
         return {
             "llista_pacients": [p.to_dict() for p in self.llista_pacients],
@@ -233,37 +231,18 @@ class Estudi:
         with open(ruta, "r", encoding="utf-8") as f:
             return cls.from_dict(json.load(f))
 
-    # ------------------------------------------------------------------
-    # Operacions de domini
-    # ------------------------------------------------------------------
-
-    def cites_de_pacient(self, id_pacient: str) -> List[Cita]:
-        """Retorna les cites planificades d'un pacient (font de veritat: llista_cites)."""
-        return [c for c in self.llista_cites if c.id_pacient == id_pacient]
-
-    def cites_de_protocol(self, id_protocol: str) -> List[Cita]:
-        """Retorna les cites planificades d'un protocol a partir dels seus pacients."""
-        ids = {p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol}
-        return [c for c in self.llista_cites if c.id_pacient in ids]
-
     def planificar_protocol(self, id_protocol: str) -> None:
-        """Elimina de llista_cites les cites pertanyents al protocol id_protocol i construeix el calendari per al protocol."""
+        """Elimina de llista_cites les cites pertanyents al protocol id_protocol i reconstrueix el calendari."""
         from src.scheduler import planificar_protocol
 
         if not any(p.id_protocol == id_protocol for p in self.llista_protocols):
             return
 
-        ids_pacients = {
-            p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol
-        }
+        ids_pacients = {p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol}
         cites_anteriors = list(self.llista_cites)
-        preservades = [
-            c for c in cites_anteriors if c.id_pacient not in ids_pacients
-        ]
+        preservades = [c for c in cites_anteriors if c.id_pacient not in ids_pacients]
 
-        # eliminacio cites relatives al protocol
         self.llista_cites = preservades
-
         try:
             noves = planificar_protocol(self, id_protocol)
         except Exception:
@@ -275,3 +254,15 @@ class Estudi:
             return
 
         self.llista_cites = preservades + noves
+
+
+def desar_json(llista_objectes: List[Any], ruta_fitxer: str) -> None:
+    dades = [obj.to_dict() for obj in llista_objectes]
+    with open(ruta_fitxer, "w", encoding="utf-8") as f:
+        json.dump(dades, f, indent=2, ensure_ascii=False)
+
+
+def carregar_json(classe, ruta_fitxer: str) -> List[Any]:
+    with open(ruta_fitxer, "r", encoding="utf-8") as f:
+        dades = json.load(f)
+    return [classe.from_dict(item) for item in dades]
