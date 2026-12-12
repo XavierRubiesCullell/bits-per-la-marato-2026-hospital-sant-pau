@@ -19,7 +19,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -42,7 +41,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -65,7 +63,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "14:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -88,7 +85,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -111,7 +107,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -134,7 +129,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "14:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -157,7 +151,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -180,7 +173,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -203,7 +195,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "14:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   },
   {
@@ -226,7 +217,6 @@
     ],
     "hora_inicial": "08:00",
     "hora_final": "15:00",
-    "llista_proves_programades": [],
     "restriccions_calendari": []
   }
 ]

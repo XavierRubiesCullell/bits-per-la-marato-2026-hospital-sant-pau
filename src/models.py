@@ -144,7 +144,6 @@ class Pacient:
     elegible_tau: bool
     temps_max_estudi: int  # max_min_actius_dia
     requereix_acompanyant: bool
-    llista_proves_programades: List[Cita] = field(default_factory=list)
     restriccions_calendari: List[Bloqueig] = field(default_factory=list)
     dies_setmana_disponibles: List[bool] = field(default_factory=lambda: [False] * 7)  # [Dl .. Dg]
     hora_inicial: Optional[str] = None
@@ -163,13 +162,11 @@ class Pacient:
             "dies_setmana_disponibles": self.dies_setmana_disponibles,
             "hora_inicial": self.hora_inicial,
             "hora_final": self.hora_final,
-            "llista_proves_programades": [c.to_dict() for c in self.llista_proves_programades],
             "restriccions_calendari": [b.to_dict() for b in self.restriccions_calendari],
         }
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "Pacient":
-        cites = [Cita.from_dict(c) for c in data.get("llista_proves_programades", [])]
         blocs = [Bloqueig.from_dict(b) for b in data.get("restriccions_calendari", [])]
         return cls(
             id_pacient=data["id_pacient"],
@@ -180,7 +177,6 @@ class Pacient:
             elegible_tau=data["elegible_tau"],
             temps_max_estudi=data["temps_max_estudi"],
             requereix_acompanyant=data["requereix_acompanyant"],
-            llista_proves_programades=cites,
             restriccions_calendari=blocs,
             dies_setmana_disponibles=data.get("dies_setmana_disponibles", [False] * 7),
             hora_inicial=data.get("hora_inicial"),
@@ -237,6 +233,15 @@ class Estudi:
     # ------------------------------------------------------------------
     # Operacions de domini
     # ------------------------------------------------------------------
+
+    def cites_de_pacient(self, id_pacient: str) -> List[Cita]:
+        """Retorna les cites planificades d'un pacient (font de veritat: llista_cites)."""
+        return [c for c in self.llista_cites if c.id_pacient == id_pacient]
+
+    def cites_de_protocol(self, id_protocol: str) -> List[Cita]:
+        """Retorna les cites planificades d'un protocol a partir dels seus pacients."""
+        ids = {p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol}
+        return [c for c in self.llista_cites if c.id_pacient in ids]
 
     def planificar_protocol(self, id_protocol: str) -> None:
         """Elimina de llista_cites les cites pertanyents al protocol id_protocol i construeix el calendari per al protocol."""

@@ -207,7 +207,6 @@ def carregar_i_generar_objectes(
                 elegible_tau=str_to_bool(p_row["elegible_tau"]),
                 temps_max_estudi=int(p_row["max_min_actius_dia"]),
                 requereix_acompanyant=str_to_bool(p_row["acompanyant_nps"]),
-                llista_proves_programades=[],
                 restriccions_calendari=[],
                 dies_setmana_disponibles=dies_bool,
                 hora_inicial=h_ini,

@@ -37,7 +37,6 @@ data/
 notebooks/          Exploració i gràfics
 plots/              Gràfics exportats
 src/                Models, generació de dades, forats i planificador
-scheduler.py        Punt d'entrada del planificador
 ```
 
 ## Posar-se en marxa
@@ -64,7 +63,7 @@ uv run python -m src.generar_dades
 Executa el planificador sobre `data/processed/estudi.json`:
 
 ```bash
-uv run python scheduler.py --protocol NEURO-RUTA-02
+uv run python -m src.scheduler --perfil equilibrat --ordre facil_primer --resum
 ```
 
 El planificador llegeix l'`Estudi`, planifica els pacients del protocol indicat
@@ -75,6 +74,37 @@ I si vols mirar les dades i els gràfics:
 ```bash
 uv run jupyter lab notebooks/
 ```
+
+## Comandes del planificador
+
+Totes parteixen de l'`Estudi` (`--estudi`, per defecte `data/processed/estudi.json`):
+
+```bash
+# Tots els pacients del protocol (primer per defecte), resum de KPIs
+uv run python -m src.scheduler --perfil equilibrat --ordre facil_primer --resum
+
+# Només un subconjunt de pacients i agenda completa
+uv run python -m src.scheduler -p P001 P002 --perfil treballador
+
+# Perfils individuals per pacient
+uv run python -m src.scheduler --perfils P001:treballador P002:jubilat
+
+# Resolució global simultània (tots alhora) en lloc d'incremental
+uv run python -m src.scheduler --mode global
+
+# Ordre d'inserció alternatiu
+uv run python -m src.scheduler --ordre dificil_primer
+
+# Exportar les cites planificades a JSON
+uv run python -m src.scheduler --exportar data/processed/solucio.json
+
+# Un altre protocol de l'Estudi
+uv run python -m src.scheduler --protocol NEURO-RUTA-02
+```
+
+Opcions: `-p/--pacients`, `--perfil`, `--perfils`, `--ordre`
+(`facil_primer` | `dificil_primer` | `id`), `--mode` (`incremental` | `global`),
+`-t/--temps`, `--resum`, `--exportar`, `--estudi`, `--protocol`.
 
 ## Què hi ha als notebooks
 
