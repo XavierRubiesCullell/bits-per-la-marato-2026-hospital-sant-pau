@@ -13,11 +13,13 @@ complicat, per això ho resolem amb un planificador.
 
 ## Com funciona
 
-1. **Llegir les dades.** L'Excel de l'assaig (`data/raw/`) es converteix a JSONs
-   a `data/processed/` per treballar-hi còmodament.
-2. **Calcular els forats vàlids.** Per a cada participant, fase i activitat
-   mirem quins dies i hores reals són possibles, creuant la seva disponibilitat
-   amb la dels recursos i restant tancaments i estones ocupades.
+1. **Llegir les dades.** L'Excel de l'assaig (`data/raw/`) es converteix en un
+   objecte `Estudi`, que es desa a `data/processed/estudi.json`. Els JSONs
+   antics queden a `data/processed/legacy/` per compatibilitat.
+2. **Calcular els forats vàlids.** A partir de l'`Estudi`, per a cada
+   participant, fase i activitat mirem quins dies i hores reals són possibles,
+   creuant la seva disponibilitat amb la dels recursos i restant tancaments,
+   bloquejos i cites d'altres protocols.
 3. **Planificar.** Un model de programació per restriccions (OR-Tools CP-SAT)
    tria un forat per a cada activitat complint les regles del protocol
    (ordres, retards d'informes, temps de trasllat, límit de minuts al dia...).
@@ -28,12 +30,14 @@ complicat, per això ho resolem amb un planificador.
 
 ```
 data/
-  raw/          Excel d'entrada i informes.yaml
-  processed/    JSONs generats
-notebooks/      Exploració i gràfics
-plots/          Gràfics exportats
-src/            Models, generació de dades, forats i planificador
-scheduler.py    Punt d'entrada del planificador
+  raw/              Excel d'entrada i informes.yaml
+  processed/
+    estudi.json     Font de veritat del planificador
+    legacy/         JSONs antics per exploració i compatibilitat
+notebooks/          Exploració i gràfics
+plots/              Gràfics exportats
+src/                Models, generació de dades, forats i planificador
+scheduler.py        Punt d'entrada del planificador
 ```
 
 ## Posar-se en marxa
@@ -50,17 +54,21 @@ O, si vols activar l'entorn a mà:
 source .venv/bin/activate
 ```
 
-Genera els JSONs a partir de l'Excel de `data/raw/`:
+Genera `estudi.json` (i els JSONs antics a `legacy/`) a partir de l'Excel de
+`data/raw/`:
 
 ```bash
 uv run python -m src.generar_dades
 ```
 
-Executa el planificador (per defecte planifica el participant `P001`):
+Executa el planificador sobre `data/processed/estudi.json`:
 
 ```bash
-uv run python scheduler.py
+uv run python scheduler.py --protocol NEURO-RUTA-02
 ```
+
+El planificador llegeix l'`Estudi`, planifica els pacients del protocol indicat
+i retorna les cites generades.
 
 I si vols mirar les dades i els gràfics:
 
@@ -70,16 +78,16 @@ uv run jupyter lab notebooks/
 
 ## Què hi ha als notebooks
 
-- `consulta_dades.ipynb` — carrega els JSONs i els ensenya en taules.
-- `finestres_valides.ipynb` — calcula els forats vàlids i dibuixa la
-  disponibilitat per participant i activitat. Els gràfics es desen a `plots/` i
-  cada un va acompanyat d'una conclusió breu.
+- `consulta_dades.ipynb` — carrega `estudi.json` i l'ensenya en taules.
+- `finestres_valides.ipynb` — calcula els forats vàlids a partir de l'`Estudi` i
+  dibuixa la disponibilitat per participant i activitat. Els gràfics es desen a
+  `plots/` i cada un va acompanyat d'una conclusió breu.
 
 ## Estat
 
-El planificador resol un participant alhora i busca una solució factible (encara
-sense optimitzar). El següent pas natural és planificar tots els participants
-junts perquè competeixin pels mateixos recursos.
+El planificador llegeix l'`Estudi`, planifica tots els pacients del protocol
+amb CP-SAT i retorna les cites. El calendari resultant es pot desar tornant a
+serialitzar l'`Estudi`.
 
 ## Autors
 

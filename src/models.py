@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from typing import List, Optional, Dict, Any
+from uuid import uuid4
 import json
 
 
@@ -28,6 +29,7 @@ class Cita:
     dia: str  # YYYY-MM-DD
     hora_inici: str  # HH:MM
     hora_fi: str     # HH:MM
+    id_cita: str = field(default_factory=lambda: uuid4().hex)  # Identificador únic de la cita
     observacions: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
@@ -184,6 +186,87 @@ class Pacient:
             hora_inicial=data.get("hora_inicial"),
             hora_final=data.get("hora_final"),
         )
+
+
+@dataclass
+class Estudi:
+    """Agregat arrel d'un assaig clínic i font de veritat del calendari.
+
+    Només conté l'estat i les operacions de domini. La resolució
+    computacional (disponibilitats, validacions i planificació) viu a
+    `src.scheduler`, que és qui modifica `llista_cites`.
+    """
+
+    llista_pacients: List[Pacient] = field(default_factory=list)
+    llista_consultoris: List[Consultori] = field(default_factory=list)
+    llista_protocols: List[Protocol] = field(default_factory=list)
+    llista_bloquejos: List[Bloqueig] = field(default_factory=list)
+    llista_cites: List[Cita] = field(default_factory=list)
+
+    # ------------------------------------------------------------------
+    # Serialització
+    # ------------------------------------------------------------------
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "llista_pacients": [p.to_dict() for p in self.llista_pacients],
+            "llista_consultoris": [c.to_dict() for c in self.llista_consultoris],
+            "llista_protocols": [p.to_dict() for p in self.llista_protocols],
+            "llista_bloquejos": [b.to_dict() for b in self.llista_bloquejos],
+            "llista_cites": [c.to_dict() for c in self.llista_cites],
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "Estudi":
+        return cls(
+            llista_pacients=[Pacient.from_dict(x) for x in data.get("llista_pacients", [])],
+            llista_consultoris=[Consultori.from_dict(x) for x in data.get("llista_consultoris", [])],
+            llista_protocols=[Protocol.from_dict(x) for x in data.get("llista_protocols", [])],
+            llista_bloquejos=[Bloqueig.from_dict(x) for x in data.get("llista_bloquejos", [])],
+            llista_cites=[Cita.from_dict(x) for x in data.get("llista_cites", [])],
+        )
+
+    def desar(self, ruta: str) -> None:
+        with open(ruta, "w", encoding="utf-8") as f:
+            json.dump(self.to_dict(), f, indent=2, ensure_ascii=False)
+
+    @classmethod
+    def carregar(cls, ruta: str) -> "Estudi":
+        with open(ruta, "r", encoding="utf-8") as f:
+            return cls.from_dict(json.load(f))
+
+    # ------------------------------------------------------------------
+    # Operacions de domini
+    # ------------------------------------------------------------------
+
+    def planificar_protocol(self, id_protocol: str) -> None:
+        """Elimina de llista_cites les cites pertanyents al protocol id_protocol i construeix el calendari per al protocol."""
+        from src.scheduler import planificar_protocol
+
+        if not any(p.id_protocol == id_protocol for p in self.llista_protocols):
+            return
+
+        ids_pacients = {
+            p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol
+        }
+        cites_anteriors = list(self.llista_cites)
+        preservades = [
+            c for c in cites_anteriors if c.id_pacient not in ids_pacients
+        ]
+
+        # eliminacio cites relatives al protocol
+        self.llista_cites = preservades
+
+        try:
+            noves = planificar_protocol(self, id_protocol)
+        except Exception:
+            self.llista_cites = cites_anteriors
+            raise
+
+        if noves is None:
+            self.llista_cites = cites_anteriors
+            return
+
+        self.llista_cites = preservades + noves
 
 
 def desar_json(llista_objectes: List[Any], ruta_fitxer: str) -> None:

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import List, Dict, Tuple, Any, Optional
 from ortools.sat.python import cp_model
 
-from src.models import Pacient, Protocol, carregar_json
+from src.models import Pacient, Protocol, Cita
 from src.preparar_forats import generar_finestres_valides, ForatValid
 from src.utils import resol_ruta, data_a_int, int_a_data, min_to_hhmm, hhmm_to_min
 
@@ -608,83 +608,79 @@ def _aplicar_hints(
         model_desti.AddHint(vars_desti["seleccio_forats"][clau][idx_forat][0], 1)
 
 
-def planificar_assaig(
-    ids_pacients: Optional[List[str]] = None,
-    data_dir: str = "data/processed",
-    forats: Optional[List[ForatValid]] = None,
-    perfil_defecte: str = "equilibrat",
-    perfils_per_pacient: Optional[Dict[str, str]] = None,
-    pesos_custom: Optional[Dict[str, int]] = None,
-    estrategia_ordre: str = "facil_primer",
-    temps_limit_segons: float = 300.0,
-) -> Dict[str, Any]:
-    tots_pacients = carregar_json(Pacient, f"{resol_ruta(data_dir)}/pacients.json")
-    protocols = carregar_json(Protocol, f"{resol_ruta(data_dir)}/protocols.json")
-    protocol = protocols[0]
+# =============================================================================
+# PLANIFICACIÓ A PARTIR D'UN ESTUDI
+# =============================================================================
+# Aquestes funcions construeixen l'input del model a partir dels atributs de
+# models.Estudi, sense llegir els JSON de data/processed.
 
-    pacients_filtrats = [p for p in tots_pacients if p.id_pacient in ids_pacients] if ids_pacients is not None else tots_pacients
+def _extreure_cites_estudi(solver, variables, pacients: List[Pacient]) -> List[Cita]:
+    cites: List[Cita] = []
+    for pacient in pacients:
+        for id_fase, id_act, act in variables["tasques_per_pacient"][pacient.id_pacient]:
+            clau = (pacient.id_pacient, id_fase, id_act)
+            dia = solver.Value(variables["dia_var"][clau])
+            inici = solver.Value(variables["inici_var"][clau])
+            fi = solver.Value(variables["fi_var"][clau])
+            forat = next(
+                f for b, f in variables["seleccio_forats"][clau] if solver.Value(b) == 1
+            )
+            cites.append(
+                Cita(
+                    id_consultori=";".join(forat.recursos_assignats),
+                    id_pacient=pacient.id_pacient,
+                    id_prova=act.id_prova,
+                    dia=int_a_data(dia),
+                    hora_inici=min_to_hhmm(inici),
+                    hora_fi=min_to_hhmm(fi),
+                )
+            )
+    return cites
 
-    if forats is None:
-        forats = generar_finestres_valides(data_dir=data_dir, guardar_json_sortida=None)
 
-    forats_index: Dict[Tuple[str, str, str], List[ForatValid]] = {}
-    forats_per_pacient: Dict[str, List[ForatValid]] = {}
-    for f in forats:
-        forats_index.setdefault((f.id_pacient, f.id_fase, f.id_activitat), []).append(f)
-        forats_per_pacient.setdefault(f.id_pacient, []).append(f)
+def _planificar_pacients_estudi(
+    pacients: List[Pacient],
+    protocol: Protocol,
+    forats_index: Dict[Tuple[str, str, str], List[ForatValid]],
+    forats_per_pacient: Dict[str, List[ForatValid]],
+    temps_limit_segons: float,
+    perfil_defecte: str,
+    estrategia_ordre: str,
+):
+    """Etapa 1 (fix & relax) i etapa 2 (optimització) sobre una llista de pacients."""
+    from ortools.sat.python import cp_model
 
-    # Ordenem els pacients segons l'Índex de Dificultat
-    pacients, metriques_ordre = ordenar_pacients_per_index(
-        pacients_filtrats, protocol, forats_index, estrategia=estrategia_ordre
+    if not pacients:
+        return None
+
+    ordenats, _ = ordenar_pacients_per_index(
+        pacients, protocol, forats_index, estrategia=estrategia_ordre
     )
 
-    print(f"\nRànquing d'ordenació ({estrategia_ordre}):")
-    for pos, m in enumerate(metriques_ordre, start=1):
-        print(
-            f"  #{pos:2d} {m['id_pacient']} | Índex Dif: {m['index_dificultat']:6.1f} | "
-            f"Tau: {'Sí' if m['tau'] else 'No'} | Finestra D0: {m['finestra_d0_dies']}d | "
-            f"Disp: {m['dies_setmana']}d x {m['hores_dia']}h | Min forats/tasca: {m['min_forats_tasca']}"
-        )
-    print("-" * 96)
-
-    # --- ETAPA 1: CONSTRUCCIÓ INCREMENTAL FIX & RELAX ---
     acumulats: List[Pacient] = []
-    assignacions_actuals: Dict[Tuple[str, str, str], Tuple[int, int, int]] = {}
-    solver_prev: Optional[cp_model.CpSolver] = None
-    vars_prev: Optional[Dict[str, Any]] = None
+    assignacions: Dict[Tuple[str, str, str], Tuple[int, int, int]] = {}
+    solver_feasible = None
+    vars_feasible = None
     temps_acumulat = 0.0
 
-    for p in pacients:
-        acumulats.append(p)
-        try:
-            m_fix, vars_fix = _construir_model_base(
-                acumulats,
-                protocol,
-                forats_index,
-                forats_per_pacient,
-                incloure_objectiu=False,
-                assignacions_fixades=assignacions_actuals,
-            )
-        except ValueError as err:
-            return {
-                "estat": "INFEASIBLE",
-                "cites": [],
-                "informes": [],
-                "kpis": {},
-                "ranking_dificultat": metriques_ordre,
-                "conflictes_r11": [str(err)],
-                "avisos_timeout": [],
-            }
+    for pacient in ordenats:
+        acumulats.append(pacient)
+        model, variables = _construir_model_base(
+            acumulats,
+            protocol,
+            forats_index,
+            forats_per_pacient,
+            incloure_objectiu=False,
+            assignacions_fixades=assignacions,
+        )
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = max(20.0, temps_limit_segons * 0.25)
+        solver.parameters.num_search_workers = 8
+        status = solver.Solve(model)
+        temps_acumulat += solver.WallTime()
 
-        s_fix = cp_model.CpSolver()
-        s_fix.parameters.max_time_in_seconds = max(20.0, temps_limit_segons * 0.25)
-        s_fix.parameters.num_search_workers = 8
-        st = s_fix.Solve(m_fix)
-        temps_acumulat += s_fix.WallTime()
-
-        if st == cp_model.INFEASIBLE and len(acumulats) > 1:
-            print(f"  [Etapa 1] +{p.id_pacient} xoca amb anteriors fixats -> reajustant calendari global...")
-            m_relax, vars_relax = _construir_model_base(
+        if status == cp_model.INFEASIBLE and len(acumulats) > 1:
+            model, variables = _construir_model_base(
                 acumulats,
                 protocol,
                 forats_index,
@@ -692,221 +688,179 @@ def planificar_assaig(
                 incloure_objectiu=False,
                 assignacions_fixades=None,
             )
-            _aplicar_hints(assignacions_actuals, m_relax, vars_relax)
-            s_relax = cp_model.CpSolver()
-            s_relax.parameters.max_time_in_seconds = max(45.0, (temps_limit_segons - temps_acumulat) * 0.7)
-            s_relax.parameters.num_search_workers = 8
-            st = s_relax.Solve(m_relax)
-            temps_acumulat += s_relax.WallTime()
-            s_fix, vars_fix = s_relax, vars_relax
+            _aplicar_hints(assignacions, model, variables)
+            solver = cp_model.CpSolver()
+            solver.parameters.max_time_in_seconds = max(
+                20.0, max(0.0, temps_limit_segons - temps_acumulat) * 0.7
+            )
+            solver.parameters.num_search_workers = 8
+            status = solver.Solve(model)
+            temps_acumulat += solver.WallTime()
 
-        print(f"  [Etapa 1] +{p.id_pacient} ({len(acumulats)}/{len(pacients)}) -> {s_fix.StatusName(st)} ({s_fix.WallTime():.2f}s)")
+        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            return None
 
-        if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            solver_prev = s_fix
-            vars_prev = vars_fix
-            assignacions_actuals = _extreure_assignacions(s_fix, vars_fix)
-        elif st == cp_model.INFEASIBLE:
-            noms_ok = [x.id_pacient for x in acumulats[:-1]]
-            return {
-                "estat": "INFEASIBLE",
-                "cites": [],
-                "informes": [],
-                "kpis": {},
-                "ranking_dificultat": metriques_ordre,
-                "conflictes_r11": [
-                    f"Conflicte real de capacitat compartida (R07/R11) en incorporar el pacient {p.id_pacient} "
-                    f"amb el grup ja planificat {noms_ok}. "
-                    f"Causa probable: saturació dels recursos crítics (PET01 o RM01) "
-                    f"dins de la finestra D0 [{p.d0_min} .. {p.d0_max}]."
-                ],
-                "avisos_timeout": [],
-            }
-        else:
-            return {
-                "estat": s_fix.StatusName(st),
-                "cites": [],
-                "informes": [],
-                "kpis": {},
-                "ranking_dificultat": metriques_ordre,
-                "conflictes_r11": [],
-                "avisos_timeout": [
-                    f"El solver ha exhaurit el límit de temps ({s_fix.WallTime():.1f}s) sense acabar "
-                    f"de verificar el pacient {p.id_pacient} (no s'ha demostrat INFEASIBLE)."
-                ],
-            }
+        solver_feasible, vars_feasible = solver, variables
+        assignacions = _extreure_assignacions(solver, variables)
 
-    assert solver_prev is not None and vars_prev is not None
-
-    # --- ETAPA 2: OPTIMITZACIÓ DE LA FUNCIÓ OBJECTIU SOFT AMB WARM-START ---
-    model_opt, vars_opt = _construir_model_base(
-        pacients,
+    model, variables = _construir_model_base(
+        ordenats,
         protocol,
         forats_index,
         forats_per_pacient,
         incloure_objectiu=True,
         perfil_defecte=perfil_defecte,
-        perfils_per_pacient=perfils_per_pacient,
-        pesos_custom=pesos_custom,
     )
-    _aplicar_hints(assignacions_actuals, model_opt, vars_opt)
+    _aplicar_hints(assignacions, model, variables)
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = max(20.0, temps_limit_segons - temps_acumulat)
+    solver.parameters.num_search_workers = 8
+    status = solver.Solve(model)
 
-    temps_opt = max(20.0, temps_limit_segons - temps_acumulat)
-    print(f"  [Etapa 2] Optimitzant criteris SOFT globalment durant màx {temps_opt:.1f}s...")
-    solver_opt = cp_model.CpSolver()
-    solver_opt.parameters.max_time_in_seconds = temps_opt
-    solver_opt.parameters.num_search_workers = 8
-    status_opt = solver_opt.Solve(model_opt)
+    if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return solver, variables
+    return solver_feasible, vars_feasible
 
-    if status_opt in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        solver_final, vars_final, estat_str = solver_opt, vars_opt, solver_opt.StatusName(status_opt)
-        score_final = int(solver_opt.ObjectiveValue())
-        temps_total = round(temps_acumulat + solver_opt.WallTime(), 2)
-    else:
-        solver_final, vars_final, estat_str = solver_prev, vars_prev, "FEASIBLE"
-        score_final = 0
-        temps_total = round(temps_acumulat, 2)
 
-    cites_resoltes: List[Dict[str, Any]] = []
-    informes_resolts: List[Dict[str, Any]] = []
-    dies_per_pacient: Dict[str, set] = {}
-    desv_d0_total = 0
+def planificar_protocol(
+    estudi,
+    id_protocol: str,
+    temps_limit_segons: float = 300.0,
+    perfil_defecte: str = "equilibrat",
+    estrategia_ordre: str = "facil_primer",
+) -> Optional[List[Cita]]:
+    """Planifica tots els pacients d'un protocol a partir dels atributs d'Estudi.
 
-    for p in pacients:
-        p_id = p.id_pacient
-        dies_per_pacient[p_id] = set()
-        d0_assignat = solver_final.Value(vars_final["dia_var"][(p_id, "B", "A09")])
-        desv_d0_total += abs(d0_assignat - _obtenir_d0_preferit_int(p))
+    Construeix els forats candidats amb `estudi.llista_pacients`,
+    `estudi.llista_consultoris`, `estudi.llista_bloquejos` i les cites dels
+    altres protocols, i després executa el model CP-SAT.
 
-        for f_id, a_id, act in vars_final["tasques_per_pacient"][p_id]:
-            clau = (p_id, f_id, a_id)
-            d_val = solver_final.Value(vars_final["dia_var"][clau])
-            i_val = solver_final.Value(vars_final["inici_var"][clau])
-            f_val = solver_final.Value(vars_final["fi_var"][clau])
-            dia_iso = int_a_data(d_val)
-            dies_per_pacient[p_id].add(dia_iso)
+    Retorna només les cites noves del protocol, o `None` si no hi ha solució.
+    No modifica `estudi.llista_cites`.
+    """
+    protocol = next(
+        (p for p in estudi.llista_protocols if p.id_protocol == id_protocol), None
+    )
+    if protocol is None:
+        raise ValueError(f"No s'ha trobat el protocol {id_protocol} a l'estudi.")
 
-            cand_escollit = next(cand for b, cand in vars_final["seleccio_forats"][clau] if solver_final.Value(b) == 1)
-            cites_resoltes.append({
-                "tipus": "ACTIVITAT",
-                "pacient_id": p_id,
-                "fase_id": f_id,
-                "activitat_id": a_id,
-                "id_prova": act.id_prova,
-                "nom_activitat": act.nom_activitat,
-                "dia": dia_iso,
-                "hora_inici": min_to_hhmm(i_val),
-                "hora_fi": min_to_hhmm(f_val),
-                "durada_min": act.minuts_durada,
-                "recursos": cand_escollit.recursos_assignats,
-                "edificis": cand_escollit.edificis,
-            })
+    pacients = [p for p in estudi.llista_pacients if p.id_protocol == id_protocol]
+    if not pacients:
+        return []
 
-            if act.dies_generacio_informe > 0:
-                informes_resolts.append({
-                    "tipus": "INFORME",
-                    "id_informe": act.id_prova,
-                    "pacient_id": p_id,
-                    "fase_id": f_id,
-                    "activitat_origen": a_id,
-                    "dia": int_a_data(d_val + act.dies_generacio_informe),
-                    "hora_disponible": min_to_hhmm(MINUT_INFORME_DISPONIBLE),
-                    "durada_min": 0,
-                    "recursos": [],
-                })
+    forats = generar_finestres_valides(
+        estudi, id_protocol, guardar_json_sortida=None
+    )
 
-    cites_resoltes.sort(key=lambda x: (x["pacient_id"], x["dia"], x["hora_inici"]))
-    informes_resolts.sort(key=lambda x: (x["pacient_id"], x["dia"], x["hora_disponible"]))
+    forats_index: Dict[Tuple[str, str, str], List[ForatValid]] = {}
+    forats_per_pacient: Dict[str, List[ForatValid]] = {}
+    for f in forats:
+        forats_index.setdefault((f.id_pacient, f.id_fase, f.id_activitat), []).append(f)
+        forats_per_pacient.setdefault(f.id_pacient, []).append(f)
 
-    total_dies_presencials = sum(len(s) for s in dies_per_pacient.values())
-    kpis = {
-        "pacients_planificats": len(pacients),
-        "score_objectiu": score_final,
-        "dies_presencials_totals": total_dies_presencials,
-        "mitjana_dies_per_pacient": round(total_dies_presencials / max(1, len(pacients)), 2),
-        "desviacio_d0_total_dies": desv_d0_total,
-        "temps_resolucio_seg": temps_total,
-    }
+    try:
+        resultat = _planificar_pacients_estudi(
+            pacients,
+            protocol,
+            forats_index,
+            forats_per_pacient,
+            temps_limit_segons,
+            perfil_defecte,
+            estrategia_ordre,
+        )
+    except ValueError as err:
+        import warnings
 
-    return {
-        "estat": estat_str,
-        "cites": cites_resoltes,
-        "informes": informes_resolts,
-        "kpis": kpis,
-        "ranking_dificultat": metriques_ordre,
-        "conflictes_r11": [],
-        "avisos_timeout": [],
-    }
+        warnings.warn(
+            f"No s'ha pogut planificar el protocol {id_protocol}: {err}",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        return None
+
+    if resultat is None:
+        import warnings
+
+        warnings.warn(
+            f"No s'ha trobat cap solució factible per al protocol {id_protocol}.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        return None
+
+    solver, variables = resultat
+    return _extreure_cites_estudi(solver, variables, pacients)
 
 
 if __name__ == "__main__":
     import argparse
+    import json
+
+    from src.models import Estudi
 
     parser = argparse.ArgumentParser(description="Motor d'optimització clínica CP-SAT (NEURO-RUTA-02).")
-    parser.add_argument("-p", "--pacients", nargs="+", default=None, help="IDs dels pacients (ex: -p P001 P002). Defecte: TOTS.")
-    parser.add_argument("--perfil", choices=["treballador", "jubilat", "equilibrat"], default="equilibrat")
-    parser.add_argument("--perfils", nargs="+", default=[], help="Perfils individuals (ex: --perfils P001:treballador P002:jubilat).")
+    parser.add_argument(
+        "--estudi",
+        default="data/processed/estudi.json",
+        help="Ruta del fitxer Estudi (defecte: data/processed/estudi.json).",
+    )
+    parser.add_argument(
+        "--protocol",
+        default=None,
+        help="ID del protocol a planificar (defecte: el primer de l'estudi).",
+    )
+    parser.add_argument(
+        "--perfil",
+        choices=["treballador", "jubilat", "equilibrat"],
+        default="equilibrat",
+    )
     parser.add_argument(
         "--ordre",
         choices=["facil_primer", "dificil_primer", "id"],
         default="facil_primer",
-        help="Ordre d'inserció segons índex de dificultat (facil_primer | dificil_primer | id).",
+        help="Ordre d'inserció segons índex de dificultat.",
     )
-    parser.add_argument("-t", "--temps", type=float, default=300.0, help="Temps màxim total en segons (defecte: 300.0 = 5 min).")
-    parser.add_argument("--resum", action="store_true", help="Mostra només KPIs i resum sense imprimir totes les cites.")
+    parser.add_argument(
+        "-t",
+        "--temps",
+        type=float,
+        default=300.0,
+        help="Temps màxim en segons (defecte: 300.0).",
+    )
+    parser.add_argument(
+        "--exportar",
+        default=None,
+        help="Ruta on exportar les cites planificades en JSON.",
+    )
     args = parser.parse_args()
 
-    mapa_perfils: Dict[str, str] = {}
-    for item in args.perfils:
-        pid, perf = item.split(":", 1)
-        mapa_perfils[pid.strip()] = perf.strip()
+    estudi = Estudi.carregar(resol_ruta(args.estudi))
+    id_protocol = args.protocol
+    if id_protocol is None:
+        if not estudi.llista_protocols:
+            raise SystemExit("No hi ha cap protocol a l'estudi.")
+        id_protocol = estudi.llista_protocols[0].id_protocol
 
-    etiqueta_p = ", ".join(args.pacients) if args.pacients else "TOTS (P001..P010)"
-    print("=" * 96)
-    print(
-        f"EXECUCIÓ PLANIFICADOR | Pacients: {etiqueta_p} | Perfil: {args.perfil.upper()} | "
-        f"Ordre: {args.ordre} | Límit: {args.temps:.0f}s"
-    )
-    print("=" * 96)
-
-    res = planificar_assaig(
-        ids_pacients=args.pacients,
-        perfil_defecte=args.perfil,
-        perfils_per_pacient=mapa_perfils or None,
-        estrategia_ordre=args.ordre,
+    cites = planificar_protocol(
+        estudi,
+        id_protocol,
         temps_limit_segons=args.temps,
+        perfil_defecte=args.perfil,
+        estrategia_ordre=args.ordre,
     )
 
-    print(f"\nEstat final del solver: {res['estat']}")
-    if res["kpis"]:
-        print("KPIs globals:")
-        for k, v in res["kpis"].items():
-            print(f"  - {k}: {v}")
+    if cites is None:
+        raise SystemExit("No s'ha trobat cap solució factible.")
 
-    if res["conflictes_r11"]:
-        print("\n⚠️  CONFLICTES DE CAPACITAT (R11):")
-        for msg in res["conflictes_r11"]:
-            print(f"  * {msg}")
+    print(f"Protocol {id_protocol}: {len(cites)} cites planificades")
+    for c in sorted(cites, key=lambda x: (x.id_pacient, x.dia, x.hora_inici)):
+        print(
+            f"{c.dia} | {c.hora_inici}-{c.hora_fi} | {c.id_prova:7s} | "
+            f"{c.id_pacient} | {c.id_consultori}"
+        )
 
-    if res.get("avisos_timeout"):
-        print("\n⏱️  AVISOS DE TEMPS:")
-        for msg in res["avisos_timeout"]:
-            print(f"  * {msg}")
-
-    if res["cites"] and not args.resum:
-        p_ant = None
-        dia_ant = None
-        for c in res["cites"]:
-            if c["pacient_id"] != p_ant:
-                p_ant = c["pacient_id"]
-                dia_ant = None
-                dies_p = len({x["dia"] for x in res["cites"] if x["pacient_id"] == p_ant})
-                print(f"\n{'=' * 96}\nPACIENT {p_ant} ({dies_p} dies presencials)\n{'=' * 96}")
-            if c["dia"] != dia_ant:
-                if dia_ant is not None:
-                    print("-" * 96)
-                dia_ant = c["dia"]
-            print(
-                f"{c['dia']} | {c['hora_inici']}-{c['hora_fi']} ({c['durada_min']:3d}m) | "
-                f"{c['id_prova']:7s} ({c['nom_activitat'][:26]:26s}) | Rec: {c['recursos']}"
-            )
+    if args.exportar:
+        ruta = resol_ruta(args.exportar)
+        with open(ruta, "w", encoding="utf-8") as f:
+            json.dump([c.to_dict() for c in cites], f, indent=2, ensure_ascii=False)
+        print(f"Exportat a {ruta}")
