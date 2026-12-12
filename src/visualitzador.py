@@ -19,6 +19,18 @@ PALETA_PACIENTS = [
     "#e11d48", "#9333ea", "#0284c7", "#16a34a", "#ca8a04",
 ]
 
+# Color per fase del protocol (per veure clarament les franges de cada fase).
+PALETA_FASES = {
+    "S": "#94a3b8",
+    "B": "#38bdf8",
+    "W4": "#34d399",
+    "W8": "#fbbf24",
+    "W12": "#fb923c",
+    "W16": "#f472b6",
+    "W20": "#a78bfa",
+    "W24": "#2dd4bf",
+}
+
 
 def generar_html_calendari(
     estudi: "Estudi",
@@ -378,39 +390,29 @@ def generar_grafic_timeline(
 
         d0_min_dt = datetime.strptime(p.d0_min, "%Y-%m-%d")
         d0_max_dt = datetime.strptime(p.d0_max, "%Y-%m-%d")
-        inici_horitzo = d0_min_dt + timedelta(days=offset_min)
-        fi_horitzo = d0_max_dt + timedelta(days=offset_max)
 
-        ax.plot(
-            [inici_horitzo, fi_horitzo], [y, y],
-            color="#e2e8f0", linewidth=8, solid_capstyle="butt", zorder=1,
-        )
-
-        if mostrar_finestra_d0:
+        # 1. Franges de cada fase del protocol (color per fase).
+        for fase in protocol.llista_fase:
+            inici_fase = d0_min_dt + timedelta(days=fase.dia_min)
+            fi_fase = d0_max_dt + timedelta(days=fase.dia_max)
             ax.plot(
-                [d0_min_dt, d0_max_dt], [y, y],
-                color="#bae6fd", linewidth=8, solid_capstyle="butt", zorder=2,
+                [inici_fase, fi_fase], [y, y],
+                color=PALETA_FASES.get(fase.id_fase, "#cbd5e1"),
+                linewidth=9, solid_capstyle="butt", alpha=0.9, zorder=1,
             )
 
-        dies_disp: List[datetime] = []
+        # 2. Dies bloquejats del pacient (poques creus, no tapen les fases).
         dies_bloq: List[datetime] = []
+        inici_horitzo = d0_min_dt + timedelta(days=offset_min)
+        fi_horitzo = d0_max_dt + timedelta(days=offset_max)
         n_dies = (fi_horitzo - inici_horitzo).days + 1
         for d_off in range(n_dies):
             dt = inici_horitzo + timedelta(days=d_off)
             dia_s = dt.strftime("%Y-%m-%d")
-            if dia_s in tancaments_generals:
-                continue
-            if not p.dies_setmana_disponibles[dt.weekday()]:
-                continue
             if dia_s in blocs_pacient[p_id]:
                 dies_bloq.append(dt)
-            else:
-                dies_disp.append(dt)
-
-        if dies_disp:
-            ax.scatter(dies_disp, [y] * len(dies_disp), color="#60a5fa", s=18, alpha=0.65, zorder=3)
         if dies_bloq:
-            ax.scatter(dies_bloq, [y] * len(dies_bloq), color="#94a3b8", marker="x", s=22, linewidths=1.1, zorder=3)
+            ax.scatter(dies_bloq, [y] * len(dies_bloq), color="#334155", marker="x", s=24, linewidths=1.3, zorder=3)
 
         dies_normals: List[datetime] = []
         dies_critics: List[datetime] = []
@@ -469,10 +471,11 @@ def generar_grafic_timeline(
     )
 
     elements_llegenda = [
-        Line2D([0], [0], color="#e2e8f0", lw=6, label="Horitzó protocol (S..W24)"),
-        Line2D([0], [0], color="#bae6fd", lw=6, label="Finestra D0"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="#60a5fa", markersize=6, label="Dia disponible base"),
-        Line2D([0], [0], marker="x", color="#94a3b8", linestyle="None", markersize=6, label="Bloqueig pacient"),
+        Line2D([0], [0], color=PALETA_FASES.get(f.id_fase, "#cbd5e1"), lw=8, label=f.id_fase)
+        for f in protocol.llista_fase
+    ]
+    elements_llegenda += [
+        Line2D([0], [0], marker="x", color="#334155", linestyle="None", markersize=7, label="Bloqueig pacient"),
         Line2D([0], [0], marker="D", color="w", markerfacecolor="#1d4ed8", markersize=7, label="Dia visita assignat"),
         Line2D([0], [0], marker="D", color="w", markerfacecolor="#dc2626", markersize=7, label="Dia amb PET01 / RM01"),
     ]
@@ -487,7 +490,7 @@ def generar_grafic_timeline(
 
     ax.legend(
         handles=elements_llegenda, loc="upper center", bbox_to_anchor=(0.5, -0.08),
-        ncol=4, frameon=False, fontsize=9,
+        ncol=6, frameon=False, fontsize=9,
     )
 
     plt.tight_layout()
