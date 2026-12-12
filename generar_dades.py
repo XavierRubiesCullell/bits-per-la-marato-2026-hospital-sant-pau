@@ -71,12 +71,9 @@ def carregar_i_generar_objectes(
 
     # 1. BLOQUEIGS (tancaments generals + franges BUSY/RESERVED dels recursos)
     llista_bloqueig: List[Bloqueig] = []
-    dates_tancament_generals: List[str] = []
 
     for _, row in df_tancaments.iterrows():
         dia_str = str(row["data"])[:10]
-        motiu_str = str(row.get("motiu", "Tancament general"))
-        dates_tancament_generals.append(dia_str)
         llista_bloqueig.append(
             Bloqueig(
                 entitat="Consultori",
@@ -84,7 +81,6 @@ def carregar_i_generar_objectes(
                 dia=dia_str,
                 hora_inici=None,
                 hora_fi=None,
-                motiu=motiu_str,
             )
         )
 
@@ -97,7 +93,6 @@ def carregar_i_generar_objectes(
                 dia=str(row["data"])[:10],
                 hora_inici=str(row["inici"]),
                 hora_fi=str(row["fi"]),
-                motiu=f"{row['status']}: {row.get('reference', '')}",
             )
         )
 
@@ -111,10 +106,6 @@ def carregar_i_generar_objectes(
                 dies_setmana_disponibles=_iso_days_to_bool_list(row["dies_setmana_iso"]),
                 hora_inicial=str(row["inici_habitual"]),
                 hora_final=str(row["fi_habitual"]),
-                dates_tancament=list(dates_tancament_generals),
-                nom=str(row.get("nom", "")),
-                edifici=str(row.get("edifici", "")),
-                capacitat=int(row.get("capacitat", 1)),
             )
         )
 
@@ -143,7 +134,6 @@ def carregar_i_generar_objectes(
                 grups_consultoris_simultanis=info["grups_consultoris_simultanis"],
                 servei=info["servei"],
                 restriccio_implicada=info["restriccio_implicada"],
-                obligatoria=True,
             )
         )
 
@@ -168,7 +158,6 @@ def carregar_i_generar_objectes(
                         grups_consultoris_simultanis=list(base["grups_consultoris_simultanis"]),
                         servei=base["servei"],
                         restriccio_implicada=base["restriccio_implicada"],
-                        obligatoria=(marca == "X"),
                     )
                     acts_fase.append(act_inst)
                     llista_activitat_per_fase.append(act_inst)
@@ -181,7 +170,6 @@ def carregar_i_generar_objectes(
                 dia_min=int(v_row["dia_min"]),
                 dia_max=int(v_row["dia_max"]),
                 llista_activitats=acts_fase,
-                ancora=str(v_row.get("ancora", "D0")),
             )
         )
 
@@ -201,9 +189,6 @@ def carregar_i_generar_objectes(
             hora_inici=str(row["inici"]),
             hora_fi=str(row["fi"]),
             observacions=f"Cita inicial {row.get('appointment_id', '')} ({row.get('status', '')})",
-            id_cita=str(row.get("appointment_id", "")),
-            id_fase=str(row.get("visit_id", "")),
-            estat=str(row.get("status", "CONFIRMED")),
         )
         llista_cita.append(cita)
         cites_per_pacient.setdefault(p_id, []).append(cita)
@@ -235,7 +220,6 @@ def carregar_i_generar_objectes(
                 dia=c.dia,
                 hora_inici=c.hora_inici,
                 hora_fi=c.hora_fi,
-                motiu=f"Cita confirmada {c.id_cita} ({c.id_activitat})",
             )
             for c in cites_per_pacient.get(p_id, [])
         ]
@@ -256,9 +240,6 @@ def carregar_i_generar_objectes(
                 dies_setmana_disponibles=dies_bool,
                 hora_inicial=h_ini,
                 hora_final=h_fi,
-                d0_preferit=str(p_row["d0_preferit"])[:10],
-                estat=str(p_row["estat"]),
-                preferencia=str(p_row.get("preferencia", "")),
             )
         )
 
