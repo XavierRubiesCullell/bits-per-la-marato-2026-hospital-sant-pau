@@ -2,8 +2,6 @@
 
 ![Bits x la Marató](img/logo-bitsxlamarato_50efib.png)
 
-![Bits amb La Marató](img/images.jpeg)
-
 Repte de l'Hospital de Sant Pau per a Bits x la Marató 2026.
 
 L'objectiu és programar el calendari d'un assaig clínic (NEURO-RUTA 02) tenint en
