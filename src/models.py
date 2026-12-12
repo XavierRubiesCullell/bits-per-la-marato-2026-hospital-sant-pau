@@ -272,17 +272,3 @@ class Estudi:
             return
 
         self.llista_cites = preservades + noves
-
-
-def desar_json(llista_objectes: List[Any], ruta_fitxer: str) -> None:
-    """Serialitza una llista d'instàncies de les classes a un fitxer JSON."""
-    dades = [obj.to_dict() for obj in llista_objectes]
-    with open(ruta_fitxer, "w", encoding="utf-8") as f:
-        json.dump(dades, f, indent=2, ensure_ascii=False)
-
-
-def carregar_json(classe, ruta_fitxer: str) -> List[Any]:
-    """Llegeix un fitxer JSON i reconstrueix la llista d'instàncies de la classe indicada."""
-    with open(ruta_fitxer, "r", encoding="utf-8") as f:
-        dades = json.load(f)
-    return [classe.from_dict(item) for item in dades]

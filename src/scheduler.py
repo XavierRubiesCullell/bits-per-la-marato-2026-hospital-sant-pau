@@ -617,7 +617,7 @@ def _aplicar_hints(
 # PLANIFICACIÓ A PARTIR D'UN ESTUDI
 # =============================================================================
 # Aquestes funcions construeixen l'input del model a partir dels atributs de
-# models.Estudi, sense llegir els JSON de data/processed.
+# models.Estudi, sense dependre de fitxers JSON intermedis.
 
 def _extreure_cites_estudi(solver, variables, pacients: List[Pacient]) -> List[Cita]:
     cites: List[Cita] = []

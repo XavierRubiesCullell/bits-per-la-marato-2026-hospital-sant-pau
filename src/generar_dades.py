@@ -13,7 +13,6 @@ from src.models import (
     Cita,
     Bloqueig,
     Estudi,
-    desar_json,
 )
 from src.utils import resol_ruta, iso_days_to_bool_list, str_to_bool, llegir_taula
 
@@ -226,24 +225,10 @@ def carregar_i_generar_objectes(
 def main():
     estudi = carregar_i_generar_objectes(base_dir="data/raw")
     out_dir = Path(resol_ruta("data/processed"))
-    legacy_dir = out_dir / "legacy"
     out_dir.mkdir(parents=True, exist_ok=True)
-    legacy_dir.mkdir(parents=True, exist_ok=True)
 
     # Font de veritat per al planificador.
     estudi.desar(str(out_dir / "estudi.json"))
-
-    # JSONs antics per compatibilitat amb notebooks i exploració.
-    fases = [f for p in estudi.llista_protocols for f in p.llista_fase]
-    activitats = [a for f in fases for a in f.llista_activitats]
-
-    desar_json(estudi.llista_pacients, str(legacy_dir / "pacients.json"))
-    desar_json(estudi.llista_consultoris, str(legacy_dir / "consultoris.json"))
-    desar_json(estudi.llista_protocols, str(legacy_dir / "protocols.json"))
-    desar_json(fases, str(legacy_dir / "fases.json"))
-    desar_json(activitats, str(legacy_dir / "activitats.json"))
-    desar_json(estudi.llista_cites, str(legacy_dir / "cites.json"))
-    desar_json(estudi.llista_bloquejos, str(legacy_dir / "bloquejos.json"))
 
     print(f"Estudi generat correctament a {out_dir / 'estudi.json'}")
     print(f"  - pacients: {len(estudi.llista_pacients)}")
@@ -251,7 +236,6 @@ def main():
     print(f"  - protocols: {len(estudi.llista_protocols)}")
     print(f"  - bloquejos: {len(estudi.llista_bloquejos)}")
     print(f"  - cites: {len(estudi.llista_cites)}")
-    print(f"JSONs antics a {legacy_dir}/")
 
 
 if __name__ == "__main__":

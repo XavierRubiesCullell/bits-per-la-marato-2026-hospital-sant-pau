@@ -14,8 +14,7 @@ complicat, per això ho resolem amb un planificador.
 ## Com funciona
 
 1. **Llegir les dades.** L'Excel de l'assaig (`data/raw/`) es converteix en un
-   objecte `Estudi`, que es desa a `data/processed/estudi.json`. Els JSONs
-   antics queden a `data/processed/legacy/` per compatibilitat.
+   objecte `Estudi`, que es desa a `data/processed/estudi.json`.
 2. **Calcular els forats vàlids.** A partir de l'`Estudi`, per a cada
    participant, fase i activitat mirem quins dies i hores reals són possibles,
    creuant la seva disponibilitat amb la dels recursos i restant tancaments,
@@ -33,7 +32,6 @@ data/
   raw/              Excel d'entrada i informes.yaml
   processed/
     estudi.json     Font de veritat del planificador
-    legacy/         JSONs antics per exploració i compatibilitat
 notebooks/          Exploració i gràfics
 plots/              Gràfics exportats
 src/                Models, generació de dades, forats i planificador
@@ -53,8 +51,7 @@ O, si vols activar l'entorn a mà:
 source .venv/bin/activate
 ```
 
-Genera `estudi.json` (i els JSONs antics a `legacy/`) a partir de l'Excel de
-`data/raw/`:
+Genera `estudi.json` a partir de l'Excel de `data/raw/`:
 
 ```bash
 uv run python -m src.generar_dades
