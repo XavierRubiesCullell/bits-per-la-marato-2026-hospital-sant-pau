@@ -8,7 +8,7 @@ from typing import List, Dict, Tuple, Any, Optional
 from ortools.sat.python import cp_model
 
 from src.models import Pacient, Protocol, Cita, Estudi
-from src.preparar_forats import generar_finestres_valides, ForatValid
+from src.preparar_franges import generar_finestres_valides, FranjaHoraria
 from src.utils import resol_ruta, data_a_int, int_a_data, min_to_hhmm, hhmm_to_min
 from src.config import (
     ORDRE_FASES,
@@ -58,7 +58,7 @@ def _obtenir_d0_preferit_int(pacient: Pacient) -> int:
 def calcular_index_dificultat(
     pacient: Pacient,
     protocol: Protocol,
-    forats_index: Dict[Tuple[str, str, str], List[ForatValid]],
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]],
 ) -> Dict[str, Any]:
     """
     Calcula un índex numèric de dificultat de planificació (més alt = més difícil/restringit)
@@ -66,7 +66,7 @@ def calcular_index_dificultat(
       1. Càrrega de proves crítiques (PET tau opcional + PET amiloide + RMs).
       2. Estretor de la finestra D0 [d0_min, d0_max].
       3. Disponibilitat horària i dies de la setmana del pacient.
-      4. Escassetat de forats candidats a la tasca més crítica (coll d'ampolla).
+      4. Escassetat de franges candidates a la tasca més crítica (coll d'ampolla).
       5. Límit diari actiu (temps_max_estudi).
     """
     p_id = pacient.id_pacient
@@ -80,21 +80,21 @@ def calcular_index_dificultat(
     if pacient.hora_inicial and pacient.hora_final:
         hores_dia = max(1.0, (hhmm_to_min(pacient.hora_final) - hhmm_to_min(pacient.hora_inicial)) / 60.0)
 
-    forats_per_tasca_counts: List[int] = []
+    franges_per_tasca_counts: List[int] = []
     for fase in protocol.llista_fase:
         for act in fase.llista_activitats:
             if act.opcional and not te_tau:
                 continue
-            n_cands = len(forats_index.get((p_id, fase.id_fase, act.id_activitat), []))
-            forats_per_tasca_counts.append(n_cands)
+            n_cands = len(franges_index.get((p_id, fase.id_fase, act.id_activitat), []))
+            franges_per_tasca_counts.append(n_cands)
 
-    min_forats_tasca = min(forats_per_tasca_counts) if forats_per_tasca_counts else 0
-    mitjana_forats = (sum(forats_per_tasca_counts) / len(forats_per_tasca_counts)) if forats_per_tasca_counts else 0.0
+    min_franges_tasca = min(franges_per_tasca_counts) if franges_per_tasca_counts else 0
+    mitjana_franges = (sum(franges_per_tasca_counts) / len(franges_per_tasca_counts)) if franges_per_tasca_counts else 0.0
 
     score_critiques = (num_pets * 35.0) + (num_rms * 10.0)
     score_finestra = 120.0 / finestra_d0_dies
     score_disp = 250.0 / (dies_setmana * hores_dia)
-    score_escassetat = 500.0 / max(1.0, float(min_forats_tasca))
+    score_escassetat = 500.0 / max(1.0, float(min_franges_tasca))
     score_fatiga = max(0.0, (240 - pacient.temps_max_estudi) * 0.5)
 
     index_total = round(score_critiques + score_finestra + score_disp + score_escassetat + score_fatiga, 2)
@@ -106,8 +106,8 @@ def calcular_index_dificultat(
         "finestra_d0_dies": finestra_d0_dies,
         "dies_setmana": dies_setmana,
         "hores_dia": round(hores_dia, 1),
-        "min_forats_tasca": min_forats_tasca,
-        "mitjana_forats": round(mitjana_forats, 1),
+        "min_franges_tasca": min_franges_tasca,
+        "mitjana_franges": round(mitjana_franges, 1),
         "max_min_dia": pacient.temps_max_estudi,
     }
 
@@ -115,7 +115,7 @@ def calcular_index_dificultat(
 def ordenar_pacients_per_index(
     pacients: List[Pacient],
     protocol: Protocol,
-    forats_index: Dict[Tuple[str, str, str], List[ForatValid]],
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]],
     estrategia: str = "facil_primer",
 ) -> Tuple[List[Pacient], List[Dict[str, Any]]]:
     """
@@ -124,7 +124,7 @@ def ordenar_pacients_per_index(
       - 'dificil_primer': de major a menor index_dificultat (prioritza els casos més restringits/Tau).
       - 'id': ordre original (P001..P010).
     """
-    metriques = [calcular_index_dificultat(p, protocol, forats_index) for p in pacients]
+    metriques = [calcular_index_dificultat(p, protocol, franges_index) for p in pacients]
     mapa_metriques = {m["id_pacient"]: m for m in metriques}
 
     if estrategia == "facil_primer":
@@ -141,9 +141,9 @@ def ordenar_pacients_per_index(
 def _construir_model_base(
     pacients: List[Pacient],
     protocol: Protocol,
-    forats_index: Dict[Tuple[str, str, str], List[ForatValid]],
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]],
     incloure_objectiu: bool = True,
-    perfil_defecte: str = "equilibrat",
+    perfil_defecte: Optional[str] = None,
     perfils_per_pacient: Optional[Dict[str, str]] = None,
     pesos_custom: Optional[Dict[str, int]] = None,
     assignacions_fixades: Optional[Dict[Tuple[str, str, str], Tuple[int, int, int]]] = None,
@@ -161,7 +161,7 @@ def _construir_model_base(
     edifici_b_var: Dict[Tuple[str, str, str], cp_model.BoolVar] = {}
 
     intervals_per_recurs_dia: Dict[Tuple[str, int], List[cp_model.IntervalVar]] = {}
-    seleccio_forats: Dict[Tuple[str, str, str], List[Tuple[cp_model.BoolVar, ForatValid]]] = {}
+    seleccio_franges: Dict[Tuple[str, str, str], List[Tuple[cp_model.BoolVar, FranjaHoraria]]] = {}
     dies_candidats_tasca: Dict[Tuple[str, str, str], set] = {}
     tasques_per_pacient: Dict[str, List[Tuple[str, str, Any]]] = {}
 
@@ -177,9 +177,9 @@ def _construir_model_base(
 
         for id_fase, id_act, act in tasques_p:
             clau = (p_id, id_fase, id_act)
-            candidats = forats_index.get(clau, [])
+            candidats = franges_index.get(clau, [])
             if not candidats:
-                raise ValueError(f"El pacient {p_id} no té cap forat disponible per a {id_fase}-{id_act}.")
+                raise ValueError(f"El pacient {p_id} no té cap franja disponible per a {id_fase}-{id_act}.")
 
             durada = act.minuts_durada
             durada_slots_rec = (candidats[0].durada_reserva_recurs_min + 4) // 5
@@ -207,17 +207,17 @@ def _construir_model_base(
             fi_var[clau] = f_v
             edifici_b_var[clau] = ed_v
 
-            per_dia_i_rec: Dict[Tuple[int, Tuple[str, ...]], List[ForatValid]] = {}
+            per_dia_i_rec: Dict[Tuple[int, Tuple[str, ...]], List[FranjaHoraria]] = {}
             for cand in candidats:
                 per_dia_i_rec.setdefault((data_a_int(cand.dia), tuple(cand.recursos_assignats)), []).append(cand)
 
             bools_tasca: List[cp_model.BoolVar] = []
-            seleccio_forats[clau] = []
+            seleccio_franges[clau] = []
 
             for idx, ((d_cand, tupla_r), franges_cands) in enumerate(sorted(per_dia_i_rec.items())):
                 b = model.NewBoolVar(f"sel_{p_id}_{id_fase}_{id_act}_{idx}")
                 bools_tasca.append(b)
-                seleccio_forats[clau].append((b, franges_cands[0]))
+                seleccio_franges[clau].append((b, franges_cands[0]))
 
                 model.Add(d_v == d_cand).OnlyEnforceIf(b)
                 es_edif_b = 1 if "B" in franges_cands[0].edificis else 0
@@ -372,10 +372,13 @@ def _construir_model_base(
             p_id = p.id_pacient
             tasques_p = tasques_per_pacient[p_id]
 
+            # Prioritat: override d'execució (--perfils) > perfil global (--perfil, si s'indica)
+            # > perfil propi del pacient (Estudi) > perfil per defecte (config).
             nom_perfil = (
                 (perfils_per_pacient or {}).get(p_id)
-                or getattr(p, "perfil_pacient", None)
                 or perfil_defecte
+                or getattr(p, "perfil", None)
+                or "equilibrat"
             )
             w = dict(PERFILS_PACIENT.get(nom_perfil, PERFILS_PACIENT["equilibrat"]))
             if pesos_custom:
@@ -463,7 +466,7 @@ def _construir_model_base(
                 tots_consultoris_p = sorted({
                     rec
                     for f_id, a_id, _ in tasques_p
-                    for cand in forats_index[(p_id, f_id, a_id)]
+                    for cand in franges_index[(p_id, f_id, a_id)]
                     for rec in cand.recursos_assignats
                 })
                 rec_a_int = {r: idx for idx, r in enumerate(tots_consultoris_p)}
@@ -480,7 +483,7 @@ def _construir_model_base(
 
                     sv = model.NewIntVar(0, max(1, len(rec_a_int)), f"sala_{p_id}_{f_id}_{a_id}")
                     sala_var[(f_id, a_id)] = sv
-                    for b, cand in seleccio_forats[(p_id, f_id, a_id)]:
+                    for b, cand in seleccio_franges[(p_id, f_id, a_id)]:
                         rec_sala = cand.recursos_assignats[-1]
                         model.Add(sv == rec_a_int[rec_sala]).OnlyEnforceIf(b)
 
@@ -543,7 +546,7 @@ def _construir_model_base(
         "slot_var": slot_var,
         "inici_var": inici_var,
         "fi_var": fi_var,
-        "seleccio_forats": seleccio_forats,
+        "seleccio_franges": seleccio_franges,
         "tasques_per_pacient": tasques_per_pacient,
     }
 
@@ -556,10 +559,10 @@ def _extreure_assignacions(
     for clau, d_v in vars_dict["dia_var"].items():
         d_val = solver.Value(d_v)
         s_val = solver.Value(vars_dict["slot_var"][clau])
-        idx_forat = next(
-            idx for idx, (b, _) in enumerate(vars_dict["seleccio_forats"][clau]) if solver.Value(b) == 1
+        idx_franja = next(
+            idx for idx, (b, _) in enumerate(vars_dict["seleccio_franges"][clau]) if solver.Value(b) == 1
         )
-        res[clau] = (d_val, s_val, idx_forat)
+        res[clau] = (d_val, s_val, idx_franja)
     return res
 
 
@@ -568,12 +571,12 @@ def _aplicar_hints(
     model_desti: cp_model.CpModel,
     vars_desti: Dict[str, Any],
 ) -> None:
-    for clau, (d_val, s_val, idx_forat) in assignacions.items():
+    for clau, (d_val, s_val, idx_franja) in assignacions.items():
         if clau not in vars_desti["dia_var"]:
             continue
         model_desti.AddHint(vars_desti["dia_var"][clau], d_val)
         model_desti.AddHint(vars_desti["slot_var"][clau], s_val)
-        model_desti.AddHint(vars_desti["seleccio_forats"][clau][idx_forat][0], 1)
+        model_desti.AddHint(vars_desti["seleccio_franges"][clau][idx_franja][0], 1)
 
 
 # =============================================================================
@@ -590,12 +593,12 @@ def _extreure_cites_estudi(solver, variables, pacients: List[Pacient]) -> List[C
             dia = solver.Value(variables["dia_var"][clau])
             inici = solver.Value(variables["inici_var"][clau])
             fi = solver.Value(variables["fi_var"][clau])
-            forat = next(
-                f for b, f in variables["seleccio_forats"][clau] if solver.Value(b) == 1
+            franja = next(
+                f for b, f in variables["seleccio_franges"][clau] if solver.Value(b) == 1
             )
             cites.append(
                 Cita(
-                    id_consultori=";".join(forat.recursos_assignats),
+                    id_consultori=";".join(franja.recursos_assignats),
                     id_pacient=pacient.id_pacient,
                     id_prova=act.id_prova,
                     dia=int_a_data(dia),
@@ -611,14 +614,14 @@ def _log_ranking(metriques: List[Dict[str, Any]], estrategia: str) -> None:
     for pos, m in enumerate(metriques, start=1):
         logger.info(
             "  #%2d %s | Índex Dificultat: %6.1f | Tau: %-5s | Finestra D0: %2d dies | "
-            "Dies setmana: %d | Mín. forats/tasca: %d",
+            "Dies setmana: %d | Mín. franges/tasca: %d",
             pos,
             m["id_pacient"],
             m["index_dificultat"],
             "sí" if m["tau"] else "no",
             m["finestra_d0_dies"],
             m["dies_setmana"],
-            m["min_forats_tasca"],
+            m["min_franges_tasca"],
         )
 
 
@@ -636,9 +639,9 @@ def _diagnostic_r11(acumulats: List[Pacient], pacient: Pacient) -> str:
 def _planificar_pacients_estudi(
     pacients: List[Pacient],
     protocol: Protocol,
-    forats_index: Dict[Tuple[str, str, str], List[ForatValid]],
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]],
     temps_limit_segons: float,
-    perfil_defecte: str,
+    perfil_defecte: Optional[str],
     estrategia_ordre: str,
     mode: str = "sequential",
     perfils_per_pacient: Optional[Dict[str, str]] = None,
@@ -655,7 +658,7 @@ def _planificar_pacients_estudi(
         return None
 
     ordenats, metriques = ordenar_pacients_per_index(
-        pacients, protocol, forats_index, estrategia=estrategia_ordre
+        pacients, protocol, franges_index, estrategia=estrategia_ordre
     )
     _log_ranking(metriques, estrategia_ordre)
 
@@ -668,7 +671,7 @@ def _planificar_pacients_estudi(
         model, variables = _construir_model_base(
             ordenats,
             protocol,
-            forats_index,
+            franges_index,
             incloure_objectiu=True,
             perfil_defecte=perfil_defecte,
             perfils_per_pacient=perfils_per_pacient,
@@ -710,7 +713,7 @@ def _planificar_pacients_estudi(
         model, variables = _construir_model_base(
             acumulats,
             protocol,
-            forats_index,
+            franges_index,
             incloure_objectiu=False,
             assignacions_fixades=assignacions,
         )
@@ -728,7 +731,7 @@ def _planificar_pacients_estudi(
             model, variables = _construir_model_base(
                 acumulats,
                 protocol,
-                forats_index,
+                franges_index,
                 incloure_objectiu=False,
                 assignacions_fixades=None,
             )
@@ -772,7 +775,7 @@ def _planificar_pacients_estudi(
     model, variables = _construir_model_base(
         ordenats,
         protocol,
-        forats_index,
+        franges_index,
         incloure_objectiu=True,
         perfil_defecte=perfil_defecte,
         perfils_per_pacient=perfils_per_pacient,
@@ -809,7 +812,7 @@ def planificar_protocol(
     estudi,
     id_protocol: str,
     temps_limit_segons: float = 300.0,
-    perfil_defecte: str = "equilibrat",
+    perfil_defecte: Optional[str] = None,
     estrategia_ordre: str = "facil_primer",
     mode: str = "sequential",
     perfils_per_pacient: Optional[Dict[str, str]] = None,
@@ -818,7 +821,7 @@ def planificar_protocol(
 ) -> Optional[List[Cita]]:
     """Planifica els pacients d'un protocol a partir dels atributs d'Estudi.
 
-    Construeix els forats candidats amb `estudi.llista_pacients`,
+    Construeix les franges candidates amb `estudi.llista_pacients`,
     `estudi.llista_consultoris`, `estudi.llista_bloquejos` i les cites dels
     altres protocols, i després executa el model CP-SAT.
 
@@ -844,25 +847,25 @@ def planificar_protocol(
         "Planificant protocol %s: %d pacients | perfil %s | ordre %s | mode %s.",
         id_protocol,
         len(pacients),
-        perfil_defecte,
+        perfil_defecte or "per pacient",
         estrategia_ordre,
         mode,
     )
 
-    forats = generar_finestres_valides(
+    franges = generar_finestres_valides(
         estudi, id_protocol, guardar_json_sortida=None
     )
-    logger.info("Forats candidats generats: %d.", len(forats))
+    logger.info("Franges candidates generades: %d.", len(franges))
 
-    forats_index: Dict[Tuple[str, str, str], List[ForatValid]] = {}
-    for f in forats:
-        forats_index.setdefault((f.id_pacient, f.id_fase, f.id_activitat), []).append(f)
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]] = {}
+    for f in franges:
+        franges_index.setdefault((f.id_pacient, f.id_fase, f.id_activitat), []).append(f)
 
     try:
         resultat = _planificar_pacients_estudi(
             pacients,
             protocol,
-            forats_index,
+            franges_index,
             temps_limit_segons,
             perfil_defecte,
             estrategia_ordre,
@@ -965,7 +968,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--perfil",
         choices=["treballador", "jubilat", "equilibrat"],
-        default="equilibrat",
+        default=None,
+        help=(
+            "Perfil global que sobreescriu tots els pacients. Per defecte "
+            "s'usa el perfil propi de cada pacient (Estudi)."
+        ),
     )
     parser.add_argument(
         "--perfils",
@@ -1023,7 +1030,7 @@ if __name__ == "__main__":
     print("=" * 96)
     print(
         f"EXECUCIÓ PLANIFICADOR | Protocol: {id_protocol} | Pacients: {etiqueta_p} | "
-        f"Perfil: {args.perfil.upper()} | Ordre: {args.ordre} | Mode: {args.mode} | "
+        f"Perfil: {args.perfil.upper() if args.perfil else 'per pacient'} | Ordre: {args.ordre} | Mode: {args.mode} | "
         f"Límit: {args.temps:.0f}s"
     )
     print("=" * 96)

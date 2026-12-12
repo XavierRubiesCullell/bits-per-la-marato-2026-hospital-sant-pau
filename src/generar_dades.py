@@ -15,6 +15,7 @@ from src.models import (
     Estudi,
 )
 from src.utils import resol_ruta, iso_days_to_bool_list, str_to_bool, llegir_taula
+from src.config import PER_PACIENT, PERFIL_DEFECTE
 
 
 def carregar_informes(base_dir: str = "data/raw") -> List[Dict]:
@@ -206,6 +207,7 @@ def carregar_i_generar_objectes(
                 elegible_tau=str_to_bool(p_row["elegible_tau"]),
                 temps_max_estudi=int(p_row["max_min_actius_dia"]),
                 requereix_acompanyant=str_to_bool(p_row["acompanyant_nps"]),
+                perfil=PER_PACIENT.get(p_id, PERFIL_DEFECTE),
                 restriccions_calendari=[],
                 dies_setmana_disponibles=dies_bool,
                 hora_inicial=h_ini,

@@ -144,6 +144,7 @@ class Pacient:
     elegible_tau: bool
     temps_max_estudi: int  # max_min_actius_dia
     requereix_acompanyant: bool
+    perfil: str = "equilibrat"  # perfil SOFT del pacient (treballador/jubilat/equilibrat)
     restriccions_calendari: List[Bloqueig] = field(default_factory=list)
     dies_setmana_disponibles: List[bool] = field(default_factory=lambda: [False] * 7)  # [Dl .. Dg]
     hora_inicial: Optional[str] = None
@@ -159,6 +160,7 @@ class Pacient:
             "elegible_tau": self.elegible_tau,
             "temps_max_estudi": self.temps_max_estudi,
             "requereix_acompanyant": self.requereix_acompanyant,
+            "perfil": self.perfil,
             "dies_setmana_disponibles": self.dies_setmana_disponibles,
             "hora_inicial": self.hora_inicial,
             "hora_final": self.hora_final,
@@ -177,6 +179,7 @@ class Pacient:
             elegible_tau=data["elegible_tau"],
             temps_max_estudi=data["temps_max_estudi"],
             requereix_acompanyant=data["requereix_acompanyant"],
+            perfil=data.get("perfil", "equilibrat"),
             restriccions_calendari=blocs,
             dies_setmana_disponibles=data.get("dies_setmana_disponibles", [False] * 7),
             hora_inicial=data.get("hora_inicial"),

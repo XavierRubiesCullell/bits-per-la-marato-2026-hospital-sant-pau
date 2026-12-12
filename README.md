@@ -15,12 +15,12 @@ complicat, per això ho resolem amb un planificador.
 
 1. **Llegir les dades.** L'Excel de l'assaig (`data/raw/`) es converteix en un
    objecte `Estudi`, que es desa a `data/processed/estudi.json`.
-2. **Calcular els forats vàlids.** A partir de l'`Estudi`, per a cada
+2. **Calcular les franges horàries vàlides.** A partir de l'`Estudi`, per a cada
    participant, fase i activitat mirem quins dies i hores reals són possibles,
    creuant la seva disponibilitat amb la dels recursos i restant tancaments,
    bloquejos i cites d'altres protocols.
 3. **Planificar.** Un model de programació per restriccions (OR-Tools CP-SAT)
-   tria un forat per a cada activitat complint les regles del protocol
+   tria una franja horària per a cada activitat complint les regles del protocol
    (ordres, retards d'informes, temps de trasllat, límit de minuts al dia...).
 4. **Explorar.** Els notebooks i els gràfics ens deixen veure on hi ha colls
    d'ampolla (sobretot el PET) abans de confiar en el calendari.
@@ -37,7 +37,7 @@ data/
     estudi.json     Font de veritat del planificador
 notebooks/          Exploració i gràfics
 plots/              Gràfics exportats
-src/                Models, generació de dades, forats i planificador
+src/                Models, generació de dades, franges horàries i planificador
 ```
 
 ## Posar-se en marxa
@@ -100,6 +100,28 @@ Opcions: `-p/--pacients`, `--perfil`, `--perfils`, `--ordre`
 (`facil_primer` | `dificil_primer` | `id`), `--mode` (`sequential` | `global`),
 `-t/--temps`, `--resum`, `--exportar`, `--estudi`, `--protocol`.
 
+## Perfils de pacient
+
+El perfil SOFT és **per pacient**: cada `Pacient` de l'`Estudi` en porta un. Es
+poden definir a `config/perfils.yaml`:
+
+```yaml
+perfil_defecte: equilibrat   # per defecte, tots equilibrats
+per_pacient:
+  P001: treballador
+  P002: jubilat
+```
+
+En generar l'`Estudi` (`generar_dades`), cada pacient rep el seu perfil (o el
+`perfil_defecte` si no se n'especifica cap). El planificador, per defecte, fa
+servir el perfil propi de cada pacient. Es pot sobreescriure puntualment:
+
+- `--perfil <perfil>` → força un perfil global per a tots els pacients.
+- `--perfils P001:treballador P002:jubilat` → override per a pacients concrets
+  (té prioritat sobre tot).
+
+Ordre de prioritat: `--perfils` > `--perfil` > perfil del pacient (`Estudi`) > `perfil_defecte`.
+
 Ajuda completa:
 
 ```bash
@@ -112,8 +134,8 @@ uv run python -m src.scheduler --help
 # Generar l'Estudi des de l'Excel de data/raw/ (equivalent: uv run neuro-ruta-02)
 uv run python -m src.generar_dades
 
-# Calcular i comptar els forats vàlids de l'Estudi
-uv run python -m src.preparar_forats
+# Calcular i comptar les franges horàries vàlides de l'Estudi
+uv run python -m src.preparar_franges
 
 # Executar el planificador sobre tots els protocols de l'Estudi
 uv run python -m src.executar_proves
@@ -125,7 +147,7 @@ uv run jupyter lab notebooks/
 ## Què hi ha als notebooks
 
 - `consulta_dades.ipynb` — carrega `estudi.json` i l'ensenya en taules.
-- `finestres_valides.ipynb` — calcula els forats vàlids a partir de l'`Estudi` i
+- `finestres_valides.ipynb` — calcula les franges horàries vàlides a partir de l'`Estudi` i
   dibuixa la disponibilitat per participant i activitat. Els gràfics es desen a
   `plots/` i cada un va acompanyat d'una conclusió breu.
 

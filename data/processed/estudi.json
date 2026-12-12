@@ -9,6 +9,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         true,
@@ -31,6 +32,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": true,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         false,
@@ -53,6 +55,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         false,
         true,
@@ -75,6 +78,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         true,
@@ -97,6 +101,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         true,
@@ -119,6 +124,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 180,
       "requereix_acompanyant": true,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         true,
@@ -141,6 +147,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         false,
@@ -163,6 +170,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         false,
         true,
@@ -185,6 +193,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         true,
@@ -207,6 +216,7 @@
       "elegible_tau": true,
       "temps_max_estudi": 240,
       "requereix_acompanyant": false,
+      "perfil": "equilibrat",
       "dies_setmana_disponibles": [
         true,
         true,

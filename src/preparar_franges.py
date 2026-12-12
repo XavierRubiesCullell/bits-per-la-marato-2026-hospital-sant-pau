@@ -17,7 +17,7 @@ BUFFER_POST_ACTIVITAT_MIN = 10  # Regla R07: +10 min postactivitat a cada recurs
 
 
 @dataclass
-class ForatValid:
+class FranjaHoraria:
     id_pacient: str
     id_fase: str
     id_activitat: str
@@ -42,8 +42,8 @@ def generar_finestres_valides(
     estudi: Estudi,
     id_protocol: Optional[str] = None,
     guardar_json_sortida: Optional[str] = None,
-) -> List[ForatValid]:
-    """Genera els forats candidats d'un protocol a partir d'un `Estudi`.
+) -> List[FranjaHoraria]:
+    """Genera les franges candidates d'un protocol a partir d'un `Estudi`.
 
     Creua la disponibilitat dels pacients amb la dels consultoris, resta els
     tancaments, els bloquejos i les cites ja planificades d'altres protocols,
@@ -119,7 +119,7 @@ def generar_finestres_valides(
         base = [(hhmm_to_min(c.hora_inicial), hhmm_to_min(c.hora_final))]
         return restar_intervals(base, blocs_recurs.get((c.id_consultori, dia_str), []))
 
-    forats_totals: List[ForatValid] = []
+    franges_totals: List[FranjaHoraria] = []
 
     for p in pacients:
         if not p.hora_inicial or not p.hora_final:
@@ -200,8 +200,8 @@ def generar_finestres_valides(
                                 }
                                 - {""}
                             )
-                            forats_totals.append(
-                                ForatValid(
+                            franges_totals.append(
+                                FranjaHoraria(
                                     id_pacient=p.id_pacient,
                                     id_fase=fase.id_fase,
                                     id_activitat=act.id_activitat,
@@ -226,10 +226,10 @@ def generar_finestres_valides(
         ruta = resol_ruta(guardar_json_sortida)
         with open(ruta, "w", encoding="utf-8") as f:
             json.dump(
-                [x.to_dict() for x in forats_totals], f, indent=2, ensure_ascii=False
+                [x.to_dict() for x in franges_totals], f, indent=2, ensure_ascii=False
             )
 
-    return forats_totals
+    return franges_totals
 
 
 if __name__ == "__main__":
@@ -237,5 +237,5 @@ if __name__ == "__main__":
     from src.utils import resol_ruta
 
     estudi = Estudi.carregar(resol_ruta("data/processed/estudi.json"))
-    forats = generar_finestres_valides(estudi)
-    print(f"Total d'intervals candidats vàlids generats: {len(forats)}")
+    franges = generar_finestres_valides(estudi)
+    print(f"Total d'intervals candidats vàlids generats: {len(franges)}")

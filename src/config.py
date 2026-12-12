@@ -43,11 +43,13 @@ def _carregar_yaml(nom_fitxer: str) -> Dict:
         return yaml.safe_load(f) or {}
 
 
-def _carregar_perfils() -> tuple[Dict[str, Dict[str, int]], Dict[str, int]]:
+def _carregar_perfils() -> tuple[Dict[str, Dict[str, int]], Dict[str, int], str, Dict[str, str]]:
     dades = _carregar_yaml("perfils.yaml")
     perfils = dades.get("perfils", _PERFILS_DEFECTE)
     escales = dades.get("escales_base", _ESCALES_DEFECTE)
-    return perfils, escales
+    perfil_defecte = dades.get("perfil_defecte", "equilibrat")
+    per_pacient = dades.get("per_pacient", {}) or {}
+    return perfils, escales, perfil_defecte, per_pacient
 
 
 def _carregar_model() -> Dict:
@@ -55,7 +57,7 @@ def _carregar_model() -> Dict:
     return {**_MODEL_DEFECTE, **dades}
 
 
-PERFILS_PACIENT, ESCALES_BASE = _carregar_perfils()
+PERFILS_PACIENT, ESCALES_BASE, PERFIL_DEFECTE, PER_PACIENT = _carregar_perfils()
 _MODEL = _carregar_model()
 
 ORDRE_FASES: List[str] = _MODEL["ordre_fases"]
