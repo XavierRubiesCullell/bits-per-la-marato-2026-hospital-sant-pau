@@ -363,3 +363,41 @@ class Estudi:
             "num_cites_mogudes": len(resultat["cites_mogudes"]),
             "cites_mogudes": resultat["cites_mogudes"],
         }
+    
+    def exportar_calendari_html(
+        self,
+        ruta_html: str = "calendari_estudi.html",
+        id_protocol: Optional[str] = None,
+        resultat_insercio: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Genera un calendari mensual interactiu en HTML amb totes les cites,
+        bloquejos base i finestres D0 de l'estudi.
+        """
+        from src.visualitzador import generar_html_calendari
+        from src.utils import resol_ruta
+
+        return generar_html_calendari(
+            estudi=self,
+            ruta_sortida=resol_ruta(ruta_html),
+            id_protocol=id_protocol,
+            resultat_insercio=resultat_insercio,
+        )
+
+    def exportar_grafic_calendari(
+        self,
+        ruta_imatge: str = "calendari_estudi.png",
+        id_protocol: Optional[str] = None,
+        resultat_insercio: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Genera una imatge (PNG/SVG/PDF) de la línia temporal dels pacients,
+        mostrant la disponibilitat base i els dies assignats pel planificador.
+        """
+        from src.visualitzador import generar_grafic_timeline
+        from src.utils import resol_ruta
+
+        return generar_grafic_timeline(
+            estudi=self,
+            ruta_sortida=resol_ruta(ruta_imatge),
+            id_protocol=id_protocol,
+            resultat_insercio=resultat_insercio,
+        )

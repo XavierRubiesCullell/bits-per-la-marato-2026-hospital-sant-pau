@@ -106,12 +106,12 @@ def _construir_model_base(
     """Construeix el model CP-SAT base per a un conjunt de pacients.
 
     El model s'organitza en tres grans blocs:
-1. Variables i franges candidates: per a cada (pacient, fase, activitat)
+      1. Variables i franges candidates: per a cada (pacient, fase, activitat)
          es decideix el dia, l'hora d'inici/fi i quina franja vàlida s'usa,
          reservant els recursos corresponents.
-2. Restriccions clíniques i de calendari: D0, finestres de cada fase,
+      2. Restriccions clíniques i de calendari: D0, finestres de cada fase,
          incompatibilitats, precedències, ordre dins del dia i límit de minuts.
-3. Funció objectiu (opcional): penalitza desviacions de D0, dies
+      3. Funció objectiu (opcional): penalitza desviacions de D0, dies
          presencials, canvis d'edifici, esperes, canvis de sala, etc.
 
     Retorna el model i el diccionari de variables que necessitaran el solver
@@ -828,32 +828,6 @@ def inserir_pacient_protocol(
     for f in franges:
         franges_index[(f.id_pacient, f.id_fase, f.id_activitat)].append(f)
 
-    # Comprovació primerenca: si el nou pacient no té cap franja per a alguna
-    # prova obligatòria, és directament inviable (estalvia resoldre el model).
-    te_tau = bool(nou_pacient.accepta_tau and nou_pacient.elegible_tau)
-    tasques_sense_franja: List[str] = []
-    for fase in protocol.llista_fase:
-        for act in fase.llista_activitats:
-            if act.opcional and not te_tau:
-                continue
-            clau_nou = (nou_pacient.id_pacient, fase.id_fase, act.id_activitat)
-            if not franges_index.get(clau_nou):
-                tasques_sense_franja.append(act.id_prova)
-    if tasques_sense_franja:
-        logger.warning(
-            "No es pot encaixar %s: sense cap franja per a %d prova/es (%s).",
-            nou_pacient.id_pacient,
-            len(tasques_sense_franja),
-            ", ".join(tasques_sense_franja[:5]),
-        )
-        return {
-            "estat": "INFEASIBLE",
-            "mode_resolucio": None,
-            "cites_protocol_actualitzades": [],
-            "cites_noves_pacient": [],
-            "cites_mogudes": [],
-        }
-
     ids_antics = {p.id_pacient for p in pacients if p.id_pacient != nou_pacient.id_pacient}
     cites_ref: Dict[Tuple[str, str, str], Tuple[int, int]] = {}
     fixades_estrictes: Dict[Tuple[str, str, str], Tuple[int, int, int]] = {}
@@ -908,28 +882,13 @@ def inserir_pacient_protocol(
         vars_final = vars_flex
 
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        estat_txt = solver.StatusName(status)
-        if status == cp_model.INFEASIBLE:
-            logger.warning(
-                "No es pot encaixar %s al protocol %s: INFEASIBLE demostrat (R07/R11).",
-                nou_pacient.id_pacient,
-                id_protocol,
-            )
-        else:
-            logger.warning(
-                "No s'ha trobat cap solució per a %s dins del pressupost de %.0fs (%s); "
-                "es considera no viable amb aquest temps (R11).",
-                nou_pacient.id_pacient,
-                temps_limit_segons,
-                estat_txt,
-            )
-        return {
-            "estat": estat_txt,
-            "mode_resolucio": None,
-            "cites_protocol_actualitzades": [],
-            "cites_noves_pacient": [],
-            "cites_mogudes": [],
-        }
+        logger.warning(
+            "No s'ha pogut inserir %s al protocol %s (%s; R07/R11).",
+            nou_pacient.id_pacient,
+            id_protocol,
+            solver.StatusName(status),
+        )
+        return None
 
     cites_actualitzades = _extreure_cites_estudi(solver, vars_final, pacients)
     cites_noves = [c for c in cites_actualitzades if c.id_pacient == nou_pacient.id_pacient]
@@ -999,6 +958,8 @@ if __name__ == "__main__":
     parser.add_argument("-t", "--temps", type=float, default=300.0)
     parser.add_argument("--resum", action="store_true")
     parser.add_argument("--exportar", default=None)
+    parser.add_argument("--html", default=None, help="Ruta per generar el calendari visual en HTML.")
+    parser.add_argument("--grafic", default=None, help="Ruta de sortida per a la imatge del calendari (ex: calendari.png).")
     args = parser.parse_args()
 
     mapa_perfils = dict(item.split(":", 1) for item in args.perfils)
@@ -1023,3 +984,13 @@ if __name__ == "__main__":
         with open(ruta, "w", encoding="utf-8") as f:
             json.dump([c.to_dict() for c in cites], f, indent=2, ensure_ascii=False)
         print(f"\nExportat a {ruta}")
+
+    if args.html:
+        estudi.llista_cites = cites
+        ruta_html = estudi.exportar_calendari_html(args.html, id_protocol=id_protocol)
+        print(f"Calendari visual generat a {ruta_html}")
+
+    if args.grafic:
+        estudi.llista_cites = cites
+        ruta_img = estudi.exportar_grafic_calendari(args.grafic, id_protocol=id_protocol)
+        print(f"Gràfic del calendari desat a {ruta_img}")
