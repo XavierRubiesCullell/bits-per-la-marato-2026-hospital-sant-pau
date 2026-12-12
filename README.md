@@ -1,5 +1,9 @@
 # Plan better, research better
 
+![Bits x la Marató](img/logo-bitsxlamarato_50efib.png)
+
+![Bits amb La Marató](img/images.jpeg)
+
 Repte de l'Hospital de Sant Pau per a Bits x la Marató 2026.
 
 L'objectiu és programar el calendari d'un assaig clínic (NEURO-RUTA 02) tenint en
@@ -78,3 +82,8 @@ uv run jupyter lab notebooks/
 El planificador resol un participant alhora i busca una solució factible (encara
 sense optimitzar). El següent pas natural és planificar tots els participants
 junts perquè competeixin pels mateixos recursos.
+
+## Autors
+
+- Danae Canillas ([@danae.canillas](https://github.com/))
+- Xavier Rubies ([@XavierRubiesCullell](https://github.com/XavierRubiesCullell))
