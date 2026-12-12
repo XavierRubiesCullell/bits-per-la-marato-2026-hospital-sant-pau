@@ -101,23 +101,45 @@ def _construir_model_base(
     pesos_custom: Optional[Dict[str, int]] = None,
     assignacions_fixades: Optional[Dict[Tuple[str, str, str], Tuple[int, int, int]]] = None,
 ) -> Tuple[cp_model.CpModel, Dict[str, Any]]:
+    """Construeix el model CP-SAT base per a un conjunt de pacients.
+
+    El model s'organitza en tres grans blocs:
+      1. Variables i franges candidates: per a cada (pacient, fase, activitat)
+         es decideix el dia, l'hora d'inici/fi i quina franja vàlida s'usa,
+         reservant els recursos corresponents.
+      2. Restriccions clíniques i de calendari: D0, finestres de cada fase,
+         incompatibilitats, precedències, ordre dins del dia i límit de minuts.
+      3. Funció objectiu (opcional): penalitza desviacions de D0, dies
+         presencials, canvis d'edifici, esperes, canvis de sala, etc.
+
+    Retorna el model i el diccionari de variables que necessitaran el solver
+    i l'extracció de cites.
+    """
     info_fases = {f.id_fase: f for f in protocol.llista_fase}
     fixades = assignacions_fixades or {}
     model = cp_model.CpModel()
 
+    # --- 1. Variables del model -------------------------------------------
+    # Cada tasca es identifica per la clau (pacient, fase, activitat) i té:
+    # dia, slot de 5 min, inici/fi en minuts i si es fa a l'edifici B.
     dia_var: Dict[Tuple[str, str, str], cp_model.IntVar] = {}
     slot_var: Dict[Tuple[str, str, str], cp_model.IntVar] = {}
     inici_var: Dict[Tuple[str, str, str], cp_model.IntVar] = {}
     fi_var: Dict[Tuple[str, str, str], cp_model.IntVar] = {}
     edifici_b_var: Dict[Tuple[str, str, str], cp_model.BoolVar] = {}
 
+    # Estructures auxiliars: intervals per recurs/dia (no-solapament), franges
+    # seleccionables de cada tasca, dies possibles i tasques de cada pacient.
     intervals_per_recurs_dia: Dict[Tuple[str, int], List[cp_model.IntervalVar]] = defaultdict(list)
     seleccio_franges: Dict[Tuple[str, str, str], List[Tuple[cp_model.BoolVar, FranjaHoraria]]] = {}
     dies_candidats_tasca: Dict[Tuple[str, str, str], set] = {}
     tasques_per_pacient: Dict[str, List[Tuple[str, str, Any]]] = {}
 
+    # --- 2. Tasques i franges candidates per pacient ----------------------
     for p in pacients:
         p_id = p.id_pacient
+        # Totes les activitats del protocol, excepte les opcionals que aquest
+        # pacient no compleix (per exemple, les proves de tau).
         tasques_p = [
             (fase.id_fase, act.id_activitat, act)
             for fase in protocol.llista_fase
@@ -132,6 +154,8 @@ def _construir_model_base(
             if not candidats:
                 raise ValueError(f"El pacient {p_id} no té cap franja disponible per a {id_fase}-{id_act}.")
 
+            # Variables de la tasca. Els horaris es treballen en slots de 5 min:
+            # l'inici és múltiple de 5 i la fi és l'inici més la durada.
             durada = act.minuts_durada
             durada_slots_rec = (candidats[0].durada_reserva_recurs_min + 4) // 5
             dies_set = {data_a_int(c.dia) for c in candidats}
@@ -151,6 +175,9 @@ def _construir_model_base(
 
             dia_var[clau], slot_var[clau], inici_var[clau], fi_var[clau], edifici_b_var[clau] = d_v, s_v, i_v, f_v, ed_v
 
+            # Agrupem les franges candidates per (dia, recursos): totes les
+            # franges d'un mateix grup comparteixen dia i recursos, així que
+            # n'hi ha prou amb una binària per grup.
             per_dia_i_rec: Dict[Tuple[int, Tuple[str, ...]], List[FranjaHoraria]] = defaultdict(list)
             for cand in candidats:
                 per_dia_i_rec[(data_a_int(cand.dia), tuple(cand.recursos_assignats))].append(cand)
@@ -158,6 +185,8 @@ def _construir_model_base(
             bools_tasca: List[cp_model.BoolVar] = []
             seleccio_franges[clau] = []
 
+            # Una binària per grup de franges. Quan s'activa, fixa el dia,
+            # l'edifici i les hores vàlides (o un subconjunt de franges).
             for idx, ((d_cand, tupla_r), franges_cands) in enumerate(sorted(per_dia_i_rec.items())):
                 b = model.NewBoolVar(f"sel_{p_id}_{id_fase}_{id_act}_{idx}")
                 bools_tasca.append(b)
@@ -178,6 +207,8 @@ def _construir_model_base(
                         model.Add(f_v <= c_sub.fi_min).OnlyEnforceIf(bs)
                     model.Add(sum(sub_bools) == b)
 
+                # Reserva opcional del recurs per a aquest dia: només ocupa
+                # l'interval si el grup de franges està seleccionat.
                 for rec_id in tupla_r:
                     intervals_per_recurs_dia[(rec_id, d_cand)].append(
                         model.NewOptionalFixedSizeIntervalVar(
@@ -185,36 +216,48 @@ def _construir_model_base(
                         )
                     )
 
+            # Cada tasca ha de triar exactament un grup de franges.
             model.AddExactlyOne(bools_tasca)
+            # En planificació incremental, algunes tasques ja venen fixades.
             if clau in fixades:
                 d_fix, s_fix, idx_fix = fixades[clau]
                 model.Add(d_v == d_fix)
                 model.Add(s_v == s_fix)
                 model.Add(bools_tasca[idx_fix] == 1)
 
+    # --- 3. No-solapament de recursos -------------------------------------
+    # Dins de cada recurs i dia, els intervals reservats no es poden encavalcar.
     for llista_ints in intervals_per_recurs_dia.values():
         if len(llista_ints) >= 2:
             model.AddNoOverlap(llista_ints)
 
+    # --- 4. Restriccions clíniques i de calendari per pacient -------------
     for p in pacients:
         p_id = p.id_pacient
         tasques_p = tasques_per_pacient[p_id]
 
+        # D0 és el dia de l'activitat B-A09 i la referència temporal del
+        # protocol. Ha de caure dins la finestra D0 del pacient.
         d0_var = dia_var[(p_id, "B", "A09")]
         model.AddLinearConstraint(d0_var, data_a_int(p.d0_min), data_a_int(p.d0_max))
 
+        # Cada tasca ha de caure dins [D0 + dia_min, D0 + dia_max] de la fase.
         for id_fase, id_act, _ in tasques_p:
             fase_obj = info_fases[id_fase]
             model.Add(dia_var[(p_id, id_fase, id_act)] >= d0_var + fase_obj.dia_min)
             model.Add(dia_var[(p_id, id_fase, id_act)] <= d0_var + fase_obj.dia_max)
 
+        # Incompatibilitats i precedències entre proves del mateix pacient.
         for f_id, a_id, act in tasques_p:
             c_dest = (p_id, f_id, a_id)
+            # Proves que no poden coincidir el mateix dia.
             for ref in act.incompatible_dia_amb:
                 rf, ra = ref.split("-", 1)
                 if (p_id, rf, ra) in dia_var:
                     model.Add(dia_var[c_dest] != dia_var[(p_id, rf, ra)])
 
+            # Una prova que en requereix una altra (o el seu informe) només pot
+            # anar-hi després, afegint el retard de l'informe si escau.
             for req in act.requereix:
                 id_ref = req["id_prova"]
                 rf, ra = id_ref.split("-", 1)
@@ -234,6 +277,7 @@ def _construir_model_base(
                     model.Add(dia_var[c_dest] != dia_disponible).OnlyEnforceIf(md.Not())
                     model.Add(inici_var[c_dest] >= hora_minima).OnlyEnforceIf(md)
 
+        # Ordre i separació entre tasques que poden coincidir el mateix dia.
         for i in range(len(tasques_p)):
             f1, a1, act1 = tasques_p[i]
             c1 = (p_id, f1, a1)
@@ -243,6 +287,8 @@ def _construir_model_base(
                 if not dies_candidats_tasca[c1].intersection(dies_candidats_tasca[c2]):
                     continue
 
+                # Binàries auxiliars: mateix dia, ordre entre tasques i canvi
+                # d'edifici.
                 mateix_dia = model.NewBoolVar(f"pmd_{p_id}_{f1}_{a1}_{f2}_{a2}")
                 model.Add(dia_var[c1] == dia_var[c2]).OnlyEnforceIf(mateix_dia)
                 model.Add(dia_var[c1] != dia_var[c2]).OnlyEnforceIf(mateix_dia.Not())
@@ -252,6 +298,9 @@ def _construir_model_base(
                 model.Add(edifici_b_var[c1] != edifici_b_var[c2]).OnlyEnforceIf(canvi_edif)
                 model.Add(edifici_b_var[c1] == edifici_b_var[c2]).OnlyEnforceIf(canvi_edif.Not())
 
+                # Si comparteixen dia, la segona ha de començar després de la
+                # primera + trasllat (15 min entre edificis, 5 min al mateix)
+                # respectant el descans posterior de la prova.
                 for cond, c_a, c_b, desc in (
                     (t1_abans_t2, c1, c2, act1.descans_posterior_min),
                     (t1_abans_t2.Not(), c2, c1, act2.descans_posterior_min),
@@ -262,6 +311,8 @@ def _construir_model_base(
                         model.Add(inici_var[c_b] >= fi_var[c_a] + 15).OnlyEnforceIf([mateix_dia, cond, canvi_edif])
                         model.Add(inici_var[c_b] >= fi_var[c_a] + 5).OnlyEnforceIf([mateix_dia, cond, canvi_edif.Not()])
 
+        # Límit de minuts actius per dia (temps_max_estudi). Només cal
+        # restringir els dies en què la suma de durades pot superar el límit.
         tasques_per_dia_cand: Dict[int, List[Tuple[str, str, int]]] = defaultdict(list)
         for f_id, a_id, act in tasques_p:
             for d_c in dies_candidats_tasca[(p_id, f_id, a_id)]:
@@ -278,12 +329,17 @@ def _construir_model_base(
                 terms_actius.append(b_d * dur)
             model.Add(sum(terms_actius) <= p.temps_max_estudi)
 
+    # --- 5. Funció objectiu (opcional) ------------------------------------
+    # Cada perfil de pacient pondera els criteris; els pesos es combinen amb
+    # ESCALES_BASE per fer-los comparables en una única suma.
     if incloure_objectiu:
         objectiu_terms = []
 
         for p in pacients:
             p_id = p.id_pacient
             tasques_p = tasques_per_pacient[p_id]
+            # Perfil efectiu: el del pacient, el passat per paràmetre o el
+            # perfil per defecte.
             nom_perfil = (
                 (perfils_per_pacient or {}).get(p_id)
                 or perfil_defecte
@@ -292,16 +348,19 @@ def _construir_model_base(
             )
             w = {**PERFILS_PACIENT.get(nom_perfil, PERFILS_PACIENT["equilibrat"]), **(pesos_custom or {})}
 
+            # Penalitza allunyar D0 del dia preferit pel pacient.
             if w["d0"] > 0:
                 desv_d0 = model.NewIntVar(0, 40, f"desv_d0_{p_id}")
                 model.AddAbsEquality(desv_d0, dia_var[(p_id, "B", "A09")] - _obtenir_d0_preferit_int(p))
                 objectiu_terms.append(ESCALES_BASE["d0"] * w["d0"] * desv_d0)
 
+            # Reuneix, per a cada dia possible, les tasques que hi podrien caure.
             dies_amb_tasques: Dict[int, List[Tuple[str, str, int]]] = defaultdict(list)
             for f_id, a_id, act in tasques_p:
                 for d_c in dies_candidats_tasca[(p_id, f_id, a_id)]:
                     dies_amb_tasques[d_c].append((f_id, a_id, act.minuts_durada))
 
+            # Per a cada dia: presència, canvis d'edifici, esperes i sales.
             for d, tasques_dia in dies_amb_tasques.items():
                 bools_dia, actius_dia, inicis_dia, fins_dia, edifs_dia = [], [], [], [], []
                 for f_id, a_id, dur in tasques_dia:
@@ -313,6 +372,8 @@ def _construir_model_base(
                     actius_dia.append(b_d * dur)
 
                     if len(tasques_dia) >= 2 and w["espera"] > 0:
+                        # Inici/fi de la tasca només si és activa aquell dia
+                        # (si no, s'usa 1440/0 perquè no afecti el mínim/màxim).
                         ini_d = model.NewIntVar(0, 1440, f"inid_{p_id}_d{d}_{f_id}_{a_id}")
                         fi_d = model.NewIntVar(0, 1440, f"fid_{p_id}_d{d}_{f_id}_{a_id}")
                         model.Add(ini_d == inici_var[c]).OnlyEnforceIf(b_d)
@@ -323,11 +384,13 @@ def _construir_model_base(
                         fins_dia.append(fi_d)
 
                     if len(tasques_dia) >= 2 and w["edifici"] > 0:
+                        # Edifici de la tasca: 1 = no B, 2 = B, 0 = inactiva.
                         ed_d = model.NewIntVar(0, 2, f"edd_{p_id}_d{d}_{f_id}_{a_id}")
                         model.Add(ed_d == edifici_b_var[c] + 1).OnlyEnforceIf(b_d)
                         model.Add(ed_d == 0).OnlyEnforceIf(b_d.Not())
                         edifs_dia.append(ed_d)
 
+                # dia_presencial val 1 si el pacient té alguna tasca aquell dia.
                 dia_presencial = model.NewBoolVar(f"pres_{p_id}_d{d}")
                 model.Add(sum(bools_dia) >= 1).OnlyEnforceIf(dia_presencial)
                 model.Add(sum(bools_dia) == 0).OnlyEnforceIf(dia_presencial.Not())
@@ -335,6 +398,7 @@ def _construir_model_base(
                 if w["dies"] > 0:
                     objectiu_terms.append(ESCALES_BASE["dies"] * w["dies"] * dia_presencial)
 
+                # Penalitza els dies amb tasques en tots dos edificis (B i no B).
                 if len(tasques_dia) >= 2 and w["edifici"] > 0:
                     te_b = model.NewBoolVar(f"teb_{p_id}_d{d}")
                     canvi_dia = model.NewBoolVar(f"ced_dia_{p_id}_d{d}")
@@ -347,6 +411,8 @@ def _construir_model_base(
                     model.Add(canvi_dia == 0).OnlyEnforceIf(te_b.Not())
                     objectiu_terms.append(ESCALES_BASE["edifici"] * w["edifici"] * canvi_dia)
 
+                # Penalitza l'espera: de la primera entrada a l'última sortida
+                # menys el temps realment actiu.
                 if len(tasques_dia) >= 2 and w["espera"] > 0:
                     min_ini_dia = model.NewIntVar(0, 1440, f"minini_{p_id}_d{d}")
                     max_fi_dia = model.NewIntVar(0, 1440, f"maxfi_{p_id}_d{d}")
@@ -357,6 +423,8 @@ def _construir_model_base(
                     model.Add(espera_dia == 0).OnlyEnforceIf(dia_presencial.Not())
                     objectiu_terms.append(ESCALES_BASE["espera"] * w["espera"] * espera_dia)
 
+            # Penalitza canviar de sala entre tasques consecutives del mateix
+            # grup (per exemple, consulta, box o cadira).
             if w["sala"] > 0:
                 recs = sorted({r for f_id, a_id, _ in tasques_p for c in franges_index[(p_id, f_id, a_id)] for r in c.recursos_assignats})
                 rec_a_int = {r: idx for idx, r in enumerate(recs)}
@@ -380,6 +448,8 @@ def _construir_model_base(
                         model.Add(sala_var[llista_t[k]] == sala_var[llista_t[k + 1]]).OnlyEnforceIf(canvi_s.Not())
                         objectiu_terms.append(ESCALES_BASE["sala"] * w["sala"] * canvi_s)
 
+            # Penalitza començar una altra tasca abans de 30 min després
+            # d'una prova llarga (>= 75 min).
             if w["respir"] > 0:
                 for i, (f1, a1, act1) in enumerate(tasques_p):
                     if act1.minuts_durada < 75:
@@ -396,6 +466,8 @@ def _construir_model_base(
                         model.Add(deficit >= 30 - (inici_var[c2] - fi_var[c1])).OnlyEnforceIf(ambdos_r)
                         objectiu_terms.append(ESCALES_BASE["respir"] * w["respir"] * deficit)
 
+            # Penalitza l'amplitud temporal de cada fase: dies des de la primera
+            # tasca fins a A10 (la darrera visita de la fase).
             if w["span_fase"] > 0:
                 for fase_obj in protocol.llista_fase:
                     f_id = fase_obj.id_fase
@@ -407,9 +479,12 @@ def _construir_model_base(
                         model.Add(span_f == dia_var[(p_id, f_id, "A10")] - min_d_fase)
                         objectiu_terms.append(ESCALES_BASE["span_fase"] * w["span_fase"] * span_f)
 
+        # Minimitzem la suma ponderada de totes les penalitzacions.
         if objectiu_terms:
             model.Minimize(sum(objectiu_terms))
 
+    # Retornem el model i les variables necessàries per resoldre'l i extreure
+    # les cites resultants.
     return model, {
         "dia_var": dia_var,
         "slot_var": slot_var,
