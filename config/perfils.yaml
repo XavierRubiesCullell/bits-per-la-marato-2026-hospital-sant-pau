@@ -1,0 +1,46 @@
+# Perfil per defecte assignat a cada pacient si no se n'especifica cap a `per_pacient`.
+perfil_defecte: equilibrat
+
+# Perfil individual per pacient (opcional). Exemple:
+#   per_pacient:
+#     P001: treballador
+#     P002: jubilat
+per_pacient: {}
+
+# Perfils de pacient: pesos dels criteris SOFT de la funcio objectiu.
+# Cada criteri pondera un aspecte de l'agenda (dies, D0, edifici, espera, sala, respir, span_fase).
+perfils:
+  treballador:
+    dies: 10
+    d0: 6
+    edifici: 5
+    espera: 9
+    sala: 2
+    respir: 0
+    span_fase: 9
+  jubilat:
+    dies: 3
+    d0: 5
+    edifici: 9
+    espera: 3
+    sala: 8
+    respir: 9
+    span_fase: 3
+  equilibrat:
+    dies: 6
+    d0: 5
+    edifici: 5
+    espera: 5
+    sala: 4
+    respir: 3
+    span_fase: 5
+
+# Escales de normalitzacio per equilibrar les unitats de cada criteri.
+escales_base:
+  dies: 1000
+  d0: 150
+  edifici: 80
+  espera: 2
+  sala: 50
+  respir: 4
+  span_fase: 40

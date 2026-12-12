@@ -12,9 +12,10 @@ from src.models import (
     Prova,
     Cita,
     Bloqueig,
-    desar_json,
+    Estudi,
 )
 from src.utils import resol_ruta, iso_days_to_bool_list, str_to_bool, llegir_taula
+from src.config import PER_PACIENT, PERFIL_DEFECTE
 
 
 def carregar_informes(base_dir: str = "data/raw") -> List[Dict]:
@@ -206,7 +207,7 @@ def carregar_i_generar_objectes(
                 elegible_tau=str_to_bool(p_row["elegible_tau"]),
                 temps_max_estudi=int(p_row["max_min_actius_dia"]),
                 requereix_acompanyant=str_to_bool(p_row["acompanyant_nps"]),
-                llista_proves_programades=[],
+                perfil=PER_PACIENT.get(p_id, PERFIL_DEFECTE),
                 restriccions_calendari=[],
                 dies_setmana_disponibles=dies_bool,
                 hora_inicial=h_ini,
@@ -214,33 +215,29 @@ def carregar_i_generar_objectes(
             )
         )
 
-    return {
-        "pacients": llista_pacient,
-        "consultoris": llista_consultori,
-        "protocols": [protocol],
-        "fases": llista_fase,
-        "activitats": llista_activitat_per_fase,
-        "cites": llista_cita,
-        "bloquejos": llista_bloqueig,
-    }
+    return Estudi(
+        llista_pacients=llista_pacient,
+        llista_consultoris=llista_consultori,
+        llista_protocols=[protocol],
+        llista_bloquejos=llista_bloqueig,
+        llista_cites=llista_cita,
+    )
 
 
 def main():
-    dades = carregar_i_generar_objectes(base_dir="data/raw")
+    estudi = carregar_i_generar_objectes(base_dir="data/raw")
     out_dir = Path(resol_ruta("data/processed"))
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    desar_json(dades["pacients"], str(out_dir / "pacients.json"))
-    desar_json(dades["consultoris"], str(out_dir / "consultoris.json"))
-    desar_json(dades["protocols"], str(out_dir / "protocols.json"))
-    desar_json(dades["fases"], str(out_dir / "fases.json"))
-    desar_json(dades["activitats"], str(out_dir / "activitats.json"))
-    desar_json(dades["cites"], str(out_dir / "cites.json"))
-    desar_json(dades["bloquejos"], str(out_dir / "bloquejos.json"))
+    # Font de veritat per al planificador.
+    estudi.desar(str(out_dir / "estudi.json"))
 
-    print(f"JSONs generats correctament a {out_dir}/:")
-    for k, v in dades.items():
-        print(f"  - {k}: {len(v)} elements")
+    print(f"Estudi generat correctament a {out_dir / 'estudi.json'}")
+    print(f"  - pacients: {len(estudi.llista_pacients)}")
+    print(f"  - consultoris: {len(estudi.llista_consultoris)}")
+    print(f"  - protocols: {len(estudi.llista_protocols)}")
+    print(f"  - bloquejos: {len(estudi.llista_bloquejos)}")
+    print(f"  - cites: {len(estudi.llista_cites)}")
 
 
 if __name__ == "__main__":
