@@ -28,6 +28,9 @@ complicat, per això ho resolem amb un planificador.
 ## Estructura
 
 ```
+config/
+  perfils.yaml      Perfils de pacient i escales de la funció objectiu
+  model.yaml        Config general del model (ordre de fases, hora d'informe, grups de sala)
 data/
   raw/              Excel d'entrada i informes.yaml
   processed/

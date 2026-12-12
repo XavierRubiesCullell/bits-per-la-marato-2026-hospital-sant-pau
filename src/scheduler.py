@@ -10,52 +10,15 @@ from ortools.sat.python import cp_model
 from src.models import Pacient, Protocol, Cita, Estudi
 from src.preparar_forats import generar_finestres_valides, ForatValid
 from src.utils import resol_ruta, data_a_int, int_a_data, min_to_hhmm, hhmm_to_min
+from src.config import (
+    ORDRE_FASES,
+    MINUT_INFORME_DISPONIBLE,
+    GRUPS_SALA_FIDELITAT,
+    PERFILS_PACIENT,
+    ESCALES_BASE,
+)
 
 logger = logging.getLogger("neuro_ruta.scheduler")
-
-ORDRE_FASES = ["S", "B", "W4", "W8", "W12", "W16", "W20", "W24"]
-MINUT_INFORME_DISPONIBLE = 8 * 60  # 08:00 del matí (Regla R09)
-GRUPS_SALA_FIDELITAT = {"CONS", "BOX", "SALA_NPS", "CADIRA"}
-
-PERFILS_PACIENT: Dict[str, Dict[str, int]] = {
-    "treballador": {
-        "dies": 10,
-        "d0": 6,
-        "edifici": 5,
-        "espera": 9,
-        "sala": 2,
-        "respir": 0,
-        "span_fase": 9,
-    },
-    "jubilat": {
-        "dies": 3,
-        "d0": 5,
-        "edifici": 9,
-        "espera": 3,
-        "sala": 8,
-        "respir": 9,
-        "span_fase": 3,
-    },
-    "equilibrat": {
-        "dies": 6,
-        "d0": 5,
-        "edifici": 5,
-        "espera": 5,
-        "sala": 4,
-        "respir": 3,
-        "span_fase": 5,
-    },
-}
-
-ESCALES_BASE: Dict[str, int] = {
-    "dies": 1000,
-    "d0": 150,
-    "edifici": 80,
-    "espera": 2,
-    "sala": 50,
-    "respir": 4,
-    "span_fase": 40,
-}
 
 
 @dataclass(frozen=True)

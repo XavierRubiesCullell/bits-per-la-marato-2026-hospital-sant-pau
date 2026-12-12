@@ -1,0 +1,9 @@
+# Configuracio general del model CP-SAT.
+#
+# ordre_fases: ordre cronologic de les fases del protocol.
+# minut_informe_disponible: hora (minuts des de mitjanit) en que un informe queda
+#   disponible; 480 = 08:00 (Regla R09).
+# grups_sala_fidelitat: grups de consultori on es penalitza canviar de sala entre visites.
+ordre_fases: [S, B, W4, W8, W12, W16, W20, W24]
+minut_informe_disponible: 480
+grups_sala_fidelitat: [CONS, BOX, SALA_NPS, CADIRA]
