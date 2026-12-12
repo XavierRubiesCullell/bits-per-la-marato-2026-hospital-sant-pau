@@ -11,7 +11,7 @@ finestres de temps, i ho ha de fer compartint uns recursos limitats (consultoris
 equips i professionals) amb la resta de participants. Coordinar-ho tot és
 complicat, per això ho resolem amb un planificador.
 
-## Com funciona, en quatre passes
+## Com funciona
 
 1. **Llegir les dades.** L'Excel de l'assaig (`data/raw/`) es converteix a JSONs
    a `data/processed/` per treballar-hi còmodament.
