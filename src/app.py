@@ -1168,7 +1168,7 @@ else:
                 )
                 for perf_test in ("treballador", "equilibrat", "jubilat"):
                     cites_sim = planificar_protocol(
-                        est_ind, id_protocol, temps_limit_segons=8.0, perfil_defecte=perf_test, mode="global"
+                        est_ind, id_protocol, temps_limit_segons=12.0, perfil_defecte=perf_test, mode="global"
                     )
                     if cites_sim:
                         kp = calcular_kpis_pacient(est_ind, cites_sim, pac_obj, protocol_obj)
