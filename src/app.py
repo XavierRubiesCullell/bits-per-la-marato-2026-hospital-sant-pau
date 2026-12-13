@@ -1042,8 +1042,6 @@ st.divider()
 # ------------------------------------------------------------------------------
 # SECCIÓ 4: EXPLORADOR DEL CALENDARI PER PACIENT I FASE + SOFT + ENTREGABLES
 # ------------------------------------------------------------------------------
-st.header("Explorador del Calendari per Pacient i Fase")
-
 opcions_vista = ["Seqüencial", "Global"]
 if st.session_state.get("estudi_9p") is not None:
     opcions_vista.append("Simulació 9+1")
@@ -1058,6 +1056,8 @@ vista_seleccionada = st.radio(
     horizontal=True,
 )
 st.session_state["vista_activa"] = vista_seleccionada
+
+st.header(f"Explorador del Calendari per Pacient i Fase - {vista_seleccionada}")
 
 # Obtenim la llista de cites i pacients segons la vista triada
 if vista_seleccionada == "Seqüencial":
@@ -1156,9 +1156,7 @@ else:
     with col_soft:
         st.subheader(f"Efecte real dels pesos SOFT sobre {pid_sel}")
         st.caption("Com canvia l'agenda d'aquest mateix pacient segons el perfil de preferències aplicat:")
-        # Es calcula automàticament (un cop per pacient i sessió) cada cop que es crida el model.
-        clau_comp = f"comparativa_perfils_{pid_sel}"
-        if clau_comp not in st.session_state:
+        if st.button(f"⚖️ Comparar els 3 perfils per a {pid_sel}", use_container_width=True):
             comp_rows = []
             with st.spinner(f"Calculant Treballador / Equilibrat / Jubilat per a {pid_sel}..."):
                 est_ind = Estudi(
@@ -1181,13 +1179,13 @@ else:
                             "Canvis A↔B": kp["canvis_edifici"],
                             "Canvis Sala": kp["canvis_sala"],
                         })
-            st.session_state[clau_comp] = comp_rows
+            st.session_state["comparativa_perfils_online"] = (pid_sel, comp_rows)
 
-        comp_rows = st.session_state.get(clau_comp) or []
-        if comp_rows:
-            st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
+        comp_guardada = st.session_state.get("comparativa_perfils_online")
+        if comp_guardada and comp_guardada[0] == pid_sel and comp_guardada[1]:
+            st.dataframe(pd.DataFrame(comp_guardada[1]), use_container_width=True, hide_index=True)
         else:
-            st.info("No s'ha pogut calcular la comparativa de perfils per a aquest pacient.")
+            st.info(f"Prem el botó per comparar l'efecte dels 3 perfils sobre `{pid_sel}`.")
 
         st.markdown(f"#### Entregables per al Pacient ({pid_sel})")
         dl1, dl2 = st.columns(2)
