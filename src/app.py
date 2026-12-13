@@ -677,7 +677,7 @@ with st.sidebar:
     )
 
     with st.expander("🚀 1. Executar els 10 Pacients del Test", expanded=True):
-        st.caption("Executa el motor sobre la cohort completa de 10 pacients per comparar l'estratègia Seqüencial i la Global.")
+        st.caption("Executa el motor sobre els 10 pacients de l'estudi per comparar l'estratègia Seqüencial i la Global.")
         c_s1, c_s2 = st.columns(2)
         if c_s1.button("▶️ Seqüencial", use_container_width=True, type="primary"):
             est_tmp = copy.deepcopy(estudi_base)
@@ -794,33 +794,14 @@ with st.sidebar:
 # ==============================================================================
 # COS PRINCIPAL EN SCROLL VERTICAL (SENSE PESTANYES)
 # ==============================================================================
-# Selector d'estudi (només estètic de moment; el panell és reutilitzable per a més estudis/protocols)
-_col_est, _col_spacer = st.columns([1.1, 2.9])
-with _col_est:
-    st.selectbox(
-        "Estudi actiu",
-        ["NEURO-RUTA 02"],
-        index=0,
-    )
-
-st.title("NEURO-RUTA-02 · Planificació Clínica d'Assajos d'Alta Complexitat")
-st.caption("Hospital de Sant Pau · Modelització i Optimització Combinatòria amb OR-Tools CP-SAT")
+# Capçalera d'estudi (només estètic de moment; el panell és reutilitzable per a més estudis/protocols)
+st.title("Estudi: NEURO-RUTA-02")
+st.caption("Hospital de Sant Pau · Planificació Clínica d'Assajos d'Alta Complexitat · OR-Tools CP-SAT")
 
 # ------------------------------------------------------------------------------
-# SECCIÓ 1: COHORT DE PACIENTS I RESTRICCIONS PER ACTIVITAT
+# 1.2 CATÀLEG D'ACTIVITATS I RESTRICCIONS (surt just sota el títol)
 # ------------------------------------------------------------------------------
-st.header("1. Cohort de Pacients i Restriccions del Protocol")
-st.markdown(
-    "Cada participant entra a l'estudi amb una **finestra basal d'inici ($D_0$)**, l'elegibilitat per al **subestudi Tau** "
-    "(que afegeix 3 proves PET crítiques), les seves **franges de disponibilitat setmanal i horària**, un **límit diari de fatiga** "
-    "i un **perfil humà de preferències**."
-)
-
-st.subheader("1.1 Característiques dels Pacients del Test")
-df_pacients = construir_taula_pacients(estudi_base, id_protocol)
-st.dataframe(df_pacients, use_container_width=True, hide_index=True)
-
-st.subheader("1.2 Catàleg d'Activitats i Restriccions Clíniques del Protocol")
+st.header("Catàleg d'Activitats i Restriccions Clíniques del Protocol")
 opcions_filtre_act = ["Resum per activitat"] + [f.id_fase for f in protocol_obj.llista_fase]
 filtre_fase_act = st.selectbox(
     "Visualitzar les restriccions d'activitat segons:",
@@ -832,6 +813,21 @@ st.dataframe(
     use_container_width=True,
     hide_index=True,
 )
+
+st.divider()
+
+# ------------------------------------------------------------------------------
+# PACIENTS DEL TEST
+# ------------------------------------------------------------------------------
+st.header("Pacients del Test")
+st.markdown(
+    "Cada participant entra a l'estudi amb una **finestra basal d'inici ($D_0$)**, l'elegibilitat per al **subestudi Tau** "
+    "(que afegeix 3 proves PET crítiques), les seves **franges de disponibilitat setmanal i horària**, un **límit diari de fatiga** "
+    "i un **perfil humà de preferències**."
+)
+st.subheader("Característiques dels Pacients del Test")
+df_pacients = construir_taula_pacients(estudi_base, id_protocol)
+st.dataframe(df_pacients, use_container_width=True, hide_index=True)
 
 st.divider()
 
