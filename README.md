@@ -52,7 +52,7 @@ poden definir a `config/perfils.yaml`.
 
 ## El panell web
 
-Amb `streamlit run src/app.py` s'obre un panell que llegeix l'`Estudi` i els
+Amb `python -m streamlit run src/app.py` s'obre un panell que llegeix l'`Estudi` i els
 resultats de `outputs/`. Des d'allà es pot:
 
 - veure el catàleg d'activitats i les regles del protocol;
@@ -119,8 +119,13 @@ uv run python -m src.scheduler --perfil equilibrat --ordre facil_primer --resum
 O obre el panell web:
 
 ```bash
-uv run streamlit run src/app.py
+uv run python -m streamlit run src/app.py
 ```
+
+> **Windows:** si el sistema et bloqueja `streamlit.exe` (per una directiva de
+> control d'aplicacions, Smart App Control o AppLocker), executa'l com a mòdul
+> (`python -m streamlit`) tal com es mostra a dalt. Així s'evita el llançador
+> `.exe` de la virtualenv, que és el que sol quedar bloquejat.
 
 ## Comandes del planificador
 
