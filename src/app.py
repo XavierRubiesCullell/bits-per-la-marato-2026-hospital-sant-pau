@@ -101,6 +101,12 @@ def desar_resultat_mode(ruta_rel: str, cites: Optional[List[Cita]], temps_s: flo
     }
 
 
+def invalidar_comparativa_perfils() -> None:
+    """Fa que la comparativa de perfils es recalculi quan canvia el model."""
+    for clau in [k for k in st.session_state.keys() if k.startswith("comparativa_perfils_")]:
+        del st.session_state[clau]
+
+
 def carregar_resultat_mode(ruta_rel: str) -> Optional[Dict[str, Any]]:
     p = Path(resol_ruta(ruta_rel))
     if not p.exists():
@@ -771,6 +777,7 @@ with st.sidebar:
                 )
                 dt_s = time.perf_counter() - t0
                 st.session_state["res_sequential"] = desar_resultat_mode(RUTA_CACHE_SEQ, cites_s, dt_s)
+                invalidar_comparativa_perfils()
                 st.session_state["vista_activa"] = "Seqüencial"
                 st.rerun()
 
@@ -783,6 +790,7 @@ with st.sidebar:
                 )
                 dt_g = time.perf_counter() - t0
                 st.session_state["res_global"] = desar_resultat_mode(RUTA_CACHE_GLOB, cites_g, dt_g)
+                invalidar_comparativa_perfils()
                 if cites_g:
                     st.session_state["vista_activa"] = "Global"
                 st.rerun()
@@ -992,6 +1000,7 @@ if st.button("⚡ Executar / Actualitzar Tots Dos Modes (Seqüencial + Global)",
             )
             dt_m = time.perf_counter() - t0
             st.session_state[clau_st] = desar_resultat_mode(ruta_c, cites_m, dt_m)
+    invalidar_comparativa_perfils()
     st.rerun()
 
 resum_seq = resumir_execucio_global(estudi_base, protocol_obj, st.session_state.get("res_sequential"))
@@ -1147,7 +1156,9 @@ else:
     with col_soft:
         st.subheader(f"Efecte real dels pesos SOFT sobre {pid_sel}")
         st.caption("Com canvia l'agenda d'aquest mateix pacient segons el perfil de preferències aplicat:")
-        if st.button(f"⚖️ Simular els 3 perfils per a {pid_sel}", use_container_width=True):
+        # Es calcula automàticament (un cop per pacient i sessió) cada cop que es crida el model.
+        clau_comp = f"comparativa_perfils_{pid_sel}"
+        if clau_comp not in st.session_state:
             comp_rows = []
             with st.spinner(f"Calculant Treballador / Equilibrat / Jubilat per a {pid_sel}..."):
                 est_ind = Estudi(
@@ -1159,7 +1170,7 @@ else:
                 )
                 for perf_test in ("treballador", "equilibrat", "jubilat"):
                     cites_sim = planificar_protocol(
-                        est_ind, id_protocol, temps_limit_segons=12.0, perfil_defecte=perf_test, mode="global"
+                        est_ind, id_protocol, temps_limit_segons=8.0, perfil_defecte=perf_test, mode="global"
                     )
                     if cites_sim:
                         kp = calcular_kpis_pacient(est_ind, cites_sim, pac_obj, protocol_obj)
@@ -1170,13 +1181,13 @@ else:
                             "Canvis A↔B": kp["canvis_edifici"],
                             "Canvis Sala": kp["canvis_sala"],
                         })
-            st.session_state["comparativa_perfils"] = (pid_sel, comp_rows)
+            st.session_state[clau_comp] = comp_rows
 
-        comp_guardada = st.session_state.get("comparativa_perfils")
-        if comp_guardada and comp_guardada[0] == pid_sel and comp_guardada[1]:
-            st.dataframe(pd.DataFrame(comp_guardada[1]), use_container_width=True, hide_index=True)
+        comp_rows = st.session_state.get(clau_comp) or []
+        if comp_rows:
+            st.dataframe(pd.DataFrame(comp_rows), use_container_width=True, hide_index=True)
         else:
-            st.info(f"Prem el botó superior per comparar l'efecte dels 3 perfils sobre `{pid_sel}`.")
+            st.info("No s'ha pogut calcular la comparativa de perfils per a aquest pacient.")
 
         st.markdown(f"#### Entregables per al Pacient ({pid_sel})")
         dl1, dl2 = st.columns(2)
