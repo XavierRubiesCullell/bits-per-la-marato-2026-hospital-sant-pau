@@ -92,6 +92,7 @@ def reprogramar_cita_protocol(
     cita_cancelada: Optional[Cita] = None,
     permetre_moure_existents: bool = True,
     temps_limit_segons: float = 90.0,
+    pes_estabilitat: Optional[int] = None,
 ) -> Optional[Dict[str, Any]]:
     """Reprograma una cita cancel·lada dins del seu protocol.
 
@@ -99,7 +100,8 @@ def reprogramar_cita_protocol(
     abans de cridar aquesta funció. La resta de cites es mantenen fixes si és
     possible; si no, es reajusten amb una penalització d'estabilitat.
     """
-    pes_estabilitat = PLANIFICACIO.pes_estabilitat
+    if pes_estabilitat is None:
+        pes_estabilitat = PLANIFICACIO.pes_estabilitat
     protocol, pacients, franges_index, clau_objectiu, cites_ref, fixades_estrictes = (
         _obtenir_context_reprogramacio(estudi, id_protocol, id_pacient, id_prova)
     )

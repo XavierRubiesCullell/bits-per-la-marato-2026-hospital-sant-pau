@@ -13,7 +13,7 @@ planificacio:
   buffer_post_activitat_min: 10
   marge_mateix_edifici_min: 5
   marge_canvi_edifici_min: 15
-  pes_estabilitat: 10
+  pes_estabilitat: 100
   escala_estabilitat_dia: 1000
   escala_estabilitat_slot: 250
   temps_minim_etapa_segons: 20

@@ -303,6 +303,7 @@ class Estudi:
         permetre_moure_existents: bool = True,
         temps_limit_segons: float = 90.0,
         perfil_defecte: Optional[str] = None,
+        pes_estabilitat: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Afegeix un nou `Pacient` al protocol i el planifica sobre el calendari existent.
 
@@ -339,6 +340,7 @@ class Estudi:
                 permetre_moure_existents=permetre_moure_existents,
                 temps_limit_segons=temps_limit_segons,
                 perfil_defecte=perfil_defecte,
+                pes_estabilitat=pes_estabilitat,
             )
         except Exception:
             self.llista_pacients = pacients_anteriors
@@ -426,6 +428,7 @@ class Estudi:
         id_pacient: str,
         permetre_moure_existents: bool = True,
         temps_limit_segons: float = 90.0,
+        pes_estabilitat: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Cancel·la una cita i en busca una de nova dins el mateix protocol.
 
@@ -453,6 +456,7 @@ class Estudi:
                 cita_cancelada=cita,
                 permetre_moure_existents=permetre_moure_existents,
                 temps_limit_segons=temps_limit_segons,
+                pes_estabilitat=pes_estabilitat,
             )
         except Exception:
             self.llista_cites = cites_anteriors
