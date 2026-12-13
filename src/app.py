@@ -168,7 +168,7 @@ def construir_taula_activitats_protocol(protocol: Protocol, filtre_fase: str = "
         files = []
         for act in fase.llista_activitats:
             reqs = [
-                f"{r['id_prova']}" + (" (amb informe)" if r.get("informe") else " (mateix dia/ant.)")
+                f"{r['id_prova']}" + (" (espera informe)" if r.get("informe") else " (abans o mateix dia, sense informe)")
                 for r in act.requereix
             ]
             files.append({
@@ -191,7 +191,7 @@ def construir_taula_activitats_protocol(protocol: Protocol, filtre_fase: str = "
         for act in fase.llista_activitats:
             if act.id_activitat not in agrupat:
                 reqs = [
-                    f"{r['id_prova'].split('-')[-1]}" + ("+Inf" if r.get("informe") else "")
+                    f"{r['id_prova'].split('-')[-1]}" + (" (informe)" if r.get("informe") else "")
                     for r in act.requereix
                 ]
                 incomps = [x.split("-")[-1] for x in act.incompatible_dia_amb]
