@@ -989,6 +989,13 @@ for col_ui, titol_m, r_data in (
                     use_container_width=True,
                 )
 
+st.divider()
+
+# ------------------------------------------------------------------------------
+# SECCIÓ 4: EXPLORADOR DEL CALENDARI PER PACIENT I FASE + SOFT + ENTREGABLES
+# ------------------------------------------------------------------------------
+st.header("4. Explorador del Calendari per Pacient i Fase")
+
 opcions_vista = ["Seqüencial", "Global"]
 if st.session_state.get("estudi_9p") is not None:
     opcions_vista.append("Simulació 9+1")
@@ -1020,12 +1027,6 @@ else:
         st.markdown("##### Detall de cites reajustades en inserir el 10è pacient (`abans → ara`)")
         st.dataframe(pd.DataFrame(res_9_detall["cites_mogudes"]), use_container_width=True, hide_index=True)
 
-st.divider()
-
-# ------------------------------------------------------------------------------
-# SECCIÓ 4: EXPLORADOR DEL CALENDARI PER PACIENT I FASE + SOFT + ENTREGABLES
-# ------------------------------------------------------------------------------
-st.header(f"4. Explorador del Calendari per Pacient i Fase ({vista_seleccionada})")
 
 if not cites_actives:
     st.warning("La vista seleccionada encara no té cites calculades. Executa aquest mode a la Secció 3 o al menú lateral.")
