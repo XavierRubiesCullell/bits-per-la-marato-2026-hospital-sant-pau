@@ -794,7 +794,15 @@ with st.sidebar:
 # ==============================================================================
 # COS PRINCIPAL EN SCROLL VERTICAL (SENSE PESTANYES)
 # ==============================================================================
-# Capçalera d'estudi (només estètic de moment; el panell és reutilitzable per a més estudis/protocols)
+# Capçalera d'estudi (selector hardcodejat de moment; el panell és reutilitzable per a més estudis/protocols)
+_col_est, _col_spacer = st.columns([1.1, 2.9])
+with _col_est:
+    st.selectbox(
+        "Estudi actiu",
+        ["NEURO-RUTA 02"],
+        index=0,
+    )
+
 st.title("Estudi: NEURO-RUTA-02")
 st.caption("Hospital de Sant Pau · Planificació Clínica d'Assajos d'Alta Complexitat · OR-Tools CP-SAT")
 
@@ -809,16 +817,21 @@ filtre_fase_act = st.selectbox(
     format_func=lambda x: "Catàleg consolidat per tipus d'activitat (A01..A11)" if x == "Resum per activitat" else f"Detall de la Fase {x}",
 )
 df_act = construir_taula_activitats_protocol(protocol_obj, filtre_fase_act)
-_amplades = {"Activitat": "medium", "Requereix": "medium"}
-_config_act = {
-    c: st.column_config.TextColumn(width=_amplades.get(c, "small")) for c in df_act.columns
-}
 st.dataframe(
     df_act,
     use_container_width=True,
     hide_index=True,
-    column_config=_config_act,
 )
+
+st.markdown("#### Imatge del protocol (fases, finestres i activitats)")
+if st.button("🖼️ Generar imatge del protocol"):
+    _out_dir = Path(resol_ruta("outputs"))
+    _out_dir.mkdir(parents=True, exist_ok=True)
+    estudi_base.exportar_grafic_protocol("outputs/protocol.png", id_protocol=id_protocol)
+    st.session_state["protocol_img"] = str(_out_dir / "protocol.png")
+_ruta_protocol = st.session_state.get("protocol_img")
+if _ruta_protocol and Path(_ruta_protocol).exists():
+    st.image(_ruta_protocol, use_container_width=True)
 
 st.divider()
 
