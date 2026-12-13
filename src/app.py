@@ -174,7 +174,6 @@ def construir_taula_activitats_protocol(protocol: Protocol, filtre_fase: str = "
             files.append({
                 "Prova": act.id_prova,
                 "Activitat": act.nom_activitat,
-                "Finestra": f"[{fase.dia_min:+d}, {fase.dia_max:+d}] dies",
                 "Durada": f"{act.minuts_durada} min",
                 "Recursos": " + ".join(act.grups_consultoris_simultanis) or "—",
                 "Servei": act.servei,
@@ -817,6 +816,13 @@ filtre_fase_act = st.selectbox(
     format_func=lambda x: "Catàleg consolidat per tipus d'activitat (A01..A11)" if x == "Resum per activitat" else f"Detall de la Fase {x}",
 )
 df_act = construir_taula_activitats_protocol(protocol_obj, filtre_fase_act)
+if filtre_fase_act != "Resum per activitat":
+    _fase_sel = next((f for f in protocol_obj.llista_fase if f.id_fase == filtre_fase_act), None)
+    if _fase_sel:
+        st.caption(
+            f"Finestra de la fase {_fase_sel.id_fase} ({_fase_sel.nom_fase}): "
+            f"D0{_fase_sel.dia_min:+d} … D0{_fase_sel.dia_max:+d}"
+        )
 st.dataframe(
     df_act,
     use_container_width=True,
