@@ -619,9 +619,15 @@ def construir_calendari_fase_pacient(
     ticks_h = list(range(8, 18))
     fig.update_layout(
         barmode="overlay",
-        title=f"Calendari Horari · Fase {fase.id_fase} ({fase.nom_fase}) — Finestra [{int_a_data(d0_int + fase.dia_min)} → {int_a_data(d0_int + fase.dia_max)}]",
-        height=400,
-        margin=dict(l=20, r=20, t=45, b=40),
+        title=dict(
+            text=f"Calendari Horari · Fase {fase.id_fase} ({fase.nom_fase}) — Finestra [{int_a_data(d0_int + fase.dia_min)} → {int_a_data(d0_int + fase.dia_max)}]",
+            x=0.0,
+            xanchor="left",
+            y=0.98,
+            yanchor="top",
+        ),
+        height=430,
+        margin=dict(l=20, r=20, t=110, b=40),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
         xaxis=dict(
@@ -638,7 +644,7 @@ def construir_calendari_fase_pacient(
             ticktext=[f"{h:02d}:00" for h in ticks_h],
             gridcolor="#f1f5f9",
         ),
-        legend=dict(orientation="h", y=1.13, x=0),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left"),
     )
 
     # Resum textual de les restriccions verificades en aquesta fase
