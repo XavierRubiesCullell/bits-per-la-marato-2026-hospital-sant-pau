@@ -835,48 +835,37 @@ st.subheader("2.1 Regles Clíniques Obligatòries (`HARD Constraints`)")
 st.markdown(
     "Totes les solucions generades pel motor compleixen de manera estricta les normes mèdiques i logístiques de l'hospital:"
 )
-rh1, rh2 = st.columns(2)
-with rh1:
-    st.markdown(
-        """
-        <div class="regla-humana">
-            <strong>Àncora Basal D0 i Finestres de Fase</strong><br>
-            <span style="font-size:0.9rem; color:#475569;">
-            L'administració basal (<code>B-A09</code>) defineix el dia <b>D0</b> del pacient dins la seva finestra permesa
-            <code>[d0_min, d0_max]</code>. Tota la resta de visites de les 8 fases (<code>S</code> fins a <code>W24</code>)
-            queden acotades dins <code>[D0 + dia_min, D0 + dia_max]</code>.
-            </span>
-        </div>
-        <div class="regla-humana">
-            <strong>Precedències, Incompatibilitats i Informes a les 08:00h</strong><br>
-            <span style="font-size:0.9rem; color:#475569;">
-            Les proves incompatibles s'assignen obligatòriament en dies diferents. Quan una visita requereix l'informe clínic
-            d'una prova prèvia amb retard <i>k</i> dies, només es pot programar a partir de les <b>08:00h del dia D + k</b>.
-            </span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with rh2:
-    st.markdown(
-        """
-        <div class="regla-humana">
-            <strong>Capacitat Compartida i Neteja de Sales (+10 min)</strong><br>
-            <span style="font-size:0.9rem; color:#475569;">
-            Cap consultori ni equipament crític (<code>PET01</code>, <code>RM01</code>, sales simultànies metge + espai)
-            pot tenir solapaments entre pacients, reservant sempre <b>+10 minuts addicionals</b> post-prova per a preparació i neteja.
-            </span>
-        </div>
-        <div class="regla-humana">
-            <strong>Trasllats entre Edificis (A↔B), Descansos i Fatiga Diària</strong><br>
-            <span style="font-size:0.9rem; color:#475569;">
-            En un mateix dia es garanteixen almenys <b>5 min</b> entre proves al mateix edifici, <b>15 min</b> si cal canviar entre
-            l'Edifici A i l'Edifici B, els descansos clínics post-prova i no superar mai el límit de minuts actius diaris del pacient.
-            </span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    """
+**Àncora basal i ordre de fases**
+- L'administració basal `B-A09` determina el dia **D0** del pacient, dins la seva finestra permesa `[d0_min, d0_max]`.
+- Cada visita de les 8 fases (`S` … `W24`) queda acotada dins `[D0 + dia_min, D0 + dia_max]`.
+- Cada fase requereix que l'anterior hagi acabat: no s'inicia una fase fins a tancar l'anterior amb `A10`.
+
+**Requeriments a cada fase**
+- `A02` (visita) requereix haver fet `A03` (extracció).
+- `A08` (revisió) requereix `A02` i els resultats de `A05` (RM cerebral) i `A06` (PET amiloide).
+- `A09` (administració) requereix `A08`.
+- `A06` (PET amiloide) i `A07` (PET tau) en dies diferents.
+- `A10` (tancament) ha de ser l'última activitat de la visita.
+
+**Requeriments a S (selecció)**
+- La primera activitat ha de ser `A01` (consentiment informat).
+- `A08` requereix els resultats de `A03` (constants i extracció).
+- `A07` (PET tau) només si el pacient és accessible i l'accepta.
+
+**Descansos i trasllats**
+- `A04` (avaluació neuropsicològica) requereix un descans posterior de 15 minuts (i es pren només aquest descans, no se suma).
+- Mínim 5 min entre proves de sales d'un mateix edifici i 15 min entre sales d'edificis diferents (A↔B).
+- Cal reservar 10 minuts addicionals de cada recurs a cada activitat (preparació i neteja).
+- El temps total de proves d'un participant no pot superar el seu màxim actiu diari.
+
+**Generació de resultats**
+- `A03`: a les 08:00 del segon dia natural posterior.
+- `A05`: a les 08:00 del dia natural posterior.
+- `A06`: a les 08:00 del dia natural posterior.
+"""
+)
 
 st.subheader("2.2 Definició de la Funció Objectiu Multi-Criteri i Proposta `SOFT`")
 st.markdown(
