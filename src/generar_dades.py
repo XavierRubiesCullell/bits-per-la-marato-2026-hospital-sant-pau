@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from typing import Dict, List
+from typing import Any, Dict, List, Tuple
 import pandas as pd
 import yaml
 
@@ -10,7 +10,6 @@ from src.models import (
     Protocol,
     Fase,
     Prova,
-    Cita,
     Bloqueig,
     Estudi,
 )
@@ -34,32 +33,15 @@ def carregar_restriccions(base_dir: str = "data/raw") -> List[Dict]:
     return contingut.get("restriccions", [])
 
 
-def carregar_i_generar_objectes(
-    base_dir: str = "data/raw",
-    prefix_csv: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm - ",
-    excel_fallback: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm",
-) -> Dict[str, List]:
-    excel_path = os.path.join(resol_ruta(base_dir), excel_fallback)
-
-    df_tancaments = llegir_taula(base_dir, prefix_csv, "tancaments", excel_path)
-    df_recursos = llegir_taula(base_dir, prefix_csv, "recursos", excel_path)
-    df_visites = llegir_taula(base_dir, prefix_csv, "visites", excel_path)
-    df_activitats = llegir_taula(base_dir, prefix_csv, "activitats", excel_path)
-    df_soa = llegir_taula(base_dir, prefix_csv, "schedule_of_activities", excel_path)
-    df_participants = llegir_taula(base_dir, prefix_csv, "participants", excel_path)
-    df_disp = llegir_taula(base_dir, prefix_csv, "disponibilitat_participants", excel_path)
-    df_cal = llegir_taula(base_dir, prefix_csv, "calendaris_2027", excel_path)
-
-    # 1. BLOQUEIGS (tancaments generals + franges BUSY/RESERVED dels recursos)
+def _construir_bloquejos(df_tancaments, df_cal) -> List[Bloqueig]:
     llista_bloqueig: List[Bloqueig] = []
 
     for _, row in df_tancaments.iterrows():
-        dia_str = str(row["data"])[:10]
         llista_bloqueig.append(
             Bloqueig(
                 entitat="Consultori",
-                id=None,  # Nul perquè aplica a tots els consultoris
-                dia=dia_str,
+                id=None,
+                dia=str(row["data"])[:10],
                 hora_inici=None,
                 hora_fi=None,
             )
@@ -77,7 +59,10 @@ def carregar_i_generar_objectes(
             )
         )
 
-    # 2. CONSULTORIS
+    return llista_bloqueig
+
+
+def _construir_consultoris(df_recursos) -> List[Consultori]:
     llista_consultori: List[Consultori] = []
     for _, row in df_recursos.iterrows():
         llista_consultori.append(
@@ -90,10 +75,11 @@ def carregar_i_generar_objectes(
                 edifici=str(row.get("edifici", "")),
             )
         )
+    return llista_consultori
 
-    # 3. ACTIVITATS & FASES & PROTOCOL
+
+def _construir_cataleg_activitats(df_activitats) -> Dict[str, dict]:
     cataleg_activitats: Dict[str, dict] = {}
-
     for _, row in df_activitats.iterrows():
         act_id = str(row["activity_id"])
         grups = [g.strip() for g in str(row["grups_simultanis"]).split(";") if g.strip()]
@@ -104,18 +90,16 @@ def carregar_i_generar_objectes(
             "grups_consultoris_simultanis": grups,
             "servei": str(row["servei"]),
         }
+    return cataleg_activitats
 
-    id_protocol = str(df_participants["study_id"].iloc[0]) if not df_participants.empty else "NEURO-RUTA-02"
-    llista_fase: List[Fase] = []
-    llista_activitat_per_fase: List[Prova] = []
 
-    # Informes (R04, R05, R09): el YAML indica, per (fase, origen), el retard de
-    # l'informe i qui el consumeix. Es desplega a:
-    #   - dies_generacio_informe a l'activitat origen
-    #   - una entrada a `requereix` (amb informe=True) de cada consumidor
+def _carregar_regles_protocol(
+    base_dir: str,
+) -> Tuple[Dict[tuple, int], Dict[tuple, List[Dict[str, Any]]], Dict[tuple, Dict[str, Any]]]:
     informes = carregar_informes(base_dir)
-    dies_generacio: Dict[tuple, int] = {}                # (fase, origen) -> dies_retard
-    requereix: Dict[tuple, List[Dict[str, Any]]] = {}    # (fase, consumidor) -> [{"id_prova", "informe"}]
+    dies_generacio: Dict[tuple, int] = {}
+    requereix: Dict[tuple, List[Dict[str, Any]]] = {}
+
     for informe in informes:
         fase, origen = informe["fase"], informe["origen"]
         dies_retard = int(informe["dies_retard"])
@@ -125,16 +109,34 @@ def carregar_i_generar_objectes(
                 {"id_prova": f"{fase}-{origen}", "informe": True}
             )
 
-    # Restriccions que són regles (R01, R03, R05, R06, R08, R10).
     restriccions = carregar_restriccions(base_dir)
     regles_per_prova: Dict[tuple, Dict[str, Any]] = {
         (r["fase"], r["activitat"]): r for r in restriccions
     }
-    for (fase, activitat), r in regles_per_prova.items():
-        for ref in r.get("requereix", []):
+    for (fase, activitat), regla in regles_per_prova.items():
+        for ref in regla.get("requereix", []):
             requereix.setdefault((fase, activitat), []).append(
                 {"id_prova": ref, "informe": False}
             )
+
+    return dies_generacio, requereix, regles_per_prova
+
+
+def _construir_protocol(
+    df_visites,
+    df_soa,
+    df_participants,
+    cataleg_activitats: Dict[str, dict],
+    dies_generacio: Dict[tuple, int],
+    requereix: Dict[tuple, List[Dict[str, Any]]],
+    regles_per_prova: Dict[tuple, Dict[str, Any]],
+) -> Protocol:
+    id_protocol = (
+        str(df_participants["study_id"].iloc[0])
+        if not df_participants.empty
+        else "NEURO-RUTA-02"
+    )
+    llista_fase: List[Fase] = []
 
     for _, v_row in df_visites.iterrows():
         v_id = str(v_row["visit_id"])
@@ -143,24 +145,32 @@ def carregar_i_generar_objectes(
             for _, s_row in df_soa.iterrows():
                 act_id = str(s_row["activity_id"])
                 marca = str(s_row[v_id]).strip().upper()
-                if marca in {"X", "O"} and act_id in cataleg_activitats:
-                    base = cataleg_activitats[act_id]
-                    regla = regles_per_prova.get((v_id, act_id), {})
-                    act_inst = Prova(
+                if marca not in {"X", "O"} or act_id not in cataleg_activitats:
+                    continue
+
+                base = cataleg_activitats[act_id]
+                regla = regles_per_prova.get((v_id, act_id), {})
+                acts_fase.append(
+                    Prova(
                         id_activitat=act_id,
                         nom_activitat=base["nom_activitat"],
                         id_fase=v_id,
                         minuts_durada=base["minuts_durada"],
-                        grups_consultoris_simultanis=list(base["grups_consultoris_simultanis"]),
+                        grups_consultoris_simultanis=list(
+                            base["grups_consultoris_simultanis"]
+                        ),
                         servei=base["servei"],
                         dies_generacio_informe=dies_generacio.get((v_id, act_id), 0),
                         requereix=list(requereix.get((v_id, act_id), [])),
-                        descans_posterior_min=int(regla.get("descans_posterior_min", 0)),
+                        descans_posterior_min=int(
+                            regla.get("descans_posterior_min", 0)
+                        ),
                         opcional=bool(regla.get("opcional", False)),
-                        incompatible_dia_amb=list(regla.get("incompatible_dia_amb", [])),
+                        incompatible_dia_amb=list(
+                            regla.get("incompatible_dia_amb", [])
+                        ),
                     )
-                    acts_fase.append(act_inst)
-                    llista_activitat_per_fase.append(act_inst)
+                )
 
         llista_fase.append(
             Fase(
@@ -173,13 +183,12 @@ def carregar_i_generar_objectes(
             )
         )
 
-    protocol = Protocol(id_protocol=id_protocol, llista_fase=llista_fase)
+    return Protocol(id_protocol=id_protocol, llista_fase=llista_fase)
 
-    # 4. CITES INICIALS (cap: no se n'agafen de l'Excel)
-    llista_cita: List[Cita] = []
 
-    # 5. PACIENTS
+def _construir_pacients(df_participants, df_disp) -> List[Pacient]:
     llista_pacient: List[Pacient] = []
+
     for _, p_row in df_participants.iterrows():
         p_id = str(p_row["participant_id"])
         disp_p = df_disp[df_disp["participant_id"] == p_id]
@@ -194,9 +203,6 @@ def carregar_i_generar_objectes(
             hores_inici.append(str(d_row["inici"]))
             hores_fi.append(str(d_row["fi"]))
 
-        h_ini = min(hores_inici) if hores_inici else None
-        h_fi = max(hores_fi) if hores_fi else None
-
         llista_pacient.append(
             Pacient(
                 id_pacient=p_id,
@@ -210,21 +216,55 @@ def carregar_i_generar_objectes(
                 perfil=PER_PACIENT.get(p_id, PERFIL_DEFECTE),
                 restriccions_calendari=[],
                 dies_setmana_disponibles=dies_bool,
-                hora_inicial=h_ini,
-                hora_final=h_fi,
+                hora_inicial=min(hores_inici) if hores_inici else None,
+                hora_final=max(hores_fi) if hores_fi else None,
             )
         )
 
+    return llista_pacient
+
+
+def carregar_i_generar_objectes(
+    base_dir: str = "data/raw",
+    prefix_csv: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm - ",
+    excel_fallback: str = "NEURO_RUTA_02_calendaris_i_dades_2027.xlsm",
+) -> Estudi:
+    excel_path = os.path.join(resol_ruta(base_dir), excel_fallback)
+
+    df_tancaments = llegir_taula(base_dir, prefix_csv, "tancaments", excel_path)
+    df_recursos = llegir_taula(base_dir, prefix_csv, "recursos", excel_path)
+    df_visites = llegir_taula(base_dir, prefix_csv, "visites", excel_path)
+    df_activitats = llegir_taula(base_dir, prefix_csv, "activitats", excel_path)
+    df_soa = llegir_taula(base_dir, prefix_csv, "schedule_of_activities", excel_path)
+    df_participants = llegir_taula(base_dir, prefix_csv, "participants", excel_path)
+    df_disp = llegir_taula(
+        base_dir, prefix_csv, "disponibilitat_participants", excel_path
+    )
+    df_cal = llegir_taula(base_dir, prefix_csv, "calendaris_2027", excel_path)
+
+    cataleg_activitats = _construir_cataleg_activitats(df_activitats)
+    dies_generacio, requereix, regles_per_prova = _carregar_regles_protocol(base_dir)
+
     return Estudi(
-        llista_pacients=llista_pacient,
-        llista_consultoris=llista_consultori,
-        llista_protocols=[protocol],
-        llista_bloquejos=llista_bloqueig,
-        llista_cites=llista_cita,
+        llista_pacients=_construir_pacients(df_participants, df_disp),
+        llista_consultoris=_construir_consultoris(df_recursos),
+        llista_protocols=[
+            _construir_protocol(
+                df_visites,
+                df_soa,
+                df_participants,
+                cataleg_activitats,
+                dies_generacio,
+                requereix,
+                regles_per_prova,
+            )
+        ],
+        llista_bloquejos=_construir_bloquejos(df_tancaments, df_cal),
+        llista_cites=[],
     )
 
 
-def main():
+def main() -> None:
     estudi = carregar_i_generar_objectes(base_dir="data/raw")
     out_dir = Path(resol_ruta("data/processed"))
     out_dir.mkdir(parents=True, exist_ok=True)

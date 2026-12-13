@@ -137,9 +137,6 @@ uv run python -m src.generar_dades
 # Calcular i comptar les franges horàries vàlides de l'Estudi
 uv run python -m src.preparar_franges
 
-# Executar el planificador sobre tots els protocols de l'Estudi
-uv run python -m src.executar_proves
-
 # Notebooks d'exploració i gràfics
 uv run jupyter lab notebooks/
 ```

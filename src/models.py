@@ -301,7 +301,6 @@ class Estudi:
         id_protocol: str,
         pacient: Pacient,
         permetre_moure_existents: bool = True,
-        pes_estabilitat: int = 10,
         temps_limit_segons: float = 90.0,
         perfil_defecte: Optional[str] = None,
     ) -> Dict[str, Any]:
@@ -338,7 +337,6 @@ class Estudi:
                 id_protocol=id_protocol,
                 nou_pacient=pacient,
                 permetre_moure_existents=permetre_moure_existents,
-                pes_estabilitat=pes_estabilitat,
                 temps_limit_segons=temps_limit_segons,
                 perfil_defecte=perfil_defecte,
             )
@@ -373,6 +371,109 @@ class Estudi:
             "cites_mogudes": resultat["cites_mogudes"],
         }
     
+    def _obtenir_cita_i_pacient(
+        self, id_cita: str, id_pacient: str
+    ) -> tuple[Cita, Pacient]:
+        cita = next(
+            (
+                c
+                for c in self.llista_cites
+                if c.id_cita == id_cita and c.id_pacient == id_pacient
+            ),
+            None,
+        )
+        if cita is None:
+            raise ValueError(
+                f"No s'ha trobat la cita {id_cita} per al pacient {id_pacient}."
+            )
+
+        pacient = next(
+            (p for p in self.llista_pacients if p.id_pacient == id_pacient), None
+        )
+        if pacient is None:
+            raise ValueError(f"No s'ha trobat el pacient {id_pacient}.")
+        return cita, pacient
+
+    def _resultat_reprogramacio_fallida(
+        self, estat: str, cita: Cita
+    ) -> Dict[str, Any]:
+        return {
+            "estat": estat,
+            "mode_resolucio": None,
+            "cita_cancelada": cita,
+            "cita_nova": None,
+            "num_cites_mogudes": 0,
+            "cites_mogudes": [],
+        }
+
+    def _aplicar_resultat_reprogramacio(
+        self,
+        cites_anteriors: List[Cita],
+        id_protocol: str,
+        resultat: Dict[str, Any],
+    ) -> None:
+        ids_protocol = {
+            p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol
+        }
+        preservades = [
+            c for c in cites_anteriors if c.id_pacient not in ids_protocol
+        ]
+        self.llista_cites = preservades + resultat["cites_protocol_actualitzades"]
+
+    def cancelar_i_reprogramar_cita(
+        self,
+        id_cita: str,
+        id_pacient: str,
+        permetre_moure_existents: bool = True,
+        temps_limit_segons: float = 90.0,
+    ) -> Dict[str, Any]:
+        """Cancel·la una cita i en busca una de nova dins el mateix protocol.
+
+        La cita s'elimina de `llista_cites`; si la reprogramació no és possible,
+        es restaura el calendari anterior. Quan `permetre_moure_existents` és
+        cert, el planificador pot moure altres cites amb una penalització
+        d'estabilitat interna.
+        """
+        from src.scheduler import reprogramar_cita_protocol
+
+        cita, pacient = self._obtenir_cita_i_pacient(id_cita, id_pacient)
+        id_protocol = pacient.id_protocol
+        if not any(p.id_protocol == id_protocol for p in self.llista_protocols):
+            raise ValueError(f"No s'ha trobat el protocol {id_protocol} a l'estudi.")
+
+        cites_anteriors = list(self.llista_cites)
+        self.llista_cites = [c for c in self.llista_cites if c.id_cita != id_cita]
+
+        try:
+            resultat = reprogramar_cita_protocol(
+                estudi=self,
+                id_protocol=id_protocol,
+                id_pacient=id_pacient,
+                id_prova=cita.id_prova,
+                cita_cancelada=cita,
+                permetre_moure_existents=permetre_moure_existents,
+                temps_limit_segons=temps_limit_segons,
+            )
+        except Exception:
+            self.llista_cites = cites_anteriors
+            raise
+
+        if resultat is None or resultat.get("estat") not in ("OPTIMAL", "FEASIBLE"):
+            self.llista_cites = cites_anteriors
+            return self._resultat_reprogramacio_fallida(
+                (resultat or {}).get("estat", "INFEASIBLE"), cita
+            )
+
+        self._aplicar_resultat_reprogramacio(cites_anteriors, id_protocol, resultat)
+        return {
+            "estat": resultat["estat"],
+            "mode_resolucio": resultat["mode_resolucio"],
+            "cita_cancelada": cita,
+            "cita_nova": resultat["cita_nova"],
+            "num_cites_mogudes": len(resultat["cites_mogudes"]),
+            "cites_mogudes": resultat["cites_mogudes"],
+        }
+
     def exportar_calendari_html(
         self,
         ruta_html: str = "calendari_estudi.html",

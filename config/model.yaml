@@ -7,3 +7,27 @@
 ordre_fases: [S, B, W4, W8, W12, W16, W20, W24]
 minut_informe_disponible: 480
 grups_sala_fidelitat: [CONS, BOX, SALA_NPS, CADIRA]
+
+planificacio:
+  slot_minuts: 5
+  buffer_post_activitat_min: 10
+  marge_mateix_edifici_min: 5
+  marge_canvi_edifici_min: 15
+  pes_estabilitat: 10
+  escala_estabilitat_dia: 1000
+  escala_estabilitat_slot: 250
+  temps_minim_etapa_segons: 20
+  activitat_d0: "B-A09"
+  activitat_final_fase: "A10"
+  activitat_tau: "A07"
+  edifici_referencia: "B"
+
+viabilitat:
+  llindars:
+    critica_min_inicis: 40
+    alta_min_inicis: 80
+    moderada_min_inicis: 140
+    critica_index: 180
+    alta_index: 160
+    moderada_index: 130
+    tasca_critica_ratio: 0.1
