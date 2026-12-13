@@ -502,8 +502,8 @@ def generar_grafic_protocol(
     protocol,
     ruta_sortida: str = "protocol.png",
 ) -> str:
-    """Genera una imatge del protocol amb una fila per cada activitat de cada fase,
-    mostrant la finestra temporal (respecte D0) en què es pot fer.
+    """Genera una imatge general del protocol: una fila per fase amb la seva
+    finestra temporal (respecte D0), el nombre d'activitats i la llista d'activitats.
     """
     from src.config import ORDRE_FASES
 
@@ -516,71 +516,58 @@ def generar_grafic_protocol(
 
     offset_min = min(f.dia_min for f in fases)
     offset_max = max(f.dia_max for f in fases)
+    n = len(fases)
 
-    # Una fila per cada activitat de cada fase (ordenades per fase i activitat)
-    files = []
-    for fase in fases:
-        for act in fase.llista_activitats:
-            files.append((fase, act))
-    n = len(files)
-    if n == 0:
-        raise ValueError("El protocol no té activitats.")
+    fig, ax = plt.subplots(figsize=(15, max(4.5, n * 0.85 + 1.8)), dpi=150)
 
-    fig, ax = plt.subplots(figsize=(15, max(6, n * 0.30 + 2)), dpi=150)
-
-    fase_anterior = None
-    for idx, (fase, act) in enumerate(files):
+    for idx, fase in enumerate(fases):
         y = n - 1 - idx
         color = PALETA_FASES.get(fase.id_fase, "#cbd5e1")
+        acts = list(fase.llista_activitats)
+        ids = [a.id_activitat + ("*" if a.opcional else "") for a in acts]
         centre = (fase.dia_min + fase.dia_max) / 2
 
-        # Franja de la finestra de la fase per a aquesta activitat
+        # Finestra de la fase
         ax.plot(
             [fase.dia_min, fase.dia_max], [y, y],
-            color=color, linewidth=8, solid_capstyle="butt", zorder=2,
+            color=color, linewidth=14, solid_capstyle="round", zorder=2,
         )
-
-        # Etiqueta de la finestra només a la primera fila de cada fase
-        if fase.id_fase != fase_anterior:
-            ax.text(
-                centre, y + 0.42, f"[D0{fase.dia_min:+d}, D0{fase.dia_max:+d}]",
-                fontsize=7.5, ha="center", va="bottom", color="#334155",
-            )
-            # Separador entre fases
-            if fase_anterior is not None:
-                ax.axhline(y + 0.5, color="#e2e8f0", linewidth=1.0, zorder=1)
-            fase_anterior = fase.id_fase
+        # Rang de la finestra (una sola etiqueta centrada, sense solapar-se)
+        ax.text(
+            centre, y + 0.28, f"[D0{fase.dia_min:+d}, D0{fase.dia_max:+d}]",
+            fontsize=8, ha="center", va="bottom", color="#334155",
+        )
+        # Nombre d'activitats
+        ax.text(
+            centre, y - 0.30, f"{len(ids)} activitats",
+            fontsize=8.5, ha="center", va="top", color="#0f172a", fontweight="bold",
+        )
+        # Llista d'activitats a la dreta (repartida en línies curtes)
+        linies = [", ".join(ids[i:i + 5]) for i in range(0, len(ids), 5)]
+        ax.text(
+            offset_max + 8, y, "\n".join(linies),
+            fontsize=8.5, ha="left", va="center", color="#0f172a",
+        )
 
     # Línia D0
     ax.axvline(0, color="#dc2626", linestyle="--", linewidth=1.2, zorder=1)
-    ax.text(0, n - 0.25, "D0 (basal B-A09)", color="#dc2626", ha="center", va="bottom", fontsize=9, fontweight="bold")
+    ax.text(0, n - 0.3, "D0 (basal B-A09)", color="#dc2626", ha="center", va="bottom", fontsize=9, fontweight="bold")
 
-    # Etiquetes de cada fila: fase · activitat · nom
     ax.set_yticks([n - 1 - i for i in range(n)])
-    etiquetes = []
-    for fase, act in files:
-        nom = act.nom_activitat
-        if len(nom) > 24:
-            nom = nom[:23] + "…"
-        marca = " *" if act.opcional else ""
-        etiquetes.append(f"{fase.id_fase} · {act.id_activitat} · {nom}{marca}")
-    ax.set_yticklabels(etiquetes, fontsize=7.5)
-
-    # Colors de les etiquetes segons la fase
-    for tick, (fase, _act) in zip(ax.get_yticklabels(), files):
-        tick.set_color(PALETA_FASES.get(fase.id_fase, "#334155"))
-
-    ax.set_xlim(offset_min - 4, offset_max + 12)
-    ax.set_ylim(-0.8, n + 0.4)
+    ax.set_yticklabels([f"{f.id_fase} · {f.nom_fase}" for f in fases], fontsize=10, fontweight="medium")
+    ax.set_xlim(offset_min - 4, offset_max + 85)
+    ax.set_ylim(-0.7, n - 0.2)
     ax.set_xlabel("Dies respecte D0 (D0 = dia basal B-A09)", fontsize=10, fontweight="bold")
-    ax.set_ylabel("Fase · Activitat", fontsize=10, fontweight="bold")
+    ax.set_ylabel("Fase del protocol", fontsize=10, fontweight="bold")
     ax.grid(axis="x", linestyle="--", alpha=0.45, color="#cbd5e1")
     ax.set_title(
-        f"Protocol {protocol.id_protocol} · finestra temporal de cada activitat per fase",
+        f"Protocol {protocol.id_protocol} · fases, finestres i activitats",
         fontsize=13, fontweight="bold", pad=12,
     )
 
-    # Nota al peu
+    # Capçalera de la columna d'activitats
+    ax.text(offset_max + 8, n - 0.2, "Activitats de la fase", fontsize=9, fontweight="bold", color="#475569")
+    # Nota al peu (fora dels eixos, inclosa pel bbox tight)
     fig.text(
         0.01, 0.005,
         "* activitat opcional (només si el pacient és accessible i accepta el subestudi Tau)",

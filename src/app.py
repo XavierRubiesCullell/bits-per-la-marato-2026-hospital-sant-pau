@@ -824,14 +824,12 @@ st.dataframe(
 )
 
 st.markdown("#### Imatge del protocol (fases, finestres i activitats)")
-if st.button("🖼️ Generar imatge del protocol"):
-    _out_dir = Path(resol_ruta("outputs"))
-    _out_dir.mkdir(parents=True, exist_ok=True)
+_out_dir = Path(resol_ruta("outputs"))
+_out_dir.mkdir(parents=True, exist_ok=True)
+_ruta_protocol = _out_dir / "protocol.png"
+if not _ruta_protocol.exists():
     estudi_base.exportar_grafic_protocol("outputs/protocol.png", id_protocol=id_protocol)
-    st.session_state["protocol_img"] = str(_out_dir / "protocol.png")
-_ruta_protocol = st.session_state.get("protocol_img")
-if _ruta_protocol and Path(_ruta_protocol).exists():
-    st.image(_ruta_protocol, use_container_width=True)
+st.image(str(_ruta_protocol), use_container_width=True)
 
 st.divider()
 
