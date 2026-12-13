@@ -897,28 +897,34 @@ with tab_d:
 """
     )
 
-st.subheader("2.2 Definició de la Funció Objectiu Multi-Criteri i Proposta `SOFT`")
+st.subheader("2.2 Funció Objectiu: què intenta optimitzar el model")
 st.markdown(
-    "Un cop garantides totes les regles clíniques dures, el model minimitza una funció de cost ponderada que combina "
-    "**l'escala física de normalització ($E_k$)** —per fer comparables dies sencers amb minuts d'espera—, "
-    "**el vector de pesos del perfil humà de cada pacient ($w_{p,k} \\in [0, 10]$)** i, en l'admissió dinàmica, "
-    "**la penalització d'estabilitat d'agenda ($\\lambda_{\\text{stab}}$)**:"
+    "Un cop garantides les regles dures, el model busca l'agenda **més còmoda possible**. "
+    "Ho fa sumant un **cost** per a cada criteri: com més gran és el valor d'un criteri, pitjor és l'agenda en aquell aspecte."
 )
-st.latex(
-    r"""
-    \min \; Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}_{\text{soft}}} \Big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \Big)
-    \;+\; \lambda_{\text{stab}} \sum_{c \in C_{\text{confirmades}}} \Big( 1000 \cdot \mathbb{I}[\text{dia}_c \neq \text{dia}_c^{\text{ref}}] + 250 \cdot \mathbb{I}[\text{slot}_c \neq \text{slot}_c^{\text{ref}}] \Big)
+st.markdown(
+    "**Cost total = Σ (pes del perfil × valor del criteri × escala de normalització)**"
+)
+st.caption(
+    "El pes de cada criteri depèn del perfil del pacient (treballador / equilibrat / jubilat). "
+    "L'escala només serveix perquè dies i minuts es puguin sumar de manera comparable."
+)
+
+st.markdown("**Els 7 criteris que minimitzem:**")
+st.markdown(
     """
+1. **Dies presencials** — menys dies a l'hospital.
+2. **Desviació de D0** — començar tan a prop com es pugui del dia preferit.
+3. **Canvis d'edifici (A↔B)** — evitar creuar d'edifici el mateix dia.
+4. **Espera intradia** — menys minuts morts entre la primera i l'última prova del dia.
+5. **Fidelitat de sala** — mantenir el mateix consultori/box quan es pot.
+6. **Respir post-prova** — fins a 30 min de pausa després de proves llargues (≥ 75 min).
+7. **Amplitud de fase** — compactar cada fase fins a la visita de tancament `A10`.
+"""
 )
 st.markdown(
-    "**La nostra proposta de 7 criteris `SOFT` ($\\Phi_{p,k}$):** "
-    "*(1)* reduir el nombre total de **dies presencials** a l'hospital, "
-    "*(2)* apropar l'inici al **dia $D_0$ preferit**, "
-    "*(3)* evitar **canvis d'edifici A↔B** dins del mateix dia, "
-    "*(4)* minimitzar els **minuts d'espera al passadís** entre la primera i l'última prova del dia, "
-    "*(5)* mantenir la **fidelitat de consulta/box** al llarg de les fases, "
-    "*(6)* donar fins a **30 min de respir** després de proves feixugues ($\\ge 75$ min) i "
-    "*(7)* compactar l'**amplitud en dies de cada fase** fins a la visita de tancament `A10`."
+    "**En afegir un pacient nou (admissió dinàmica):** es penalitza moure cites ja confirmades "
+    "—més si canvia el dia que si només canvia l'hora— per protegir l'estabilitat de l'agenda."
 )
 
 st.plotly_chart(construir_grafic_pesos_soft(), use_container_width=True)
