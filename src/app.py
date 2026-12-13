@@ -118,12 +118,6 @@ def carregar_resultat_mode(ruta_rel: str) -> Optional[Dict[str, Any]]:
 # TAULES DESCRIPTIVES: PACIENTS I ACTIVITATS DEL PROTOCOL
 # ==============================================================================
 def construir_taula_pacients(estudi: Estudi, id_protocol: str) -> pd.DataFrame:
-    blocs_globals: Dict[str, List[str]] = defaultdict(list)
-    for b in estudi.llista_bloquejos:
-        if b.entitat == "Pacient" and b.id:
-            franja = f" ({b.hora_inici}-{b.hora_fi})" if b.hora_inici and b.hora_fi else ""
-            blocs_globals[b.id].append(f"{b.dia}{franja}")
-
     files = []
     pacients = sorted(
         [p for p in estudi.llista_pacients if p.id_protocol == id_protocol],
@@ -132,16 +126,6 @@ def construir_taula_pacients(estudi: Estudi, id_protocol: str) -> pd.DataFrame:
     for p in pacients:
         dies_hab = ", ".join(NOMS_DIES[i] for i, ok in enumerate(p.dies_setmana_disponibles) if ok)
         finestra_dies = data_a_int(p.d0_max) - data_a_int(p.d0_min) + 1
-        blocs_propis = [
-            f"{b.dia}" + (f" ({b.hora_inici}-{b.hora_fi})" if b.hora_inici and b.hora_fi else "")
-            for b in p.restriccions_calendari
-        ]
-        tots_blocs = sorted(set(blocs_globals.get(p.id_pacient, []) + blocs_propis))
-        resum_blocs = (
-            f"{len(tots_blocs)} ({', '.join(tots_blocs[:3])}{'…' if len(tots_blocs) > 3 else ''})"
-            if tots_blocs
-            else "Cap"
-        )
 
         files.append({
             "Pacient": p.id_pacient,
@@ -152,7 +136,6 @@ def construir_taula_pacients(estudi: Estudi, id_protocol: str) -> pd.DataFrame:
             "Horari": f"{p.hora_inicial or '08:00'} – {p.hora_final or '17:00'}",
             "Màx. Actiu/Dia": f"{p.temps_max_estudi} min",
             "Acompanyant": "Sí" if p.requereix_acompanyant else "No",
-            "Bloquejos Calendari": resum_blocs,
         })
     return pd.DataFrame(files)
 
