@@ -34,6 +34,7 @@ RUTA_ESTUDI_BASE = "data/processed/estudi.json"
 RUTA_ESTUDI_PLANIFICAT = "data/processed/estudi_planificat.json"
 RUTA_CACHE_SEQ = "outputs/resultats_sequential.json"
 RUTA_CACHE_GLOB = "outputs/resultats_global.json"
+TEMPS_GLOBAL = 300.0  # El mode global simultani necessita el mateix timing que abans
 
 NOMS_DIES = ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"]
 
@@ -692,10 +693,10 @@ with st.sidebar:
 
         if c_s2.button("▶️ Global", use_container_width=True):
             est_tmp = copy.deepcopy(estudi_base)
-            with st.spinner("Resolent 10 pacients (Global)..."):
+            with st.spinner(f"Resolent 10 pacients (Global, {TEMPS_GLOBAL:.0f}s)..."):
                 t0 = time.perf_counter()
                 cites_g = planificar_protocol(
-                    est_tmp, id_protocol, temps_limit_segons=float(temps_limit_sidebar), mode="global"
+                    est_tmp, id_protocol, temps_limit_segons=TEMPS_GLOBAL, mode="global"
                 )
                 dt_g = time.perf_counter() - t0
                 st.session_state["res_global"] = desar_resultat_mode(RUTA_CACHE_GLOB, cites_g, dt_g)
@@ -920,10 +921,11 @@ if st.button("⚡ Executar / Actualitzar Tots Dos Modes (Seqüencial + Global)",
         ("global", "res_global", RUTA_CACHE_GLOB),
     ):
         est_run = copy.deepcopy(estudi_base)
-        with st.spinner(f"Executant model en mode {nom_m.upper()} (límit {temps_limit_sidebar}s)..."):
+        temps_mode = TEMPS_GLOBAL if nom_m == "global" else float(temps_limit_sidebar)
+        with st.spinner(f"Executant model en mode {nom_m.upper()} (límit {temps_mode:.0f}s)..."):
             t0 = time.perf_counter()
             cites_m = planificar_protocol(
-                est_run, id_protocol, temps_limit_segons=float(temps_limit_sidebar), mode=nom_m
+                est_run, id_protocol, temps_limit_segons=temps_mode, mode=nom_m
             )
             dt_m = time.perf_counter() - t0
             st.session_state[clau_st] = desar_resultat_mode(ruta_c, cites_m, dt_m)
