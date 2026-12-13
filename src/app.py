@@ -5,7 +5,7 @@ import json
 import sys
 import time
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
@@ -1215,3 +1215,165 @@ else:
             mime="text/csv",
             use_container_width=True,
         )
+
+
+# ==============================================================================
+# GESTIÓ EN VIU (simulació: NO modifica l'Estudi ni els resultats desats)
+# ==============================================================================
+st.divider()
+st.header("Gestió en viu (simulació)")
+st.caption(
+    "Aquestes proves es fan sobre una còpia de l'agenda actual. No modifiquen "
+    "l'Estudi ni els resultats desats: només mostren què passaria."
+)
+
+# Còpia de treball: estudi base + les cites de la vista activa.
+estudi_treball = copy.deepcopy(estudi_base)
+estudi_treball.llista_cites = copy.deepcopy(cites_actives)
+
+tab_intro, tab_cites = st.tabs(["➕ Introduir un pacient", "🗓️ Gestió de cites"])
+
+with tab_intro:
+    if not cites_actives:
+        st.warning("La vista activa no té cap agenda calculada. Executa abans un model a la secció Planificador.")
+    else:
+        with st.form("form_introduir_pacient"):
+            f1, f2 = st.columns(2)
+            nou_id = f1.text_input("ID del pacient", value=f"P{len(estudi_base.llista_pacients) + 1:03d}")
+            nou_perfil = f2.selectbox("Perfil", ["equilibrat", "treballador", "jubilat"])
+
+            d1, d2 = st.columns(2)
+            d0_min_val = d1.date_input("Inici finestra D0", value=date(2027, 2, 1))
+            d0_max_val = d2.date_input("Fi finestra D0", value=date(2027, 3, 15))
+
+            t1, t2 = st.columns(2)
+            es_tau = t1.checkbox("Subestudi Tau", value=False)
+            max_min = t2.number_input("Màx. minuts actius/dia", min_value=120, max_value=300, value=240, step=15)
+
+            dies_sel = st.multiselect("Dies disponibles", options=NOMS_DIES[:5], default=NOMS_DIES[:5])
+
+            h1, h2 = st.columns(2)
+            hora_ini = h1.selectbox("Hora inicial", ["08:00", "08:30", "09:00", "09:30"])
+            hora_fi = h2.selectbox("Hora final", ["13:00", "14:00", "15:00", "16:00", "17:00"])
+
+            s1, s2 = st.columns(2)
+            permetre_moure = s1.checkbox("Permetre moure cites existents", value=True)
+            temps_sim = s2.slider("Temps màxim CP-SAT (s)", 20, 180, 60, 10)
+
+            b_viab, b_ins = st.columns(2)
+            accio_viab = b_viab.form_submit_button("🔍 Avaluar viabilitat", use_container_width=True)
+            accio_ins = b_ins.form_submit_button("✅ Afegir i planificar", use_container_width=True, type="primary")
+
+        if accio_viab or accio_ins:
+            if d0_max_val < d0_min_val:
+                st.error("La fi de la finestra D0 ha de ser igual o posterior a l'inici.")
+            elif not dies_sel:
+                st.error("Selecciona almenys un dia disponible.")
+            else:
+                pacient_nou = Pacient(
+                    id_pacient=nou_id.strip(),
+                    id_protocol=id_protocol,
+                    d0_min=d0_min_val.strftime("%Y-%m-%d"),
+                    d0_max=d0_max_val.strftime("%Y-%m-%d"),
+                    accepta_tau=es_tau,
+                    elegible_tau=es_tau,
+                    temps_max_estudi=int(max_min),
+                    requereix_acompanyant=False,
+                    dies_setmana_disponibles=[d in dies_sel for d in NOMS_DIES],
+                    hora_inicial=hora_ini,
+                    hora_final=hora_fi,
+                    perfil=nou_perfil,
+                )
+
+                if accio_viab:
+                    try:
+                        viab = estudi_treball.viabilitat_pacient(id_protocol, pacient_nou)
+                        icona = {"BAIXA": "🟢", "MODERADA": "🟡", "ALTA": "🟠", "CRÍTICA": "🔴", "INVIABLE": "⛔"}.get(viab["nivell_dificultat"], "ℹ️")
+                        st.markdown(
+                            f"**Viabilitat de `{pacient_nou.id_pacient}`:** {icona} `{viab['nivell_dificultat']}` "
+                            f"(índex `{viab['index_dificultat']}`, `{viab['percentatge_franges_ocupades']}%` ocupat)"
+                        )
+                        st.info(viab["resum"])
+                        if viab["tasques_sense_franja"]:
+                            st.warning("Proves sense cap franja directa: " + ", ".join(viab["tasques_sense_franja"]))
+                    except ValueError as err:
+                        st.error(str(err))
+
+                if accio_ins:
+                    try:
+                        with st.spinner(f"Encaixant {pacient_nou.id_pacient} a l'agenda actual..."):
+                            res = estudi_treball.afegir_pacient_al_protocol(
+                                id_protocol=id_protocol,
+                                pacient=copy.deepcopy(pacient_nou),
+                                permetre_moure_existents=permetre_moure,
+                                temps_limit_segons=float(temps_sim),
+                            )
+                        if res["estat"] in ("OPTIMAL", "FEASIBLE"):
+                            st.success(
+                                f"**{res['estat']}** · mode `{res['mode_resolucio']}` · "
+                                f"{len(res['cites_noves_pacient'])} cites noves · {res['num_cites_mogudes']} cites mogudes."
+                            )
+                            if res["cites_noves_pacient"]:
+                                df_noves = pd.DataFrame([
+                                    {"Data": c.dia, "Horari": f"{c.hora_inici} – {c.hora_fi}",
+                                     "Prova": c.id_prova, "Recursos": c.id_consultori}
+                                    for c in res["cites_noves_pacient"]
+                                ]).sort_values("Data")
+                                st.dataframe(df_noves, use_container_width=True, hide_index=True)
+                            if res["cites_mogudes"]:
+                                st.markdown("**Cites reajustades (`abans → ara`):**")
+                                st.dataframe(pd.DataFrame(res["cites_mogudes"]), use_container_width=True, hide_index=True)
+                        else:
+                            st.error(
+                                f"No s'ha pogut encaixar `{pacient_nou.id_pacient}` ({res['estat']}). "
+                                "Prova-ho amb més temps o permetent moure cites."
+                            )
+                    except ValueError as err:
+                        st.error(str(err))
+
+with tab_cites:
+    if not cites_actives:
+        st.warning("La vista activa no té cap agenda calculada. Executa abans un model a la secció Planificador.")
+    else:
+        ids_amb_cites = sorted({c.id_pacient for c in estudi_treball.llista_cites})
+        pid_cita = st.selectbox("Pacient", options=ids_amb_cites)
+        cites_pac = sorted(
+            [c for c in estudi_treball.llista_cites if c.id_pacient == pid_cita],
+            key=lambda c: (c.dia, c.hora_inici),
+        )
+        cita_sel = st.selectbox(
+            "Cita a cancel·lar i reprogramar",
+            options=cites_pac,
+            format_func=lambda c: f"{c.dia} {c.hora_inici}-{c.hora_fi} · {c.id_prova} · {c.id_consultori}",
+        )
+        g1, g2 = st.columns(2)
+        permetre_moure_c = g1.checkbox("Permetre moure cites existents", value=True, key="cites_moure")
+        temps_c = g2.slider("Temps màxim CP-SAT (s)", 20, 180, 60, 10, key="cites_temps")
+
+        if st.button("🔁 Cancel·lar i reprogramar", type="primary", key="btn_reprogramar"):
+            try:
+                with st.spinner(f"Reprogramant {cita_sel.id_prova} de {pid_cita}..."):
+                    res = estudi_treball.cancelar_i_reprogramar_cita(
+                        id_cita=cita_sel.id_cita,
+                        id_pacient=pid_cita,
+                        permetre_moure_existents=permetre_moure_c,
+                        temps_limit_segons=float(temps_c),
+                    )
+                if res["estat"] in ("OPTIMAL", "FEASIBLE") and res["cita_nova"]:
+                    nova = res["cita_nova"]
+                    st.success(
+                        f"**{res['estat']}** · mode `{res['mode_resolucio']}` · "
+                        f"{res['num_cites_mogudes']} cites mogudes."
+                    )
+                    st.markdown(
+                        f"**Cita nova:** {nova.dia} · {nova.hora_inici}–{nova.hora_fi} · "
+                        f"`{nova.id_prova}` · recursos `{nova.id_consultori}`"
+                    )
+                    if res["cites_mogudes"]:
+                        st.dataframe(pd.DataFrame(res["cites_mogudes"]), use_container_width=True, hide_index=True)
+                else:
+                    st.error(
+                        f"No s'ha pogut reprogramar ({res['estat']}). El calendari es manté intacte."
+                    )
+            except ValueError as err:
+                st.error(str(err))
