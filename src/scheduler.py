@@ -511,13 +511,13 @@ def _construir_model_base(
     }
 
 
-def _franja_escollida(solver: cp_model.CpSolver, vars_dict: Dict[str, Any], clau: Tuple[str, str, str]) -> Tuple[int, FranjaHoraria]:
+def _obtenir_franja_escollida(solver: cp_model.CpSolver, vars_dict: Dict[str, Any], clau: Tuple[str, str, str]) -> Tuple[int, FranjaHoraria]:
     return next((idx, f) for idx, (b, f) in enumerate(vars_dict["seleccio_franges"][clau]) if solver.Value(b) == 1)
 
 
 def _extreure_assignacions(solver: cp_model.CpSolver, vars_dict: Dict[str, Any]) -> Dict[Tuple[str, str, str], Tuple[int, int, int]]:
     return {
-        clau: (solver.Value(d_v), solver.Value(vars_dict["slot_var"][clau]), _franja_escollida(solver, vars_dict, clau)[0])
+        clau: (solver.Value(d_v), solver.Value(vars_dict["slot_var"][clau]), _obtenir_franja_escollida(solver, vars_dict, clau)[0])
         for clau, d_v in vars_dict["dia_var"].items()
     }
 
@@ -542,7 +542,7 @@ def _extreure_cites_estudi(solver: cp_model.CpSolver, variables: Dict[str, Any],
     for p in pacients:
         for id_fase, id_act, act in variables["tasques_per_pacient"][p.id_pacient]:
             clau = (p.id_pacient, id_fase, id_act)
-            _, franja = _franja_escollida(solver, variables, clau)
+            _, franja = _obtenir_franja_escollida(solver, variables, clau)
             cites.append(
                 Cita(
                     id_consultori=";".join(franja.recursos_assignats),
@@ -807,116 +807,355 @@ def avaluar_viabilitat_pacient(
     }
 
 
+def _indexar_franges(
+    franges: List[FranjaHoraria],
+) -> Dict[Tuple[str, str, str], List[FranjaHoraria]]:
+    index: Dict[Tuple[str, str, str], List[FranjaHoraria]] = defaultdict(list)
+    for f in franges:
+        index[(f.id_pacient, f.id_fase, f.id_activitat)].append(f)
+    return index
+
+
+def _obtenir_clau_cita(cita: Cita) -> Tuple[str, str, str]:
+    id_fase, id_activitat = cita.id_prova.split("-", 1)
+    return (cita.id_pacient, id_fase, id_activitat)
+
+
+def _obtenir_dia_i_slot_cita(cita: Cita) -> Tuple[int, int]:
+    return data_a_int(cita.dia), hhmm_to_min(cita.hora_inici) // 5
+
+
+def _calcular_referencies_i_fixacions(
+    cites: List[Cita],
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]],
+    excloure: Optional[set] = None,
+) -> Tuple[
+    Dict[Tuple[str, str, str], Tuple[int, int]],
+    Dict[Tuple[str, str, str], Tuple[int, int, int]],
+]:
+    cites_ref: Dict[Tuple[str, str, str], Tuple[int, int]] = {}
+    fixades: Dict[Tuple[str, str, str], Tuple[int, int, int]] = {}
+
+    for c in cites:
+        clau = _obtenir_clau_cita(c)
+        if excloure is not None and clau in excloure:
+            continue
+
+        d_int, s_int = _obtenir_dia_i_slot_cita(c)
+        cites_ref[clau] = (d_int, s_int)
+
+        candidats = franges_index.get(clau, [])
+        per_dia_i_rec = sorted(
+            {(data_a_int(x.dia), tuple(x.recursos_assignats)) for x in candidats}
+        )
+        tupla_rec = tuple(r.strip() for r in c.id_consultori.split(";") if r.strip())
+        if (d_int, tupla_rec) in per_dia_i_rec:
+            fixades[clau] = (d_int, s_int, per_dia_i_rec.index((d_int, tupla_rec)))
+
+    return cites_ref, fixades
+
+
+def _detectar_cites_mogudes(
+    cites: List[Cita],
+    cites_ref: Dict[Tuple[str, str, str], Tuple[int, int]],
+    excloure: Optional[set] = None,
+) -> List[Dict[str, Any]]:
+    mogudes: List[Dict[str, Any]] = []
+    for c in cites:
+        clau = _obtenir_clau_cita(c)
+        if (excloure is not None and clau in excloure) or clau not in cites_ref:
+            continue
+
+        d_ant, s_ant = cites_ref[clau]
+        d_act, s_act = _obtenir_dia_i_slot_cita(c)
+        if d_act != d_ant or s_act != s_ant:
+            mogudes.append({
+                "id_pacient": c.id_pacient,
+                "id_prova": c.id_prova,
+                "anterior": f"{int_a_data(d_ant)} {min_to_hhmm(s_ant * 5)}",
+                "nova": f"{c.dia} {c.hora_inici}",
+                "id_consultori": c.id_consultori,
+            })
+    return mogudes
+
+
+def _prohibir_assignacio(
+    model: cp_model.CpModel,
+    variables: Dict[str, Any],
+    clau: Tuple[str, str, str],
+    assignacio: Tuple[int, int],
+) -> None:
+    """Impedeix que la tasca `clau` torni exactament al dia i slot indicats."""
+    if clau not in variables["dia_var"]:
+        return
+
+    d_old, s_old = assignacio
+    mateix_dia = model.NewBoolVar(f"no_rep_dia_{clau[0]}_{clau[1]}_{clau[2]}")
+    mateix_slot = model.NewBoolVar(f"no_rep_slot_{clau[0]}_{clau[1]}_{clau[2]}")
+    model.Add(variables["dia_var"][clau] == d_old).OnlyEnforceIf(mateix_dia)
+    model.Add(variables["dia_var"][clau] != d_old).OnlyEnforceIf(mateix_dia.Not())
+    model.Add(variables["slot_var"][clau] == s_old).OnlyEnforceIf(mateix_slot)
+    model.Add(variables["slot_var"][clau] != s_old).OnlyEnforceIf(mateix_slot.Not())
+    model.AddBoolOr([mateix_dia.Not(), mateix_slot.Not()])
+
+
+def _construir_i_resoldre(
+    pacients: List[Pacient],
+    protocol: Protocol,
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]],
+    temps_segons: float,
+    perfil_defecte: Optional[str] = None,
+    fixades_estrictes: Optional[Dict[Tuple[str, str, str], Tuple[int, int, int]]] = None,
+    cites_ref: Optional[Dict[Tuple[str, str, str], Tuple[int, int]]] = None,
+    pes_estabilitat: int = 0,
+    prohibit_assignacio: Optional[Tuple[Tuple[str, str, str], Tuple[int, int]]] = None,
+    aplicar_hints: bool = False,
+):
+    model, variables = _construir_model_base(
+        pacients,
+        protocol,
+        franges_index,
+        incloure_objectiu=True,
+        perfil_defecte=perfil_defecte,
+        assignacions_fixades=fixades_estrictes or {},
+        cites_referencia_estabilitat=cites_ref,
+        pes_estabilitat=pes_estabilitat,
+    )
+    if prohibit_assignacio is not None:
+        _prohibir_assignacio(model, variables, *prohibit_assignacio)
+    if aplicar_hints and fixades_estrictes:
+        _aplicar_hints(fixades_estrictes, model, variables)
+    solver, status = _executar_solver(model, temps_segons)
+    return solver, variables, status
+
+
+def _resoldre_amb_fixacions(
+    pacients: List[Pacient],
+    protocol: Protocol,
+    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]],
+    fixades_estrictes: Dict[Tuple[str, str, str], Tuple[int, int, int]],
+    cites_ref: Dict[Tuple[str, str, str], Tuple[int, int]],
+    permetre_moure_existents: bool,
+    temps_limit_segons: float,
+    pes_estabilitat: int,
+    mode_estricte: str,
+    mode_flexible: str,
+    perfil_defecte: Optional[str] = None,
+    prohibit_assignacio: Optional[Tuple[Tuple[str, str, str], Tuple[int, int]]] = None,
+) -> Tuple[Optional[cp_model.CpSolver], Optional[Dict[str, Any]], Optional[str], Optional[int]]:
+    """Resol primer amb cites fixades i, si cal, amb estabilitat."""
+    solver, variables, status = _construir_i_resoldre(
+        pacients,
+        protocol,
+        franges_index,
+        min(20.0, temps_limit_segons * 0.35),
+        perfil_defecte,
+        fixades_estrictes,
+        prohibit_assignacio=prohibit_assignacio,
+    )
+    if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return solver, variables, mode_estricte, status
+
+    if not permetre_moure_existents:
+        logger.warning("Sense solució sense moure cites existents (%s).", solver.StatusName(status))
+        return None, None, None, None
+
+    logger.info("Reajustant calendari amb pes_estabilitat=%d...", pes_estabilitat)
+    solver, variables, status = _construir_i_resoldre(
+        pacients,
+        protocol,
+        franges_index,
+        max(20.0, temps_limit_segons - solver.WallTime()),
+        perfil_defecte,
+        fixades_estrictes,
+        cites_ref,
+        pes_estabilitat,
+        prohibit_assignacio,
+        aplicar_hints=True,
+    )
+    if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        return solver, variables, mode_flexible, status
+    return None, None, None, None
+
+
+def _construir_resultat_insercio(
+    solver: cp_model.CpSolver,
+    variables: Dict[str, Any],
+    pacients: List[Pacient],
+    nou_pacient: Pacient,
+    cites_ref: Dict[Tuple[str, str, str], Tuple[int, int]],
+    status: int,
+    mode_resolucio: str,
+) -> Dict[str, Any]:
+    cites_actualitzades = _extreure_cites_estudi(solver, variables, pacients)
+    cites_noves = [
+        c for c in cites_actualitzades if c.id_pacient == nou_pacient.id_pacient
+    ]
+    return {
+        "estat": solver.StatusName(status),
+        "mode_resolucio": mode_resolucio,
+        "cites_protocol_actualitzades": cites_actualitzades,
+        "cites_noves_pacient": cites_noves,
+        "cites_mogudes": _detectar_cites_mogudes(cites_actualitzades, cites_ref),
+    }
+
+
 def inserir_pacient_protocol(
     estudi: Estudi,
     id_protocol: str,
     nou_pacient: Pacient,
     permetre_moure_existents: bool = True,
-    pes_estabilitat: int = 10,
     temps_limit_segons: float = 90.0,
     perfil_defecte: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
     """Encaixa `nou_pacient` dins `id_protocol` aprofitant les `Cita` existents a `estudi`."""
+    pes_estabilitat = 10
+
     protocol = next((p for p in estudi.llista_protocols if p.id_protocol == id_protocol), None)
     if protocol is None:
         raise ValueError(f"No s'ha trobat el protocol {id_protocol} a l'estudi.")
 
     pacients = [p for p in estudi.llista_pacients if p.id_protocol == id_protocol]
     franges = generar_finestres_valides(estudi, id_protocol, guardar_json_sortida=None)
+    franges_index = _indexar_franges(franges)
 
-    franges_index: Dict[Tuple[str, str, str], List[FranjaHoraria]] = defaultdict(list)
-    for f in franges:
-        franges_index[(f.id_pacient, f.id_fase, f.id_activitat)].append(f)
+    ids_antics = {
+        p.id_pacient for p in pacients if p.id_pacient != nou_pacient.id_pacient
+    }
+    cites_existents = [c for c in estudi.llista_cites if c.id_pacient in ids_antics]
+    cites_ref, fixades_estrictes = _calcular_referencies_i_fixacions(cites_existents, franges_index)
 
-    ids_antics = {p.id_pacient for p in pacients if p.id_pacient != nou_pacient.id_pacient}
-    cites_ref: Dict[Tuple[str, str, str], Tuple[int, int]] = {}
-    fixades_estrictes: Dict[Tuple[str, str, str], Tuple[int, int, int]] = {}
-
-    for c in estudi.llista_cites:
-        if c.id_pacient not in ids_antics:
-            continue
-        f_id, a_id = c.id_prova.split("-", 1)
-        clau = (c.id_pacient, f_id, a_id)
-        d_int = data_a_int(c.dia)
-        s_int = hhmm_to_min(c.hora_inici) // 5
-        cites_ref[clau] = (d_int, s_int)
-
-        cands = franges_index.get(clau, [])
-        per_dia_i_rec = sorted({(data_a_int(x.dia), tuple(x.recursos_assignats)) for x in cands})
-        tupla_rec = tuple(r.strip() for r in c.id_consultori.split(";") if r.strip())
-        if (d_int, tupla_rec) in per_dia_i_rec:
-            fixades_estrictes[clau] = (d_int, s_int, per_dia_i_rec.index((d_int, tupla_rec)))
-
-    logger.info("Inserint %s: provant encaix directe sense moure cites existents...", nou_pacient.id_pacient)
-    model_strict, vars_strict = _construir_model_base(
+    solver, variables, mode_resolucio, status = _resoldre_amb_fixacions(
         pacients,
         protocol,
         franges_index,
-        incloure_objectiu=True,
-        perfil_defecte=perfil_defecte,
-        assignacions_fixades=fixades_estrictes,
+        fixades_estrictes,
+        cites_ref,
+        permetre_moure_existents,
+        temps_limit_segons,
+        pes_estabilitat,
+        "INSERCIO_DIRECTA_SENSE_CANVIS",
+        "REAJUSTAMENT_MINIM_AMB_ESTABILITAT",
+        perfil_defecte,
     )
-    solver, status = _executar_solver(model_strict, min(20.0, temps_limit_segons * 0.35))
-    vars_final = vars_strict
-    mode_resolucio = "INSERCIO_DIRECTA_SENSE_CANVIS"
-
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE) and permetre_moure_existents:
-        logger.info(
-            "Inserint %s: encaix directe impossible (%s); reajustant amb pes_estabilitat=%d...",
-            nou_pacient.id_pacient,
-            solver.StatusName(status),
-            pes_estabilitat,
-        )
-        mode_resolucio = "REAJUSTAMENT_MINIM_AMB_ESTABILITAT"
-        model_flex, vars_flex = _construir_model_base(
-            pacients,
-            protocol,
-            franges_index,
-            incloure_objectiu=True,
-            perfil_defecte=perfil_defecte,
-            cites_referencia_estabilitat=cites_ref,
-            pes_estabilitat=pes_estabilitat,
-        )
-        _aplicar_hints(fixades_estrictes, model_flex, vars_flex)
-        solver, status = _executar_solver(model_flex, max(20.0, temps_limit_segons - solver.WallTime()))
-        vars_final = vars_flex
-
-    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        logger.warning(
-            "No s'ha pogut inserir %s al protocol %s (%s; R07/R11).",
-            nou_pacient.id_pacient,
-            id_protocol,
-            solver.StatusName(status),
-        )
+    if solver is None or variables is None or status is None:
+        logger.warning("No s'ha pogut inserir %s al protocol %s.", nou_pacient.id_pacient, id_protocol)
         return None
 
-    cites_actualitzades = _extreure_cites_estudi(solver, vars_final, pacients)
-    cites_noves = [c for c in cites_actualitzades if c.id_pacient == nou_pacient.id_pacient]
+    return _construir_resultat_insercio(
+        solver, variables, pacients, nou_pacient, cites_ref, status, mode_resolucio
+    )
 
-    cites_mogudes: List[Dict[str, Any]] = []
-    for c in cites_actualitzades:
-        if c.id_pacient == nou_pacient.id_pacient:
-            continue
-        f_id, a_id = c.id_prova.split("-", 1)
-        clau = (c.id_pacient, f_id, a_id)
-        if clau in cites_ref:
-            d_ant, s_ant = cites_ref[clau]
-            if data_a_int(c.dia) != d_ant or (hhmm_to_min(c.hora_inici) // 5) != s_ant:
-                cites_mogudes.append({
-                    "id_pacient": c.id_pacient,
-                    "id_prova": c.id_prova,
-                    "anterior": f"{int_a_data(d_ant)} {min_to_hhmm(s_ant * 5)}",
-                    "nova": f"{c.dia} {c.hora_inici}",
-                    "id_consultori": c.id_consultori,
-                })
+
+def _construir_resultat_reprogramacio(
+    solver: cp_model.CpSolver,
+    variables: Dict[str, Any],
+    pacients: List[Pacient],
+    id_pacient: str,
+    id_prova: str,
+    cites_ref: Dict[Tuple[str, str, str], Tuple[int, int]],
+    clau_objectiu: Tuple[str, str, str],
+    status: int,
+    mode_resolucio: str,
+) -> Optional[Dict[str, Any]]:
+    cites_actualitzades = _extreure_cites_estudi(solver, variables, pacients)
+    cita_nova = next(
+        (
+            c
+            for c in cites_actualitzades
+            if c.id_pacient == id_pacient and c.id_prova == id_prova
+        ),
+        None,
+    )
+    if cita_nova is None:
+        return None
 
     return {
         "estat": solver.StatusName(status),
         "mode_resolucio": mode_resolucio,
+        "cita_nova": cita_nova,
         "cites_protocol_actualitzades": cites_actualitzades,
-        "cites_noves_pacient": cites_noves,
-        "cites_mogudes": cites_mogudes,
+        "cites_mogudes": _detectar_cites_mogudes(
+            cites_actualitzades, cites_ref, excloure={clau_objectiu}
+        ),
     }
+
+
+def _obtenir_context_reprogramacio(
+    estudi: Estudi,
+    id_protocol: str,
+    id_pacient: str,
+    id_prova: str,
+):
+    protocol = next((p for p in estudi.llista_protocols if p.id_protocol == id_protocol), None)
+    if protocol is None:
+        raise ValueError(f"No s'ha trobat el protocol {id_protocol} a l'estudi.")
+
+    pacients = [p for p in estudi.llista_pacients if p.id_protocol == id_protocol]
+    if not any(p.id_pacient == id_pacient for p in pacients):
+        raise ValueError(f"El pacient {id_pacient} no pertany al protocol {id_protocol}.")
+
+    franges = generar_finestres_valides(estudi, id_protocol, guardar_json_sortida=None)
+    franges_index = _indexar_franges(franges)
+    clau_objectiu = (id_pacient, *id_prova.split("-", 1))
+    cites_ref, fixades_estrictes = _calcular_referencies_i_fixacions(
+        estudi.llista_cites, franges_index, excloure={clau_objectiu}
+    )
+    return protocol, pacients, franges_index, clau_objectiu, cites_ref, fixades_estrictes
+
+
+def reprogramar_cita_protocol(
+    estudi: Estudi,
+    id_protocol: str,
+    id_pacient: str,
+    id_prova: str,
+    cita_cancelada: Optional[Cita] = None,
+    permetre_moure_existents: bool = True,
+    temps_limit_segons: float = 90.0,
+) -> Optional[Dict[str, Any]]:
+    """Reprograma una cita cancel·lada dins del seu protocol.
+
+    La cita ja no és a `estudi.llista_cites`: el mètode de domini l'ha eliminada
+    abans de cridar aquesta funció. La resta de cites es mantenen fixes si és
+    possible; si no, es reajusten amb una penalització d'estabilitat.
+    """
+    pes_estabilitat = 10
+    protocol, pacients, franges_index, clau_objectiu, cites_ref, fixades_estrictes = (
+        _obtenir_context_reprogramacio(estudi, id_protocol, id_pacient, id_prova)
+    )
+    prohibit_assignacio = None
+    if cita_cancelada is not None:
+        prohibit_assignacio = (clau_objectiu, _obtenir_dia_i_slot_cita(cita_cancelada))
+
+    solver, variables, mode_resolucio, status = _resoldre_amb_fixacions(
+        pacients,
+        protocol,
+        franges_index,
+        fixades_estrictes,
+        cites_ref,
+        permetre_moure_existents,
+        temps_limit_segons,
+        pes_estabilitat,
+        "REPROGRAMACIO_SENSE_CANVIS",
+        "REPROGRAMACIO_AMB_ESTABILITAT",
+        None,
+        prohibit_assignacio,
+    )
+    if solver is None or variables is None or status is None:
+        logger.warning("No s'ha pogut reprogramar %s del pacient %s.", id_prova, id_pacient)
+        return None
+
+    return _construir_resultat_reprogramacio(
+        solver,
+        variables,
+        pacients,
+        id_pacient,
+        id_prova,
+        cites_ref,
+        clau_objectiu,
+        status,
+        mode_resolucio,
+    )
 
 
 def _imprimir_resultats(cites: List[Cita], nomes_resum: bool) -> None:
