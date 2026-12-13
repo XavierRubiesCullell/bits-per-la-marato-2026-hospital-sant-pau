@@ -20,7 +20,7 @@
       ],
       "hora_inicial": "08:00",
       "hora_final": "15:00",
-      "perfil": "equilibrat",
+      "perfil": "treballador",
       "restriccions_calendari": []
     },
     {
@@ -43,7 +43,7 @@
       ],
       "hora_inicial": "08:00",
       "hora_final": "15:00",
-      "perfil": "equilibrat",
+      "perfil": "jubilat",
       "restriccions_calendari": []
     },
     {
@@ -89,7 +89,7 @@
       ],
       "hora_inicial": "08:00",
       "hora_final": "15:00",
-      "perfil": "equilibrat",
+      "perfil": "treballador",
       "restriccions_calendari": []
     },
     {
@@ -112,7 +112,7 @@
       ],
       "hora_inicial": "08:00",
       "hora_final": "15:00",
-      "perfil": "equilibrat",
+      "perfil": "jubilat",
       "restriccions_calendari": []
     },
     {
@@ -158,7 +158,7 @@
       ],
       "hora_inicial": "08:00",
       "hora_final": "15:00",
-      "perfil": "equilibrat",
+      "perfil": "treballador",
       "restriccions_calendari": []
     },
     {
@@ -181,7 +181,7 @@
       ],
       "hora_inicial": "08:00",
       "hora_final": "15:00",
-      "perfil": "equilibrat",
+      "perfil": "jubilat",
       "restriccions_calendari": []
     },
     {
@@ -227,7 +227,7 @@
       ],
       "hora_inicial": "08:00",
       "hora_final": "15:00",
-      "perfil": "equilibrat",
+      "perfil": "treballador",
       "restriccions_calendari": []
     }
   ],

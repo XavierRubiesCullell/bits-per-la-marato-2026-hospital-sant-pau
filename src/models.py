@@ -511,3 +511,20 @@ class Estudi:
             id_protocol=id_protocol,
             resultat_insercio=resultat_insercio,
         )
+
+    def exportar_grafic_protocol(
+        self,
+        ruta_imatge: str = "protocol.png",
+        id_protocol: Optional[str] = None,
+    ) -> str:
+        """Genera una imatge general del protocol: fases, finestres i activitats per fase."""
+        from src.visualitzador import generar_grafic_protocol
+        from src.utils import resol_ruta
+
+        protocol = next(
+            (p for p in self.llista_protocols if p.id_protocol == id_protocol),
+            self.llista_protocols[0] if self.llista_protocols else None,
+        )
+        if protocol is None:
+            raise ValueError("No s'ha trobat cap protocol a l'estudi.")
+        return generar_grafic_protocol(protocol, ruta_sortida=resol_ruta(ruta_imatge))

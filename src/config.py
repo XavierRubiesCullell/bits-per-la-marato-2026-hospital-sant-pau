@@ -230,6 +230,6 @@ _MODEL = _carregar_model()
 
 MINUT_INFORME_DISPONIBLE: int = int(_MODEL["minut_informe_disponible"])
 GRUPS_SALA_FIDELITAT = set(_MODEL["grups_sala_fidelitat"])
-
 PLANIFICACIO = _carregar_planificacio(_MODEL)
 VIABILITAT = _carregar_viabilitat(_MODEL)
+ORDRE_FASES: list[str] = list(_MODEL["ordre_fases"])

@@ -82,9 +82,36 @@ def _planificar_global(
             solver.StatusName(status), int(solver.ObjectiveValue()), solver.WallTime(),
         )
         return solver, variables
+
+    temps_usat = solver.WallTime()
+    temps_restant = max(
+        PLANIFICACIO.temps_minim_etapa_segons,
+        temps_limit_segons - temps_usat,
+    )
     logger.warning(
-        "Mode GLOBAL: %s (%.1fs) — conflicte de capacitat o temps esgotat (R07/R11).",
-        solver.StatusName(status), solver.WallTime(),
+        "Mode GLOBAL amb objectiu: %s (%.1fs). Reintent només factibilitat (%.1fs)...",
+        solver.StatusName(status), temps_usat, temps_restant,
+    )
+    solver_f, variables_f, status_f = _construir_i_resoldre(
+        ordenats,
+        protocol,
+        franges_index,
+        temps_restant,
+        perfil_defecte=perfil_defecte,
+        perfils_per_pacient=perfils_per_pacient,
+        pesos_custom=pesos_custom,
+        incloure_objectiu=False,
+    )
+    if _es_factible(status_f):
+        logger.info(
+            "Mode GLOBAL (factibilitat): %s | %.2fs",
+            solver_f.StatusName(status_f), solver_f.WallTime(),
+        )
+        return solver_f, variables_f
+    logger.warning(
+        "Mode GLOBAL: %s (%.1fs) — sense solució ni en factibilitat. "
+        "Es cau a l'estratègia incremental.",
+        solver_f.StatusName(status_f), solver_f.WallTime(),
     )
     return None
 
@@ -238,10 +265,13 @@ def _planificar_pacients_estudi(
     _log_ranking(estrategia_ordre, metriques)
 
     if mode is ModePlanificacio.GLOBAL:
-        return _planificar_global(
+        resultat = _planificar_global(
             ordenats, protocol, franges_index, temps_limit_segons,
             perfil_defecte, perfils_per_pacient, pesos_custom,
         )
+        if resultat is not None:
+            return resultat
+        logger.warning("Mode GLOBAL sense solució: es passa a l'estratègia incremental.")
     return _planificar_sequencial(
         ordenats, protocol, franges_index, temps_limit_segons,
         perfil_defecte, perfils_per_pacient, pesos_custom,

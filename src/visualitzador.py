@@ -21,6 +21,18 @@ PALETA_PACIENTS = [
     "#e11d48", "#9333ea", "#0284c7", "#16a34a", "#ca8a04",
 ]
 
+# Color per fase del protocol (per veure clarament les franges de cada fase).
+PALETA_FASES = {
+    "S": "#94a3b8",
+    "B": "#38bdf8",
+    "W4": "#34d399",
+    "W8": "#fbbf24",
+    "W12": "#fb923c",
+    "W16": "#f472b6",
+    "W20": "#a78bfa",
+    "W24": "#2dd4bf",
+}
+
 
 def generar_html_calendari(
     estudi: "Estudi",
@@ -380,39 +392,29 @@ def generar_grafic_timeline(
 
         d0_min_dt = datetime.strptime(p.d0_min, "%Y-%m-%d")
         d0_max_dt = datetime.strptime(p.d0_max, "%Y-%m-%d")
-        inici_horitzo = d0_min_dt + timedelta(days=offset_min)
-        fi_horitzo = d0_max_dt + timedelta(days=offset_max)
 
-        ax.plot(
-            [inici_horitzo, fi_horitzo], [y, y],
-            color="#e2e8f0", linewidth=8, solid_capstyle="butt", zorder=1,
-        )
-
-        if mostrar_finestra_d0:
+        # 1. Franges de cada fase del protocol (color per fase).
+        for fase in protocol.llista_fase:
+            inici_fase = d0_min_dt + timedelta(days=fase.dia_min)
+            fi_fase = d0_max_dt + timedelta(days=fase.dia_max)
             ax.plot(
-                [d0_min_dt, d0_max_dt], [y, y],
-                color="#bae6fd", linewidth=8, solid_capstyle="butt", zorder=2,
+                [inici_fase, fi_fase], [y, y],
+                color=PALETA_FASES.get(fase.id_fase, "#cbd5e1"),
+                linewidth=9, solid_capstyle="butt", alpha=0.9, zorder=1,
             )
 
-        dies_disp: List[datetime] = []
+        # 2. Dies bloquejats del pacient (poques creus, no tapen les fases).
         dies_bloq: List[datetime] = []
+        inici_horitzo = d0_min_dt + timedelta(days=offset_min)
+        fi_horitzo = d0_max_dt + timedelta(days=offset_max)
         n_dies = (fi_horitzo - inici_horitzo).days + 1
         for d_off in range(n_dies):
             dt = inici_horitzo + timedelta(days=d_off)
             dia_s = dt.strftime("%Y-%m-%d")
-            if dia_s in tancaments_generals:
-                continue
-            if not p.dies_setmana_disponibles[dt.weekday()]:
-                continue
             if dia_s in blocs_pacient[p_id]:
                 dies_bloq.append(dt)
-            else:
-                dies_disp.append(dt)
-
-        if dies_disp:
-            ax.scatter(dies_disp, [y] * len(dies_disp), color="#60a5fa", s=18, alpha=0.65, zorder=3)
         if dies_bloq:
-            ax.scatter(dies_bloq, [y] * len(dies_bloq), color="#94a3b8", marker="x", s=22, linewidths=1.1, zorder=3)
+            ax.scatter(dies_bloq, [y] * len(dies_bloq), color="#334155", marker="x", s=24, linewidths=1.3, zorder=3)
 
         dies_normals: List[datetime] = []
         dies_critics: List[datetime] = []
@@ -471,10 +473,11 @@ def generar_grafic_timeline(
     )
 
     elements_llegenda = [
-        Line2D([0], [0], color="#e2e8f0", lw=6, label="Horitzó protocol (S..W24)"),
-        Line2D([0], [0], color="#bae6fd", lw=6, label="Finestra D0"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="#60a5fa", markersize=6, label="Dia disponible base"),
-        Line2D([0], [0], marker="x", color="#94a3b8", linestyle="None", markersize=6, label="Bloqueig pacient"),
+        Line2D([0], [0], color=PALETA_FASES.get(f.id_fase, "#cbd5e1"), lw=8, label=f.id_fase)
+        for f in protocol.llista_fase
+    ]
+    elements_llegenda += [
+        Line2D([0], [0], marker="x", color="#334155", linestyle="None", markersize=7, label="Bloqueig pacient"),
         Line2D([0], [0], marker="D", color="w", markerfacecolor="#1d4ed8", markersize=7, label="Dia visita assignat"),
         Line2D([0], [0], marker="D", color="w", markerfacecolor="#dc2626", markersize=7, label="Dia amb PET01 / RM01"),
     ]
@@ -489,7 +492,88 @@ def generar_grafic_timeline(
 
     ax.legend(
         handles=elements_llegenda, loc="upper center", bbox_to_anchor=(0.5, -0.08),
-        ncol=4, frameon=False, fontsize=9,
+        ncol=6, frameon=False, fontsize=9,
+    )
+
+    plt.tight_layout()
+    fig.savefig(ruta_sortida, bbox_inches="tight")
+    plt.close(fig)
+    return ruta_sortida
+
+def generar_grafic_protocol(
+    protocol,
+    ruta_sortida: str = "protocol.png",
+) -> str:
+    """Genera una imatge general del protocol: una fila per fase amb la seva
+    finestra temporal (respecte D0), el nombre d'activitats i la llista d'activitats.
+    """
+    from src.config import ORDRE_FASES
+
+    fases = sorted(
+        protocol.llista_fase,
+        key=lambda f: ORDRE_FASES.index(f.id_fase) if f.id_fase in ORDRE_FASES else 99,
+    )
+    if not fases:
+        raise ValueError("El protocol no té fases.")
+
+    offset_min = min(f.dia_min for f in fases)
+    offset_max = max(f.dia_max for f in fases)
+    n = len(fases)
+
+    fig, ax = plt.subplots(figsize=(15, max(4.5, n * 0.85 + 1.8)), dpi=150)
+
+    for idx, fase in enumerate(fases):
+        y = n - 1 - idx
+        color = PALETA_FASES.get(fase.id_fase, "#cbd5e1")
+        acts = list(fase.llista_activitats)
+        ids = [a.id_activitat + ("*" if a.opcional else "") for a in acts]
+        centre = (fase.dia_min + fase.dia_max) / 2
+
+        # Finestra de la fase
+        ax.plot(
+            [fase.dia_min, fase.dia_max], [y, y],
+            color=color, linewidth=14, solid_capstyle="round", zorder=2,
+        )
+        # Rang de la finestra (una sola etiqueta centrada, sense solapar-se)
+        ax.text(
+            centre, y + 0.28, f"[D0{fase.dia_min:+d}, D0{fase.dia_max:+d}]",
+            fontsize=8, ha="center", va="bottom", color="#334155",
+        )
+        # Nombre d'activitats
+        ax.text(
+            centre, y - 0.30, f"{len(ids)} activitats",
+            fontsize=8.5, ha="center", va="top", color="#0f172a", fontweight="bold",
+        )
+        # Llista d'activitats a la dreta (repartida en línies curtes)
+        linies = [", ".join(ids[i:i + 5]) for i in range(0, len(ids), 5)]
+        ax.text(
+            offset_max + 8, y, "\n".join(linies),
+            fontsize=8.5, ha="left", va="center", color="#0f172a",
+        )
+
+    # Línia D0
+    ax.axvline(0, color="#dc2626", linestyle="--", linewidth=1.2, zorder=1)
+    ax.text(0, n + 0.35, "D0 (basal B-A09)", color="#dc2626", ha="center", va="bottom", fontsize=9, fontweight="bold")
+
+    ax.set_yticks([n - 1 - i for i in range(n)])
+    ax.set_yticklabels([f"{f.id_fase} · {f.nom_fase}" for f in fases], fontsize=10, fontweight="medium")
+    ax.set_xlim(offset_min - 4, offset_max + 85)
+    ax.set_ylim(-0.7, n + 0.9)
+    ax.set_xlabel("Dies respecte D0 (D0 = dia basal B-A09)", fontsize=10, fontweight="bold")
+    ax.set_ylabel("Fase del protocol", fontsize=10, fontweight="bold")
+    ax.grid(axis="x", linestyle="--", alpha=0.45, color="#cbd5e1")
+    ax.set_title(
+        f"Protocol {protocol.id_protocol} · fases, finestres i activitats",
+        fontsize=13, fontweight="bold", pad=16,
+    )
+
+    # Capçalera de la columna d'activitats
+    ax.text(offset_max + 8, n + 0.35, "Activitats de la fase", fontsize=9, fontweight="bold", color="#475569")
+    # Nota al peu (fora dels eixos, inclosa pel bbox tight)
+    fig.text(
+        0.01, 0.005,
+        "* activitat opcional (només si el pacient és accessible i accepta el subestudi Tau)",
+        fontsize=8, color="#64748b", ha="left", va="bottom",
     )
 
     plt.tight_layout()

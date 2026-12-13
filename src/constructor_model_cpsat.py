@@ -756,12 +756,13 @@ def _construir_i_resoldre(
     pes_estabilitat: int = 0,
     prohibit_assignacio: Optional[Tuple[Tuple[str, str, str], Tuple[int, int]]] = None,
     hints: Optional[Dict[Tuple[str, str, str], Tuple[int, int, int]]] = None,
+    incloure_objectiu: bool = True,
 ) -> Tuple[cp_model.CpSolver, Dict[str, Any], int]:
     model, variables = _construir_model_base(
         pacients,
         protocol,
         franges_index,
-        incloure_objectiu=True,
+        incloure_objectiu=incloure_objectiu,
         perfil_defecte=perfil_defecte,
         perfils_per_pacient=perfils_per_pacient,
         pesos_custom=pesos_custom,
