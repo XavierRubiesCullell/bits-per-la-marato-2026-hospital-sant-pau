@@ -102,3 +102,4 @@ _MODEL = _carregar_model()
 
 MINUT_INFORME_DISPONIBLE: int = int(_MODEL["minut_informe_disponible"])
 GRUPS_SALA_FIDELITAT = set(_MODEL["grups_sala_fidelitat"])
+ORDRE_FASES: list[str] = list(_MODEL["ordre_fases"])
