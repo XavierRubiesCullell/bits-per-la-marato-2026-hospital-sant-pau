@@ -590,8 +590,29 @@ def _planificar_pacients_estudi(
         if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             logger.info("Mode GLOBAL: %s | score objectiu: %d | %.2fs", solver.StatusName(status), int(solver.ObjectiveValue()), solver.WallTime())
             return solver, variables
-        logger.warning("Mode GLOBAL: %s (%.1fs) — conflicte de capacitat o temps esgotat (R07/R11).", solver.StatusName(status), solver.WallTime())
-        return None
+
+        # Fallback: si l'optimització no troba res dins del temps, resolem només
+        # factibilitat (sense funció objectiu), que és molt més ràpid i garanteix solució.
+        temps_usat = solver.WallTime()
+        temps_restant = max(20.0, temps_limit_segons - temps_usat)
+        logger.warning(
+            "Mode GLOBAL amb objectiu: %s (%.1fs). Reintent només factibilitat (%.1fs)...",
+            solver.StatusName(status), temps_usat, temps_restant,
+        )
+        model_f, variables_f = _construir_model_base(
+            ordenats, protocol, franges_index, incloure_objectiu=False,
+            perfil_defecte=perfil_defecte, perfils_per_pacient=perfils_per_pacient, pesos_custom=pesos_custom,
+        )
+        solver_f, status_f = _executar_solver(model_f, temps_restant)
+        if status_f in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            logger.info("Mode GLOBAL (factibilitat): %s | %.2fs", solver_f.StatusName(status_f), solver_f.WallTime())
+            return solver_f, variables_f
+        logger.warning(
+            "Mode GLOBAL: %s (%.1fs) — sense solució ni en factibilitat. "
+            "Es cau a l'estratègia incremental per garantir una agenda factible.",
+            solver_f.StatusName(status_f), solver_f.WallTime(),
+        )
+        # No retornem: continuem amb l'estratègia incremental de sota.
 
     acumulats: List[Pacient] = []
     assignacions: Dict[Tuple[str, str, str], Tuple[int, int, int]] = {}

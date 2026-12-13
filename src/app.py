@@ -32,8 +32,8 @@ from src.utils import data_a_int, hhmm_to_min, int_a_data, min_to_hhmm, resol_ru
 
 RUTA_ESTUDI_BASE = "data/processed/estudi.json"
 RUTA_ESTUDI_PLANIFICAT = "data/processed/estudi_planificat.json"
-RUTA_CACHE_SEQ = "data/processed/resultats_sequential.json"
-RUTA_CACHE_GLOB = "data/processed/resultats_global.json"
+RUTA_CACHE_SEQ = "outputs/resultats_sequential.json"
+RUTA_CACHE_GLOB = "outputs/resultats_global.json"
 
 NOMS_DIES = ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"]
 
@@ -89,7 +89,9 @@ def desar_resultat_mode(ruta_rel: str, cites: Optional[List[Cita]], temps_s: flo
         "temps_s": round(temps_s, 2),
         "cites": [c.to_dict() for c in (cites or [])],
     }
-    with open(resol_ruta(ruta_rel), "w", encoding="utf-8") as f:
+    ruta = Path(resol_ruta(ruta_rel))
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    with open(ruta, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
     return {
         "factible": payload["factible"],
