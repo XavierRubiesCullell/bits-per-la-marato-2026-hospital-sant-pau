@@ -832,116 +832,6 @@ st.dataframe(df_pacients, use_container_width=True, hide_index=True)
 st.divider()
 
 # ------------------------------------------------------------------------------
-# SECCIÓ 2: MOTOR MATEMÀTIC (REGLES HARD INTERPRETADES, OBJECTIU I GRÀFIC PESOS)
-# ------------------------------------------------------------------------------
-st.header("2. Formulació del Motor Matemàtic")
-
-st.subheader("2.1 Regles Clíniques Obligatòries (`HARD Constraints`)")
-st.markdown(
-    "Totes les solucions generades pel motor compleixen de manera estricta **les normes del protocol**:"
-)
-
-tab_a, tab_b, tab_c, tab_d = st.tabs([
-    "🧭 Àncora i fases",
-    "🔗 Requeriments per visita",
-    "🚶 Descansos i trasllats",
-    "📄 Generació de resultats",
-])
-
-with tab_a:
-    st.markdown(
-        """
-- L'administració basal `B-A09` fixa el dia **D0** dins `[d0_min, d0_max]`.
-- Cada fase (`S` … `W24`) queda dins `[D0 + dia_min, D0 + dia_max]`.
-- No s'inicia una fase fins a tancar l'anterior amb `A10`.
-"""
-    )
-
-with tab_b:
-    c1, c2 = st.columns(2)
-    with c1:
-        st.markdown(
-            """
-- `A02` ← `A03`
-- `A08` ← `A02` + resultats de `A05` i `A06`
-- `A09` ← `A08`
-- `A10` és l'última de la visita
-"""
-        )
-    with c2:
-        st.markdown(
-            """
-- `A06` i `A07` en dies diferents
-- `A07` només si accessible i acceptat
-- A `S`: `A01` és la primera
-- A `S`: `A08` ← resultats de `A03`
-"""
-        )
-
-with tab_c:
-    st.markdown(
-        """
-- `A04`: descans posterior de **15 min** (no se suma)
-- **5 min** entre sales del mateix edifici; **15 min** entre edificis (A↔B)
-- **+10 min** de reserva de cada recurs per activitat
-- El total de proves diàries no supera el **màxim actiu** del pacient
-"""
-    )
-
-with tab_d:
-    st.markdown(
-        """
-- `A03`: 08:00 del **D+2**
-- `A05`: 08:00 del **D+1**
-- `A06`: 08:00 del **D+1**
-"""
-    )
-
-st.subheader("2.2 Funció Objectiu: què intenta optimitzar el model")
-st.markdown(
-    "Un cop garantides les regles dures, el model busca l'agenda **més còmoda possible**. "
-    "Ho fa sumant un **cost** per a cada criteri: com més gran és el valor d'un criteri, pitjor és l'agenda en aquell aspecte."
-)
-
-st.markdown("**Els 7 criteris que minimitzem:**")
-st.markdown(
-    """
-1. **Dies presencials** — menys dies a l'hospital.
-2. **Desviació de D0** — començar tan a prop com es pugui del dia preferit.
-3. **Canvis d'edifici (A↔B)** — evitar creuar d'edifici el mateix dia.
-4. **Espera intradia** — menys minuts morts entre la primera i l'última prova del dia.
-5. **Fidelitat de sala** — mantenir el mateix consultori/box quan es pot.
-6. **Respir post-prova** — fins a 30 min de pausa després de proves llargues (≥ 75 min).
-7. **Amplitud de fase** — compactar cada fase fins a la visita de tancament `A10`.
-"""
-)
-
-st.markdown(
-    "**Perfils de pacient:** cada perfil pondera de manera diferent aquests 7 criteris "
-    "(un treballador prioritza compactar dies; un jubilat, evitar desplaçaments i tenir pauses)."
-)
-st.plotly_chart(construir_grafic_pesos_soft(), use_container_width=True)
-
-st.markdown(
-    "**En afegir un pacient nou (admissió dinàmica):** es penalitza moure cites ja confirmades "
-    "—més si canvia el dia que si només canvia l'hora— per protegir l'estabilitat de l'agenda."
-)
-
-st.markdown("Amb aquests criteris i pesos, el cost total que el model minimitza és:")
-st.latex(
-    r"""
-    Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}} \Big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \Big)
-    """
-)
-st.caption(
-    "On $E_k$ és l'escala de normalització del criteri $k$, $w_{p,k}$ el pes del criteri per al pacient $p$ "
-    "(segons el seu perfil) i $\\Phi_{p,k}(x)$ el valor mesurat del criteri a l'agenda $x$. "
-    "L'escala només serveix perquè dies i minuts es puguin sumar de manera comparable."
-)
-
-st.divider()
-
-# ------------------------------------------------------------------------------
 # SECCIÓ 3: RESULTATS D'EXECUCIÓ GLOBAL VS. SEQÜENCIAL
 # ------------------------------------------------------------------------------
 st.header("3. Comparativa d'Execució: Mode Seqüencial vs. Mode Global")
@@ -949,6 +839,37 @@ st.markdown(
     " Comparem l'estratègia **Seqüencial (*Fix & Relax + Warm-Start* per índex de dificultat)** amb la resolució "
     "**Global Simultània** de tots els pacients alhora."
 )
+
+with st.expander("ℹ️ Com funciona el model (regles, criteris i funció objectiu)", expanded=False):
+    st.markdown("El model resol un problema de programació amb restriccions (CP-SAT) en dues capes:")
+    st.markdown(
+        """
+**1) Regles dures (sempre es compleixen)**
+- **Finestres:** B-A09 fixa el D0 dins `[d0_min, d0_max]`; cada fase dins `[D0+dia_min, D0+dia_max]`.
+- **Ordre:** cada fase després de tancar l'anterior; `A01` primera a S; `A10` última de cada visita.
+- **Dependències:** `A02`←`A03`; `A08`←`A02` + resultats de `A05`/`A06`; `A09`←`A08`; `A06` i `A07` en dies diferents; `A07` només si és elegible/acceptat.
+- **Resultats:** `A03` a D+2 (08:00); `A05`/`A06` a D+1 (08:00).
+- **Recursos:** sense solapaments i +10 min de preparació; 5 min de trasllat (mateix edifici) / 15 min (A↔B); `A04` descans 15 min; màxim actiu diari.
+"""
+    )
+    st.markdown(
+        """
+**2) Criteris SOFT (el model els minimitza)**
+1. Dies presencials · 2. Desviació de D0 · 3. Canvis d'edifici A↔B · 4. Espera intradia · 5. Fidelitat de sala · 6. Respir post-prova · 7. Amplitud de fase.
+"""
+    )
+    st.markdown(
+        "**Pesos per perfil:** cada perfil pondera diferent aquests criteris "
+        "(treballador → compactar dies; jubilat → evitar desplaçaments i tenir pauses)."
+    )
+    st.plotly_chart(construir_grafic_pesos_soft(), use_container_width=True)
+    st.markdown(
+        "**Cost total que es minimitza** (en admissió dinàmica s'hi afegeix una penalització per moure cites confirmades):"
+    )
+    st.latex(r"Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}} \big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \big)")
+    st.caption(
+        "On E_k és l'escala de normalització, w_{p,k} el pes del criteri segons el perfil del pacient i Phi_{p,k}(x) el valor mesurat del criteri."
+    )
 
 if st.button("⚡ Executar / Actualitzar Tots Dos Modes (Seqüencial + Global)", type="primary"):
     for nom_m, clau_st, ruta_c in (
