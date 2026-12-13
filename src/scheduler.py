@@ -979,8 +979,6 @@ if __name__ == "__main__":
     parser.add_argument("-t", "--temps", type=float, default=300.0)
     parser.add_argument("--resum", action="store_true")
     parser.add_argument("--exportar", default=None)
-    parser.add_argument("--html", default=None, help="Ruta per generar el calendari visual en HTML.")
-    parser.add_argument("--grafic", default=None, help="Ruta de sortida per a la imatge del calendari (ex: calendari.png).")
     args = parser.parse_args()
 
     mapa_perfils = dict(item.split(":", 1) for item in args.perfils)
@@ -1005,13 +1003,3 @@ if __name__ == "__main__":
         with open(ruta, "w", encoding="utf-8") as f:
             json.dump([c.to_dict() for c in cites], f, indent=2, ensure_ascii=False)
         print(f"\nExportat a {ruta}")
-
-    if args.html:
-        estudi.llista_cites = cites
-        ruta_html = estudi.exportar_calendari_html(args.html, id_protocol=id_protocol)
-        print(f"Calendari visual generat a {ruta_html}")
-
-    if args.grafic:
-        estudi.llista_cites = cites
-        ruta_img = estudi.exportar_grafic_calendari(args.grafic, id_protocol=id_protocol)
-        print(f"Gràfic del calendari desat a {ruta_img}")
