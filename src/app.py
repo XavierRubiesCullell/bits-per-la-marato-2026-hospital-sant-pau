@@ -941,7 +941,7 @@ st.divider()
 # ------------------------------------------------------------------------------
 # SECCIÓ 3: RESULTATS D'EXECUCIÓ GLOBAL VS. SEQÜENCIAL
 # ------------------------------------------------------------------------------
-st.header("3. Planificador")
+st.header("Planificador")
 st.markdown(
     " Comparem l'estratègia **Seqüencial (*Fix & Relax + Warm-Start* per índex de dificultat)** amb la resolució "
     "**Global Simultània** de tots els pacients alhora."
@@ -1033,7 +1033,7 @@ st.divider()
 # ------------------------------------------------------------------------------
 # SECCIÓ 4: EXPLORADOR DEL CALENDARI PER PACIENT I FASE + SOFT + ENTREGABLES
 # ------------------------------------------------------------------------------
-st.header("4. Explorador del Calendari per Pacient i Fase")
+st.header("Explorador del Calendari per Pacient i Fase")
 
 opcions_vista = ["Seqüencial", "Global"]
 if st.session_state.get("estudi_9p") is not None:
