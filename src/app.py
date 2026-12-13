@@ -545,6 +545,7 @@ def construir_calendari_fase_pacient(
                 marker=dict(color="rgba(226, 232, 240, 0.7)", line=dict(width=0)),
                 hovertemplate="%{text}<extra></extra>",
                 text=dies_no_disp_txt,
+                textposition="none",
             )
         )
 
