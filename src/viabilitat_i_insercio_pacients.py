@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import replace
+from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 from src.config import PLANIFICACIO, VIABILITAT
@@ -214,14 +215,14 @@ def _classificar_viabilitat(
     ):
         return "CRÍTICA", (
             f"Marge mínim (només {metriques['min_inicis_tasca']} inicis de 5 min a la prova més crítica; "
-            f"{percentatge_ocupacio}% de franges ja ocupades). Probablement caldrà reajustar cites existents."
+            f"{percentatge_ocupacio}% ocupat). Probablement caldrà reajustar cites existents."
         )
     if (
         metriques["min_inicis_tasca"] <= llindars.alta_min_inicis
         or metriques["index_dificultat"] >= llindars.alta_index
     ):
         return "ALTA", (
-            f"Dificultat alta ({percentatge_ocupacio}% de franges ocupades, "
+            f"Dificultat alta ({percentatge_ocupacio}% ocupat, "
             f"mín. {metriques['min_inicis_tasca']} inicis/tasca), però factible."
         )
     if (
@@ -229,11 +230,58 @@ def _classificar_viabilitat(
         or metriques["index_dificultat"] >= llindars.moderada_index
     ):
         return "MODERADA", (
-            f"Encaix factible amb marge raonable ({percentatge_ocupacio}% de franges ocupades)."
+            f"Encaix factible amb marge raonable ({percentatge_ocupacio}% ocupat)."
         )
     return "BAIXA", (
-        f"Encaix directe molt favorable ({percentatge_ocupacio}% de franges ocupades)."
+        f"Encaix directe molt favorable ({percentatge_ocupacio}% ocupat)."
     )
+
+def _calcular_ocupacio_per_fase(
+    pacient: Pacient,
+    protocol: Protocol,
+    index_teoric: IndexFranges,
+    index_real: IndexFranges,
+    te_tau: bool,
+) -> List[Dict[str, Any]]:
+    """% ocupat a la finestra de cada fase.
+
+    La finestra de cada fase és [D0min+dia_min, D0max+dia_max]. Les opcions són
+    posicions d'inici de 5 min que compleixen les regles i la disponibilitat del
+    pacient; les cites existents en bloquegen una part.
+    """
+    d0_min = date.fromisoformat(pacient.d0_min)
+    d0_max = date.fromisoformat(pacient.d0_max)
+    files: List[Dict[str, Any]] = []
+    for fase in protocol.llista_fase:
+        inicis_teorics = 0
+        inicis_lliures = 0
+        for act in fase.llista_activitats:
+            if act.opcional and not te_tau:
+                continue
+            clau = (pacient.id_pacient, fase.id_fase, act.id_activitat)
+            inicis_teorics += _comptar_inicis_franja(index_teoric.get(clau, []))
+            inicis_lliures += _comptar_inicis_franja(index_real.get(clau, []))
+        inici = d0_min + timedelta(days=fase.dia_min)
+        fi = d0_max + timedelta(days=fase.dia_max)
+        percentatge = (
+            round(
+                max(0.0, min(100.0, (1.0 - inicis_lliures / inicis_teorics) * 100.0)),
+                1,
+            )
+            if inicis_teorics > 0
+            else 0.0
+        )
+        files.append({
+            "id_fase": fase.id_fase,
+            "nom_fase": fase.nom_fase,
+            "inici": inici.isoformat(),
+            "fi": fi.isoformat(),
+            "inicis_teorics": inicis_teorics,
+            "inicis_lliures": inicis_lliures,
+            "percentatge_ocupacio": percentatge,
+        })
+    return files
+
 
 def avaluar_viabilitat_pacient(
     estudi: Estudi,
@@ -256,8 +304,11 @@ def avaluar_viabilitat_pacient(
 
     metriques = calcular_index_dificultat(pacient_eval, protocol, index_real)
     percentatge_ocupacio = round(
-        max(0.0, min(100.0, (1.0 - (total_real / max(1, total_teoric))) * 100.0)),
+        max(0.0, min(100.0, (1.0 - total_real / max(1, total_teoric)) * 100.0)),
         1,
+    )
+    ocupacio_per_fase = _calcular_ocupacio_per_fase(
+        pacient_eval, protocol, index_teoric, index_real, te_tau
     )
     nivell, resum = _classificar_viabilitat(
         metriques, percentatge_ocupacio, tasques_sense_franja
@@ -270,6 +321,7 @@ def avaluar_viabilitat_pacient(
         "viabilitat_directa": len(tasques_sense_franja) == 0,
         "index_dificultat": metriques["index_dificultat"],
         "percentatge_franges_ocupades": percentatge_ocupacio,
+        "ocupacio_per_fase": ocupacio_per_fase,
         "min_inicis_tasca": metriques["min_inicis_tasca"],
         "mitjana_inicis_tasca": metriques["mitjana_inicis"],
         "tasques_sense_franja": tasques_sense_franja,
