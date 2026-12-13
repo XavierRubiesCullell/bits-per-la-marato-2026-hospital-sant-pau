@@ -902,11 +902,15 @@ st.markdown(
     "Un cop garantides les regles dures, el model busca l'agenda **més còmoda possible**. "
     "Ho fa sumant un **cost** per a cada criteri: com més gran és el valor d'un criteri, pitjor és l'agenda en aquell aspecte."
 )
-st.markdown(
-    "**Cost total = Σ (pes del perfil × valor del criteri × escala de normalització)**"
+st.markdown("El cost total que el model minimitza és:")
+st.latex(
+    r"""
+    Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}} \Big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \Big)
+    """
 )
 st.caption(
-    "El pes de cada criteri depèn del perfil del pacient (treballador / equilibrat / jubilat). "
+    "On $E_k$ és l'escala de normalització del criteri $k$, $w_{p,k}$ el pes del criteri per al pacient $p$ "
+    "(segons el seu perfil) i $\\Phi_{p,k}(x)$ el valor mesurat del criteri a l'agenda $x$. "
     "L'escala només serveix perquè dies i minuts es puguin sumar de manera comparable."
 )
 
