@@ -588,8 +588,7 @@ def construir_calendari_fase_pacient(
             btxt.append(
                 f"<b>{c.id_prova} · {act.nom_activitat if act else ''}</b><br>"
                 f"Data: {c.dia} ({c.hora_inici} – {c.hora_fi})<br>"
-                f"Consultoris: {c.id_consultori} ({edif_nom})<br>"
-                f"Reserva recurs (+10m neteja): fins a {min_to_hhmm(fi_m + BUFFER_POST_ACTIVITAT_MIN)}"
+                f"Consultoris: {c.id_consultori} ({edif_nom})"
             )
         if bx:
             fig.add_trace(
@@ -604,6 +603,39 @@ def construir_calendari_fase_pacient(
                     hovertemplate="%{customdata}<extra></extra>",
                 )
             )
+
+    # Bloqueig post-visita (reserva del recurs +10 min; 15 min si l'activitat té descans)
+    post_x, post_base, post_dur, post_txt = [], [], [], []
+    for c in cites_fase:
+        if c.dia not in mapa_x:
+            continue
+        act = protocol.obtenir_prova(c.id_prova)
+        extra = BUFFER_POST_ACTIVITAT_MIN
+        if act and act.descans_posterior_min > extra:
+            extra = act.descans_posterior_min
+        fi_m = hhmm_to_min(c.hora_fi)
+        post_x.append(mapa_x[c.dia])
+        post_base.append(fi_m / 60.0)
+        post_dur.append(extra / 60.0)
+        post_txt.append(
+            f"<b>Bloqueig post-visita</b><br>{c.dia} · {min_to_hhmm(fi_m)}–{min_to_hhmm(fi_m + extra)} "
+            f"({extra} min)<br>Recurs reservat: {c.id_consultori}"
+        )
+    if post_x:
+        fig.add_trace(
+            go.Bar(
+                x=post_x, y=post_dur, base=post_base,
+                name="Bloqueig post-visita (+10 min)",
+                marker=dict(
+                    color="rgba(148, 163, 184, 0.45)",
+                    line=dict(color="#94a3b8", width=1),
+                    pattern=dict(shape="/", fgcolor="rgba(148,163,184,0.6)", size=4),
+                ),
+                text=post_txt,
+                textposition="none",
+                hovertemplate="%{text}<extra></extra>",
+            )
+        )
 
     # Línies horitzontals de la franja horària disponible del pacient
     fig.add_hline(
