@@ -5,7 +5,17 @@ perfil_defecte: equilibrat
 #   perfils_pacients:
 #     P001: treballador
 #     P002: jubilat
-perfils_pacients: {}
+perfils_pacients:
+  P001: treballador
+  P002: jubilat
+  P003: equilibrat
+  P004: treballador
+  P005: jubilat
+  P006: equilibrat
+  P007: treballador
+  P008: jubilat
+  P009: equilibrat
+  P010: treballador
 
 # Perfils de pacient: pesos dels criteris SOFT de la funcio objectiu.
 # Cada criteri pondera un aspecte de l'agenda (dies, D0, edifici, espera, sala, respir, span_fase).
