@@ -1,6 +1,6 @@
 {
   "factible": true,
-  "temps_s": 0.0,
+  "temps_s": 107.03,
   "cites": [
     {
       "id_consultori": "NEU01;CON01",
@@ -9,7 +9,7 @@
       "dia": "2027-01-19",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "6a226243f61f4347b32379162461cce8",
+      "id_cita": "40a61fc41a644868bce80337ac15a4f1",
       "observacions": ""
     },
     {
@@ -19,7 +19,7 @@
       "dia": "2027-01-25",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "3e3cb1bd678e4f54b2c18ad6261388ac",
+      "id_cita": "1819be7454f8476e81d2bc8b2e027cf5",
       "observacions": ""
     },
     {
@@ -29,17 +29,17 @@
       "dia": "2027-01-21",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "72a4db9bd0d94fa9aea093dadf6bc323",
+      "id_cita": "aaef7a45365542168c33f0e12402dcde",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS01;NPSALA02",
+      "id_consultori": "NPS01;NPSALA01",
       "id_pacient": "P001",
       "id_prova": "S-A04",
       "dia": "2027-01-20",
       "hora_inici": "12:35",
       "hora_fi": "13:50",
-      "id_cita": "a483f428b7324291a8927646ae2d3f1d",
+      "id_cita": "5492f35cdfb24d549ff108060644f610",
       "observacions": ""
     },
     {
@@ -49,7 +49,7 @@
       "dia": "2027-01-26",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "af75057e335c4a739ec325b1cb254a44",
+      "id_cita": "788c7cf670814d8182f0c2627b6a7cbf",
       "observacions": ""
     },
     {
@@ -59,7 +59,7 @@
       "dia": "2027-01-20",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "27620f38cf2e4c39af59acc8398733ca",
+      "id_cita": "4fada41b2b0f48ad9da3db39fab01016",
       "observacions": ""
     },
     {
@@ -69,7 +69,7 @@
       "dia": "2027-01-22",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "66a85214be0f4f38a3f9c26476a24352",
+      "id_cita": "85bf8caeae494f24845d0fcc7bff94d1",
       "observacions": ""
     },
     {
@@ -79,7 +79,7 @@
       "dia": "2027-01-27",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "2750a01cd4844e38bdee653524e8f34f",
+      "id_cita": "d0589d2961054178b33254ff3e0d7622",
       "observacions": ""
     },
     {
@@ -89,7 +89,7 @@
       "dia": "2027-01-28",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "de603768bcc040f69cdc16b9c89b5f5a",
+      "id_cita": "b0545d4dfc164b588579806186c97c93",
       "observacions": ""
     },
     {
@@ -99,17 +99,17 @@
       "dia": "2027-02-15",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "2285214856e14ae0ab24f97aa9271732",
+      "id_cita": "8f5f18daed5d4a8690ef4cfd987eb1e3",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P001",
       "id_prova": "B-A03",
       "dia": "2027-02-15",
       "hora_inici": "08:25",
       "hora_fi": "08:55",
-      "id_cita": "8d9d6c85e9e04fed9b9597222ea03117",
+      "id_cita": "36abcd90fadb4296b9e800fd2b4ec1e0",
       "observacions": ""
     },
     {
@@ -119,7 +119,7 @@
       "dia": "2027-02-17",
       "hora_inici": "09:30",
       "hora_fi": "10:45",
-      "id_cita": "0d5e5ddf7d774cc6b2faf9b9482e06f5",
+      "id_cita": "54fc9039ca474923b26af50788293385",
       "observacions": ""
     },
     {
@@ -129,7 +129,7 @@
       "dia": "2027-02-16",
       "hora_inici": "10:55",
       "hora_fi": "11:15",
-      "id_cita": "aa55177908684eaa8996bd31ccbfccc0",
+      "id_cita": "52d9eb713f424be2bd89cf82a88a724f",
       "observacions": ""
     },
     {
@@ -139,7 +139,7 @@
       "dia": "2027-02-16",
       "hora_inici": "11:20",
       "hora_fi": "13:20",
-      "id_cita": "d3cc3891975d4f54801e031ec0df0274",
+      "id_cita": "1e7fbcd23f2d4a72934ae72b3f916f81",
       "observacions": ""
     },
     {
@@ -149,37 +149,37 @@
       "dia": "2027-02-18",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "b20af8d83a764b16a64a307738648486",
+      "id_cita": "4bf468f4c1fc498bbebfecc8be780636",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P001",
       "id_prova": "W4-A02",
-      "dia": "2027-03-15",
+      "dia": "2027-03-12",
       "hora_inici": "11:45",
       "hora_fi": "12:30",
-      "id_cita": "9d0e287e8aa54b5d931c15b894d29ec2",
+      "id_cita": "429521a37a7a41e5ba65bd5b793a24ab",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P001",
       "id_prova": "W4-A03",
       "dia": "2027-03-12",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "8cfc3f70b69f4fc99827d8552e7ffe03",
+      "id_cita": "7664ac6192914bd29cffba5a896feac9",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P001",
       "id_prova": "W4-A08",
       "dia": "2027-03-16",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "fb21b31e43494fec866cbb722c889e15",
+      "hora_inici": "10:15",
+      "hora_fi": "10:35",
+      "id_cita": "3e5cda736eb141b7b83b763464081145",
       "observacions": ""
     },
     {
@@ -187,29 +187,29 @@
       "id_pacient": "P001",
       "id_prova": "W4-A09",
       "dia": "2027-03-17",
-      "hora_inici": "11:50",
-      "hora_fi": "13:50",
-      "id_cita": "1b6ea1e362ec4a45afc15aeb16569c1e",
+      "hora_inici": "08:30",
+      "hora_fi": "10:30",
+      "id_cita": "052ccae3988f49108cd7d5746cb49f4a",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P001",
       "id_prova": "W4-A10",
       "dia": "2027-03-18",
       "hora_inici": "11:15",
       "hora_fi": "11:35",
-      "id_cita": "fa81f3caa5034791b7f5d2c0614120e4",
+      "id_cita": "583e93104f2d49dd9af6b2d81c5e5936",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P001",
       "id_prova": "W8-A02",
       "dia": "2027-04-12",
       "hora_inici": "10:55",
       "hora_fi": "11:40",
-      "id_cita": "28bf030e88464cd996671f4865cefaa0",
+      "id_cita": "8adb281f53bc44318bebc7029e33412c",
       "observacions": ""
     },
     {
@@ -219,7 +219,7 @@
       "dia": "2027-04-09",
       "hora_inici": "10:55",
       "hora_fi": "11:25",
-      "id_cita": "412116355fd5441cb882dda2a90394f4",
+      "id_cita": "5b4b908804b14cb39cf6ea5887f5b8a9",
       "observacions": ""
     },
     {
@@ -229,7 +229,7 @@
       "dia": "2027-04-13",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "ec3cc70c15de4aa193dd3aa13440b873",
+      "id_cita": "a6d998a9e6f248848293c23d388c442f",
       "observacions": ""
     },
     {
@@ -239,7 +239,7 @@
       "dia": "2027-04-14",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "f058326e81684fddb916ff14556f240d",
+      "id_cita": "fab1c250a409407fb7295f70d63459b2",
       "observacions": ""
     },
     {
@@ -249,7 +249,7 @@
       "dia": "2027-04-15",
       "hora_inici": "11:10",
       "hora_fi": "13:10",
-      "id_cita": "67b6921098814274a6ae266ff0667ce9",
+      "id_cita": "aac6fd5a2c6d43a397c087a95a2a68f1",
       "observacions": ""
     },
     {
@@ -259,7 +259,7 @@
       "dia": "2027-04-16",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "0addc270a0be496c90e4a7e7cc39fa83",
+      "id_cita": "c3a7d6e83a1c4b329d55b96b652828e7",
       "observacions": ""
     },
     {
@@ -267,9 +267,9 @@
       "id_pacient": "P001",
       "id_prova": "W12-A02",
       "dia": "2027-05-04",
-      "hora_inici": "11:35",
-      "hora_fi": "12:20",
-      "id_cita": "04ba2dd606cc48eaa243e02f39793120",
+      "hora_inici": "08:35",
+      "hora_fi": "09:20",
+      "id_cita": "5c6d9aa681354a8da8433eab0c5986af",
       "observacions": ""
     },
     {
@@ -277,9 +277,9 @@
       "id_pacient": "P001",
       "id_prova": "W12-A03",
       "dia": "2027-05-04",
-      "hora_inici": "08:25",
-      "hora_fi": "08:55",
-      "id_cita": "e43fb71e690a4873b13a8ae5ed4e4131",
+      "hora_inici": "08:00",
+      "hora_fi": "08:30",
+      "id_cita": "7b513f829382470786222641dc0cb323",
       "observacions": ""
     },
     {
@@ -289,7 +289,7 @@
       "dia": "2027-05-05",
       "hora_inici": "09:00",
       "hora_fi": "10:15",
-      "id_cita": "9816d30e359840ab911e15b6716c2bb6",
+      "id_cita": "d15a51ea5e3a421d9c79ee733ef918fb",
       "observacions": ""
     },
     {
@@ -299,17 +299,17 @@
       "dia": "2027-05-05",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "e4ca732c419f484e87d6f776458d371b",
+      "id_cita": "b49c9aeba7ae4465a246c42ab43565fc",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;CAD02",
+      "id_consultori": "INF01;CAD02",
       "id_pacient": "P001",
       "id_prova": "W12-A09",
-      "dia": "2027-05-07",
+      "dia": "2027-05-10",
       "hora_inici": "08:30",
       "hora_fi": "10:30",
-      "id_cita": "d85fc1585fc5478081bb6b4093d2262c",
+      "id_cita": "dba873ca4993445fbac68070a9dd10f6",
       "observacions": ""
     },
     {
@@ -319,7 +319,7 @@
       "dia": "2027-05-11",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "3b8cac4385134ab1969e4bac4b2b8d61",
+      "id_cita": "6c2994966eb043c99df10b467f8da9b7",
       "observacions": ""
     },
     {
@@ -327,19 +327,19 @@
       "id_pacient": "P001",
       "id_prova": "W16-A02",
       "dia": "2027-06-02",
-      "hora_inici": "08:40",
-      "hora_fi": "09:25",
-      "id_cita": "5e218bc3a17e42829a98ed67f9fc1fca",
+      "hora_inici": "12:00",
+      "hora_fi": "12:45",
+      "id_cita": "d182f740867a46b9b063f9d677c04e6b",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P001",
       "id_prova": "W16-A03",
       "dia": "2027-06-02",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "3461f3c9a47c4960ad086575c66f8b90",
+      "hora_inici": "11:25",
+      "hora_fi": "11:55",
+      "id_cita": "69a4b0cd301b4ef0969481eafd205be1",
       "observacions": ""
     },
     {
@@ -349,7 +349,7 @@
       "dia": "2027-06-01",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "e95570684f014f85ab2f9df6810a28b2",
+      "id_cita": "a19858d5fbad47dc8a3fbbc67cc3dcd9",
       "observacions": ""
     },
     {
@@ -359,17 +359,17 @@
       "dia": "2027-06-03",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "5d9dd3ce0bbe430d835b6bebaa524515",
+      "id_cita": "9c7e5e9b64c34ad4ab171673e429b5c1",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;CAD01",
+      "id_consultori": "INF01;CAD02",
       "id_pacient": "P001",
       "id_prova": "W16-A09",
       "dia": "2027-06-04",
-      "hora_inici": "08:00",
-      "hora_fi": "10:00",
-      "id_cita": "5541f3125a38449cab888ec34b5c8e8d",
+      "hora_inici": "09:00",
+      "hora_fi": "11:00",
+      "id_cita": "a738a9e00c16495285ce304e634ad157",
       "observacions": ""
     },
     {
@@ -377,19 +377,19 @@
       "id_pacient": "P001",
       "id_prova": "W16-A10",
       "dia": "2027-06-07",
-      "hora_inici": "08:30",
-      "hora_fi": "08:50",
-      "id_cita": "9333c9bcee51450f913f564a51d225af",
+      "hora_inici": "10:30",
+      "hora_fi": "10:50",
+      "id_cita": "c5d54078af99444db94aa4ea4426a9cc",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P001",
       "id_prova": "W20-A02",
       "dia": "2027-06-30",
-      "hora_inici": "08:30",
-      "hora_fi": "09:15",
-      "id_cita": "eb9002dbc1cf44cc84970b17a147f0ae",
+      "hora_inici": "09:00",
+      "hora_fi": "09:45",
+      "id_cita": "344b7d86d49c4029b3904ce53e8a88de",
       "observacions": ""
     },
     {
@@ -399,7 +399,7 @@
       "dia": "2027-06-29",
       "hora_inici": "13:20",
       "hora_fi": "13:50",
-      "id_cita": "f534516bbdc04bcb8f7b825f6f43d935",
+      "id_cita": "11353b03dcd1483ea45806960b796451",
       "observacions": ""
     },
     {
@@ -409,17 +409,17 @@
       "dia": "2027-07-01",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "c5340cd79cd54526bc11cf6bd9c96662",
+      "id_cita": "5e90fc369e4748cc8305d173fea509fe",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD01",
+      "id_consultori": "INF02;CAD02",
       "id_pacient": "P001",
       "id_prova": "W20-A09",
       "dia": "2027-07-02",
-      "hora_inici": "08:00",
-      "hora_fi": "10:00",
-      "id_cita": "84dc25b2859a49bab7a2c11dd666b884",
+      "hora_inici": "09:30",
+      "hora_fi": "11:30",
+      "id_cita": "154c87197ae647ce8e5bbe2c40673cc4",
       "observacions": ""
     },
     {
@@ -429,7 +429,7 @@
       "dia": "2027-07-05",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "8f617e32c22f4ceb8de96f9d996e7112",
+      "id_cita": "860e40998728426c89c9c89540c3367d",
       "observacions": ""
     },
     {
@@ -439,7 +439,7 @@
       "dia": "2027-08-03",
       "hora_inici": "11:00",
       "hora_fi": "11:45",
-      "id_cita": "00a8047cd3b54a228c857264e2f63142",
+      "id_cita": "a139bc84b9d848bf9e397f95fecca97c",
       "observacions": ""
     },
     {
@@ -449,7 +449,7 @@
       "dia": "2027-07-26",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "7c10c563ffe843349c84dccaf4d004c7",
+      "id_cita": "39529804f85f49d08512d099fe895514",
       "observacions": ""
     },
     {
@@ -459,7 +459,7 @@
       "dia": "2027-07-29",
       "hora_inici": "09:00",
       "hora_fi": "10:15",
-      "id_cita": "f927d303233f42c2a906aad238d961d2",
+      "id_cita": "cded89bb181c4e138f6456d269d5e197",
       "observacions": ""
     },
     {
@@ -469,7 +469,7 @@
       "dia": "2027-07-27",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "999ce54f09a945afa7582e4683ae011a",
+      "id_cita": "c475695aacc147fb9c238cf7d2e6dfec",
       "observacions": ""
     },
     {
@@ -479,7 +479,7 @@
       "dia": "2027-07-28",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "98178e2311984cd49d389f463f404f33",
+      "id_cita": "7cd16ab210354080b9a369236f179dac",
       "observacions": ""
     },
     {
@@ -489,7 +489,7 @@
       "dia": "2027-08-04",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "d9ed60f19ab341089024394440f4e2af",
+      "id_cita": "6a03cd4d3b5c4001bc1731885daba969",
       "observacions": ""
     },
     {
@@ -499,7 +499,7 @@
       "dia": "2027-01-20",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "711dd06080094b8c9f5baccdc5dc2fff",
+      "id_cita": "261b397c3634421db4d79410e3d091f0",
       "observacions": ""
     },
     {
@@ -509,7 +509,7 @@
       "dia": "2027-01-25",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "f84a478331db40d3a332a765f8f981a0",
+      "id_cita": "fa3163b58824490b8da9480c767beb55",
       "observacions": ""
     },
     {
@@ -517,19 +517,19 @@
       "id_pacient": "P002",
       "id_prova": "S-A03",
       "dia": "2027-01-25",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "ebeb1f82f2434243916791ef2fa2f4c1",
+      "hora_inici": "08:25",
+      "hora_fi": "08:55",
+      "id_cita": "5301e32590f04f9ca1289c52a80ecf85",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS02;NPSALA02",
+      "id_consultori": "NPS01;NPSALA01",
       "id_pacient": "P002",
       "id_prova": "S-A04",
       "dia": "2027-01-22",
-      "hora_inici": "08:00",
-      "hora_fi": "09:15",
-      "id_cita": "fc975f416cc14701a7af8abc5c1e45b9",
+      "hora_inici": "10:00",
+      "hora_fi": "11:15",
+      "id_cita": "83a03602a3134980af999fc9001873e9",
       "observacions": ""
     },
     {
@@ -539,7 +539,7 @@
       "dia": "2027-01-21",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "b838c43be0964888b5728edc3f93077e",
+      "id_cita": "a7642bdeda86478f81d78e4a311a38c9",
       "observacions": ""
     },
     {
@@ -549,7 +549,7 @@
       "dia": "2027-01-27",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "95df939c1670439092a965f0ba4cc139",
+      "id_cita": "b06d8bab265f4c83a4880d45c8be07b2",
       "observacions": ""
     },
     {
@@ -559,7 +559,7 @@
       "dia": "2027-01-28",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "09f9c38284de47e0959a37b94e028a03",
+      "id_cita": "3364e7cca8ca478ba5c51f9574cf220e",
       "observacions": ""
     },
     {
@@ -569,7 +569,7 @@
       "dia": "2027-02-01",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "993a6f6fc7984ec69055bb7b2eca6930",
+      "id_cita": "e622be8a198e4737b261552aa7686b2b",
       "observacions": ""
     },
     {
@@ -579,7 +579,7 @@
       "dia": "2027-02-15",
       "hora_inici": "10:20",
       "hora_fi": "11:05",
-      "id_cita": "2b8a8cbb510f4c4d85a0d7280c661076",
+      "id_cita": "a74ee0745c164c06b72fcf0ecf601a83",
       "observacions": ""
     },
     {
@@ -587,9 +587,9 @@
       "id_pacient": "P002",
       "id_prova": "B-A03",
       "dia": "2027-02-15",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "4276ed2e0e6844acb2cbc0db4bc10709",
+      "hora_inici": "09:45",
+      "hora_fi": "10:15",
+      "id_cita": "c4b52c787bdb4316b960045e88ef0ed6",
       "observacions": ""
     },
     {
@@ -599,7 +599,7 @@
       "dia": "2027-02-18",
       "hora_inici": "09:30",
       "hora_fi": "10:45",
-      "id_cita": "a4030058b7c94a4aa9912e9e5ab5b6cf",
+      "id_cita": "26c77a199209472a9981d1904dab4876",
       "observacions": ""
     },
     {
@@ -609,7 +609,7 @@
       "dia": "2027-02-15",
       "hora_inici": "12:15",
       "hora_fi": "12:35",
-      "id_cita": "87cf02e8bdcf4953829e3c072aaddb5a",
+      "id_cita": "5399869724e040449ad69cebd01b1508",
       "observacions": ""
     },
     {
@@ -617,9 +617,9 @@
       "id_pacient": "P002",
       "id_prova": "B-A09",
       "dia": "2027-02-17",
-      "hora_inici": "11:50",
-      "hora_fi": "13:50",
-      "id_cita": "b5fdb9392fd048a88e30a5578d129aea",
+      "hora_inici": "10:30",
+      "hora_fi": "12:30",
+      "id_cita": "2c70f783c1d742078c47d253f03469f9",
       "observacions": ""
     },
     {
@@ -629,7 +629,7 @@
       "dia": "2027-02-19",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "64c3bd5e8c864c99a74f5b1843e6694a",
+      "id_cita": "9dbdde9747394d04aa2f352302f58e26",
       "observacions": ""
     },
     {
@@ -637,19 +637,19 @@
       "id_pacient": "P002",
       "id_prova": "W4-A02",
       "dia": "2027-03-15",
-      "hora_inici": "10:30",
-      "hora_fi": "11:15",
-      "id_cita": "ea3c6f1954b9429193af9b88af69cdf7",
+      "hora_inici": "11:05",
+      "hora_fi": "11:50",
+      "id_cita": "14296117ac2e43a3814c8ab54b30be97",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P002",
       "id_prova": "W4-A03",
       "dia": "2027-03-15",
-      "hora_inici": "09:15",
-      "hora_fi": "09:45",
-      "id_cita": "e05771bc97994c5da89dc24b045a556a",
+      "hora_inici": "10:30",
+      "hora_fi": "11:00",
+      "id_cita": "60697e6d95234c0ba85bbe5a5d183c76",
       "observacions": ""
     },
     {
@@ -659,7 +659,7 @@
       "dia": "2027-03-17",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "b89f84407fc84cdcb1b710a8e5713cf8",
+      "id_cita": "4ad3b6cbd06a493ea8181a58f697305c",
       "observacions": ""
     },
     {
@@ -667,19 +667,19 @@
       "id_pacient": "P002",
       "id_prova": "W4-A09",
       "dia": "2027-03-18",
-      "hora_inici": "11:50",
-      "hora_fi": "13:50",
-      "id_cita": "fa2fcab8236847febc773169188dc821",
+      "hora_inici": "10:25",
+      "hora_fi": "12:25",
+      "id_cita": "b995007066784987809dd300dfa16175",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P002",
       "id_prova": "W4-A10",
-      "dia": "2027-03-19",
-      "hora_inici": "14:30",
-      "hora_fi": "14:50",
-      "id_cita": "ce1ce10d7037471cb9ea358b1442295c",
+      "dia": "2027-03-18",
+      "hora_inici": "12:30",
+      "hora_fi": "12:50",
+      "id_cita": "ff928e73c3c047348cdca892d6d6ddb9",
       "observacions": ""
     },
     {
@@ -689,17 +689,17 @@
       "dia": "2027-04-14",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "b83a2dd55b294852a206265d54456bd9",
+      "id_cita": "24a83ee0001d470f822fd77cb395149a",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P002",
       "id_prova": "W8-A03",
       "dia": "2027-04-12",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "1f883aac6bc24ce2acec5ccebee73714",
+      "hora_inici": "09:00",
+      "hora_fi": "09:30",
+      "id_cita": "58e9f4896c464b9896be4f176daf719b",
       "observacions": ""
     },
     {
@@ -709,17 +709,17 @@
       "dia": "2027-04-15",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "b6f4c0ea39be4f0dbea445664a274a23",
+      "id_cita": "289f1b1d1340499086bb9bae48e4732b",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P002",
       "id_prova": "W8-A08",
       "dia": "2027-04-16",
       "hora_inici": "10:30",
       "hora_fi": "10:50",
-      "id_cita": "0f000e2d6fdc4e5cbcf269948096afb1",
+      "id_cita": "5428fb4ea6434d36b495f92a506f25fb",
       "observacions": ""
     },
     {
@@ -729,27 +729,27 @@
       "dia": "2027-04-16",
       "hora_inici": "10:55",
       "hora_fi": "12:55",
-      "id_cita": "d41b70a6e0f342549c6ac759a1093646",
+      "id_cita": "772f4e6671b74eb9833dc02649146e5b",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P002",
       "id_prova": "W8-A10",
       "dia": "2027-04-16",
       "hora_inici": "13:00",
       "hora_fi": "13:20",
-      "id_cita": "d3cf5482bf9640cf91d4a1423e085728",
+      "id_cita": "9f931bd2b80e4059bd59670f9d762072",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P002",
       "id_prova": "W12-A02",
       "dia": "2027-05-05",
       "hora_inici": "11:35",
       "hora_fi": "12:20",
-      "id_cita": "87b050efec92455b8ee003e5e6659235",
+      "id_cita": "2f4373ca5b4a4ec8b5cffc1065c0368f",
       "observacions": ""
     },
     {
@@ -757,9 +757,9 @@
       "id_pacient": "P002",
       "id_prova": "W12-A03",
       "dia": "2027-05-05",
-      "hora_inici": "09:00",
-      "hora_fi": "09:30",
-      "id_cita": "7338806c44144322912100a678c60ddc",
+      "hora_inici": "11:00",
+      "hora_fi": "11:30",
+      "id_cita": "dd7e357a42184e3481cca3d8c49973bf",
       "observacions": ""
     },
     {
@@ -769,27 +769,27 @@
       "dia": "2027-05-07",
       "hora_inici": "09:00",
       "hora_fi": "10:15",
-      "id_cita": "11a2c0a963c14c8ea33339e67733f5ed",
+      "id_cita": "3c1e16f7ea9d4e9a9bdd162bced15eac",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU01;CON02",
       "id_pacient": "P002",
       "id_prova": "W12-A08",
       "dia": "2027-05-06",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "9c3fb6be42804a059ac30d8165124a43",
+      "id_cita": "e649f54b979b40fc88446c4b65bf2e30",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P002",
       "id_prova": "W12-A09",
-      "dia": "2027-05-12",
+      "dia": "2027-05-10",
       "hora_inici": "11:50",
       "hora_fi": "13:50",
-      "id_cita": "d9dfa1abcc374fe0b125327bdd0b47f8",
+      "id_cita": "4a429372c52c422ea4cfd78e731b102f",
       "observacions": ""
     },
     {
@@ -799,17 +799,17 @@
       "dia": "2027-05-13",
       "hora_inici": "13:00",
       "hora_fi": "13:20",
-      "id_cita": "4729801f096c4339a1342286d1f72bd9",
+      "id_cita": "3726039fcb564975b9da42eb89cebb36",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU01;CON02",
       "id_pacient": "P002",
       "id_prova": "W16-A02",
       "dia": "2027-06-02",
       "hora_inici": "10:10",
       "hora_fi": "10:55",
-      "id_cita": "bd87ab64f6d1473fae3c61d6b7ffd26b",
+      "id_cita": "b165e9a97fa84f9092e85c4d1888fb77",
       "observacions": ""
     },
     {
@@ -817,9 +817,9 @@
       "id_pacient": "P002",
       "id_prova": "W16-A03",
       "dia": "2027-06-02",
-      "hora_inici": "09:30",
-      "hora_fi": "10:00",
-      "id_cita": "bc04b9c1eb5c4fddb44757aa5896decd",
+      "hora_inici": "09:35",
+      "hora_fi": "10:05",
+      "id_cita": "091ec413286c48b6b38229a2b47bbec3",
       "observacions": ""
     },
     {
@@ -829,7 +829,7 @@
       "dia": "2027-06-03",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "532a8fd8e9244df7a3c76d76c57b5d60",
+      "id_cita": "79fc96f074ca4060a2681f2a36d75695",
       "observacions": ""
     },
     {
@@ -839,7 +839,7 @@
       "dia": "2027-06-07",
       "hora_inici": "11:30",
       "hora_fi": "11:50",
-      "id_cita": "156a4accac7340e987086c146f61f7d8",
+      "id_cita": "7607f30c18664394855fcbc593e4cdfa",
       "observacions": ""
     },
     {
@@ -849,7 +849,7 @@
       "dia": "2027-06-10",
       "hora_inici": "09:35",
       "hora_fi": "11:35",
-      "id_cita": "7a9f1e6e2f204cd08eca55e2957e8deb",
+      "id_cita": "4481259901f94cff8e20b0682035e23f",
       "observacions": ""
     },
     {
@@ -859,7 +859,7 @@
       "dia": "2027-06-16",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "2a739c8b6f2a456db445a1cb0f8b7a54",
+      "id_cita": "221f31690d914f8fa3b030f7103c66d7",
       "observacions": ""
     },
     {
@@ -867,9 +867,9 @@
       "id_pacient": "P002",
       "id_prova": "W20-A02",
       "dia": "2027-07-01",
-      "hora_inici": "08:40",
-      "hora_fi": "09:25",
-      "id_cita": "f311f05983924537aeb3dff80f1a6e0e",
+      "hora_inici": "08:35",
+      "hora_fi": "09:20",
+      "id_cita": "64423bf616fd47529bd75442fc01390f",
       "observacions": ""
     },
     {
@@ -879,7 +879,7 @@
       "dia": "2027-07-01",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "430245c95679472987d9e4960faecf74",
+      "id_cita": "e2eac8ab13eb429c9af6afc8d0baaba5",
       "observacions": ""
     },
     {
@@ -889,17 +889,17 @@
       "dia": "2027-07-05",
       "hora_inici": "09:30",
       "hora_fi": "09:50",
-      "id_cita": "3169f86e894942bb80c44886715eaddb",
+      "id_cita": "8dc7a60cf1d14c5f8743c5bc62c519ba",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P002",
       "id_prova": "W20-A09",
       "dia": "2027-07-07",
       "hora_inici": "10:30",
       "hora_fi": "12:30",
-      "id_cita": "5aa82b5c8ff34406ad4c8b2b8e73d3ad",
+      "id_cita": "44388a08ad194c83b13f70cedf56a7ed",
       "observacions": ""
     },
     {
@@ -909,7 +909,7 @@
       "dia": "2027-07-08",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "7113a81f390f412eb0275a29b14279b2",
+      "id_cita": "439d838cda11490ebe69c0da7372eca5",
       "observacions": ""
     },
     {
@@ -919,7 +919,7 @@
       "dia": "2027-07-26",
       "hora_inici": "08:40",
       "hora_fi": "09:25",
-      "id_cita": "6f63cecea0fa47c7839f16cdae8b58c5",
+      "id_cita": "426279c571464613be0754071330d3e9",
       "observacions": ""
     },
     {
@@ -927,9 +927,9 @@
       "id_pacient": "P002",
       "id_prova": "W24-A03",
       "dia": "2027-07-26",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "56e968edf3644d6fae44cc88bbad2f90",
+      "hora_inici": "08:05",
+      "hora_fi": "08:35",
+      "id_cita": "0a7608469d9147ff96ec8e9bfef94a14",
       "observacions": ""
     },
     {
@@ -939,7 +939,7 @@
       "dia": "2027-07-28",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "b746bc9575c5411f8397072642560d95",
+      "id_cita": "cb64f536a7564cb798ad221434a57b20",
       "observacions": ""
     },
     {
@@ -949,7 +949,7 @@
       "dia": "2027-07-29",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "e8c92245510d4132b8b925dfd2302ffa",
+      "id_cita": "8d1b7cfe5d384b3c8b00dd3518faabad",
       "observacions": ""
     },
     {
@@ -959,17 +959,17 @@
       "dia": "2027-08-04",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "5943eaa290f5434aa615d804d4863584",
+      "id_cita": "119db63aaea24a64bec50ee65b586392",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P003",
       "id_prova": "S-A01",
       "dia": "2027-01-27",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "092b6e84addb4f828db7824c7576a70c",
+      "hora_inici": "10:00",
+      "hora_fi": "10:30",
+      "id_cita": "79d9b2cdd43640948f28deaf90645d37",
       "observacions": ""
     },
     {
@@ -979,7 +979,7 @@
       "dia": "2027-02-03",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "75af2f98097342ccb8eb3cc90f63ab19",
+      "id_cita": "7ea27081b810464d9c533f52e0ad8527",
       "observacions": ""
     },
     {
@@ -989,7 +989,7 @@
       "dia": "2027-02-02",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "28dcadb714ea430eaa810f0f226932a4",
+      "id_cita": "d720b1d387af440c8e4c5f81fe9d90bc",
       "observacions": ""
     },
     {
@@ -999,7 +999,7 @@
       "dia": "2027-02-04",
       "hora_inici": "08:25",
       "hora_fi": "09:40",
-      "id_cita": "3728cc02b69343ab91858e3db2e52f9b",
+      "id_cita": "f4c9986439284f3fa36570c5055dde57",
       "observacions": ""
     },
     {
@@ -1009,7 +1009,7 @@
       "dia": "2027-01-28",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "edf6dd1a71e1455e86648cf32ea022e3",
+      "id_cita": "aec0cce242cf445b94891b56080c5874",
       "observacions": ""
     },
     {
@@ -1019,7 +1019,7 @@
       "dia": "2027-01-29",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "e1e68bfb14a14090a2d2ca77aa10f162",
+      "id_cita": "811d4ef8502b4ebfae4defded9d16810",
       "observacions": ""
     },
     {
@@ -1029,7 +1029,7 @@
       "dia": "2027-02-05",
       "hora_inici": "10:55",
       "hora_fi": "12:55",
-      "id_cita": "de3aae09785d42c09d15569cb58aa99e",
+      "id_cita": "d8ab84b25dfa496daaa1ea0571224416",
       "observacions": ""
     },
     {
@@ -1039,7 +1039,7 @@
       "dia": "2027-02-04",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "0cbcf99d0aa64f5cbcfb27135f99e2bc",
+      "id_cita": "a5bb10d92d554211a7318f2104d42ab0",
       "observacions": ""
     },
     {
@@ -1049,7 +1049,7 @@
       "dia": "2027-02-10",
       "hora_inici": "13:40",
       "hora_fi": "14:00",
-      "id_cita": "02cd834c989c4ed3a1caf61741072a79",
+      "id_cita": "7d162ace7bf642edb427b71e3d130c4a",
       "observacions": ""
     },
     {
@@ -1059,7 +1059,7 @@
       "dia": "2027-02-23",
       "hora_inici": "13:05",
       "hora_fi": "13:50",
-      "id_cita": "0f167d8f0cc84b58b873b01335adb2ed",
+      "id_cita": "c0673bcc2bc84e278d9b4bb3dbcbf392",
       "observacions": ""
     },
     {
@@ -1069,7 +1069,7 @@
       "dia": "2027-02-23",
       "hora_inici": "11:50",
       "hora_fi": "12:20",
-      "id_cita": "176626afd5b64d19bb7188de9eacbd07",
+      "id_cita": "253c12efe3e84bf48f066ad4fac491cb",
       "observacions": ""
     },
     {
@@ -1079,7 +1079,7 @@
       "dia": "2027-02-23",
       "hora_inici": "09:30",
       "hora_fi": "10:45",
-      "id_cita": "0fd41defe07742e7a661e5d592ea2acc",
+      "id_cita": "79b86b496f894cb08c0429f08a6f5964",
       "observacions": ""
     },
     {
@@ -1089,7 +1089,7 @@
       "dia": "2027-02-24",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "d88e7b82acd2403fa65284031c852dac",
+      "id_cita": "f86dacb5f50143ccac9c072fcd69135b",
       "observacions": ""
     },
     {
@@ -1097,9 +1097,9 @@
       "id_pacient": "P003",
       "id_prova": "B-A09",
       "dia": "2027-02-24",
-      "hora_inici": "09:45",
-      "hora_fi": "11:45",
-      "id_cita": "3f06cb19f279482abea5ed617a2fa9d9",
+      "hora_inici": "09:25",
+      "hora_fi": "11:25",
+      "id_cita": "aac4eacca3904dc4a8ac1db0ca2c9383",
       "observacions": ""
     },
     {
@@ -1109,7 +1109,7 @@
       "dia": "2027-02-25",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "420ac1d635f242e98aeb0dedc053c771",
+      "id_cita": "58339b0e3ed54973a3a733fc2f921544",
       "observacions": ""
     },
     {
@@ -1117,9 +1117,9 @@
       "id_pacient": "P003",
       "id_prova": "W4-A02",
       "dia": "2027-03-23",
-      "hora_inici": "09:00",
-      "hora_fi": "09:45",
-      "id_cita": "d9d367b8801b4ef993f375662c72178a",
+      "hora_inici": "08:35",
+      "hora_fi": "09:20",
+      "id_cita": "014b837ee91b460a9d12a475bba124f0",
       "observacions": ""
     },
     {
@@ -1129,7 +1129,7 @@
       "dia": "2027-03-23",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "d73029ad044f4024a77f6394c611c4c2",
+      "id_cita": "cd141b726a01444fa2d9382f5c77bfc2",
       "observacions": ""
     },
     {
@@ -1139,27 +1139,27 @@
       "dia": "2027-03-24",
       "hora_inici": "08:35",
       "hora_fi": "08:55",
-      "id_cita": "0db523a7363b430ca1f0b65fedfcf669",
+      "id_cita": "23d7d516c8144c5eb315b7a296acb143",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD01",
+      "id_consultori": "INF01;CAD02",
       "id_pacient": "P003",
       "id_prova": "W4-A09",
       "dia": "2027-03-24",
-      "hora_inici": "11:50",
-      "hora_fi": "13:50",
-      "id_cita": "7043849a1b96484d84346bd4aab2bd03",
+      "hora_inici": "11:25",
+      "hora_fi": "13:25",
+      "id_cita": "82f77d4bcaca4d54af51b31c963b3965",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P003",
       "id_prova": "W4-A10",
-      "dia": "2027-03-25",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "c35243b0bfa14ac889ac6150de297847",
+      "dia": "2027-03-24",
+      "hora_inici": "13:30",
+      "hora_fi": "13:50",
+      "id_cita": "549a3974d4b1433ea1b124d021a6b2bf",
       "observacions": ""
     },
     {
@@ -1169,7 +1169,7 @@
       "dia": "2027-04-20",
       "hora_inici": "09:50",
       "hora_fi": "10:35",
-      "id_cita": "639df2d1a2814aa7a5cc7b808e9eb135",
+      "id_cita": "bdc41dc5d38e4211b2c9c03954ee855f",
       "observacions": ""
     },
     {
@@ -1179,7 +1179,7 @@
       "dia": "2027-04-20",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "a30778faebbc47078a923ab324030d88",
+      "id_cita": "6914c89e8ea242e6a53c42bbfcf77059",
       "observacions": ""
     },
     {
@@ -1189,7 +1189,7 @@
       "dia": "2027-04-20",
       "hora_inici": "08:45",
       "hora_fi": "09:35",
-      "id_cita": "36c06ce204494fbf8aef66cb388c2794",
+      "id_cita": "543c40fca1b646f798358c1d7453c4f8",
       "observacions": ""
     },
     {
@@ -1199,7 +1199,7 @@
       "dia": "2027-04-21",
       "hora_inici": "08:25",
       "hora_fi": "08:45",
-      "id_cita": "3798f7abf3f44ad198778aa678e35aa4",
+      "id_cita": "915e9ee5a1dd4933844eb09b41b307ba",
       "observacions": ""
     },
     {
@@ -1209,7 +1209,7 @@
       "dia": "2027-04-22",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "b89fab10fcb74b59a833cd57a72ff3d9",
+      "id_cita": "37ef831316c44f668205d4d05cdc8165",
       "observacions": ""
     },
     {
@@ -1219,7 +1219,7 @@
       "dia": "2027-04-23",
       "hora_inici": "10:30",
       "hora_fi": "10:50",
-      "id_cita": "71701ea13c764eb7a94debb5a5fb61df",
+      "id_cita": "f46514e69abb4020accd8b802a38f9ee",
       "observacions": ""
     },
     {
@@ -1229,7 +1229,7 @@
       "dia": "2027-05-13",
       "hora_inici": "10:50",
       "hora_fi": "11:35",
-      "id_cita": "4add0fd5a0aa44a9becead921e7c0b78",
+      "id_cita": "88fee93e692742589eb60f17f8c55439",
       "observacions": ""
     },
     {
@@ -1239,17 +1239,17 @@
       "dia": "2027-05-12",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "7a2feaa5a8c343fa8d88130c0ee8cb8b",
+      "id_cita": "d78ea7e2103744cfbd09d43230279239",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS01;NPSALA01",
+      "id_consultori": "NPS02;NPSALA02",
       "id_pacient": "P003",
       "id_prova": "W12-A04",
       "dia": "2027-05-19",
-      "hora_inici": "09:00",
-      "hora_fi": "10:15",
-      "id_cita": "fe154355ae4c4369892369e398366271",
+      "hora_inici": "10:30",
+      "hora_fi": "11:45",
+      "id_cita": "9da148910a7f447292d3a461e3fcd4f7",
       "observacions": ""
     },
     {
@@ -1259,7 +1259,7 @@
       "dia": "2027-05-14",
       "hora_inici": "13:30",
       "hora_fi": "13:50",
-      "id_cita": "3189bb4a8ba54acaaea6bec4cb6a2201",
+      "id_cita": "47677b9195264c30a1be01a83b3c5f70",
       "observacions": ""
     },
     {
@@ -1269,7 +1269,7 @@
       "dia": "2027-05-18",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "b8e46e2867604669b8d0d28a922119c9",
+      "id_cita": "a9d102d596ab4661a9b0b35aca6842d5",
       "observacions": ""
     },
     {
@@ -1279,7 +1279,7 @@
       "dia": "2027-05-20",
       "hora_inici": "09:45",
       "hora_fi": "10:05",
-      "id_cita": "e6b7a273574d4077b36b85d2a7e36e5a",
+      "id_cita": "b6c43b97cc3b462e8c5c003800ee29b2",
       "observacions": ""
     },
     {
@@ -1289,17 +1289,17 @@
       "dia": "2027-06-11",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "5d9b3eacdf684972884d2343cc955d3d",
+      "id_cita": "8fd50e9dc7fc40729179f7f0bdfe2098",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P003",
       "id_prova": "W16-A03",
       "dia": "2027-06-09",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "8e6bb538ec2043569005de0f45e62acd",
+      "id_cita": "dc83b7927e88448a90c84c245b28dfab",
       "observacions": ""
     },
     {
@@ -1309,7 +1309,7 @@
       "dia": "2027-06-10",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "e859f3deee5a47edb89e0b3ed4004dd5",
+      "id_cita": "96bf46dd2455409ca81e40783917a7ff",
       "observacions": ""
     },
     {
@@ -1319,7 +1319,7 @@
       "dia": "2027-06-15",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "797677ed290d4c05bc88d52b922558b0",
+      "id_cita": "8717c19e006e4da1a3fa73bd7e89e622",
       "observacions": ""
     },
     {
@@ -1329,7 +1329,7 @@
       "dia": "2027-06-16",
       "hora_inici": "09:55",
       "hora_fi": "11:55",
-      "id_cita": "0c6ef6bd7ede4054ae1abe3f4de4691b",
+      "id_cita": "384018ef058548b682a7e28fb5ac50a7",
       "observacions": ""
     },
     {
@@ -1339,7 +1339,7 @@
       "dia": "2027-06-17",
       "hora_inici": "10:50",
       "hora_fi": "11:10",
-      "id_cita": "ac7993da82ca49858d0969f1f7f56667",
+      "id_cita": "c96db52398854b0ca8a38204329ffefb",
       "observacions": ""
     },
     {
@@ -1349,7 +1349,7 @@
       "dia": "2027-07-07",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "67ee5e5ab94c4f8d8acbab5afe4e0c74",
+      "id_cita": "7775f69d8300492a8dc7982885d3323d",
       "observacions": ""
     },
     {
@@ -1357,19 +1357,19 @@
       "id_pacient": "P003",
       "id_prova": "W20-A03",
       "dia": "2027-07-07",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "7d1e24c27fdf457e98dd69af9b0798b6",
+      "hora_inici": "08:20",
+      "hora_fi": "08:50",
+      "id_cita": "277f27dce8e3406d9269d79eb4c98268",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P003",
       "id_prova": "W20-A08",
       "dia": "2027-07-08",
-      "hora_inici": "10:50",
-      "hora_fi": "11:10",
-      "id_cita": "1d9c352114f4482ebde5171eecc7e44c",
+      "hora_inici": "09:00",
+      "hora_fi": "09:20",
+      "id_cita": "837191da67d54febae7df4ee41b21c2b",
       "observacions": ""
     },
     {
@@ -1379,7 +1379,7 @@
       "dia": "2027-07-09",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "22b7a5200c2247a18db116e9a2170a65",
+      "id_cita": "a3ca78b60d0f42f190e22d3a703f8343",
       "observacions": ""
     },
     {
@@ -1389,7 +1389,7 @@
       "dia": "2027-07-13",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "b3c21bb690c7495f99566c27f1d1287e",
+      "id_cita": "5b5d146a047e4e2e901975c6ebd22da8",
       "observacions": ""
     },
     {
@@ -1399,7 +1399,7 @@
       "dia": "2027-08-10",
       "hora_inici": "10:50",
       "hora_fi": "11:35",
-      "id_cita": "6145ba4657614fe3811127a0289dae31",
+      "id_cita": "81000b0631734559b3d61d493ad1b0e6",
       "observacions": ""
     },
     {
@@ -1409,7 +1409,7 @@
       "dia": "2027-08-05",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "3deae673aba849709c703dbcfab2270f",
+      "id_cita": "805b41108025406b83e6c2f4a3db9df7",
       "observacions": ""
     },
     {
@@ -1419,7 +1419,7 @@
       "dia": "2027-08-11",
       "hora_inici": "09:00",
       "hora_fi": "10:15",
-      "id_cita": "8e57a4951f2340cca496403b9a3fb221",
+      "id_cita": "440b8fc5b44d423c81a83356bd61f1da",
       "observacions": ""
     },
     {
@@ -1429,7 +1429,7 @@
       "dia": "2027-08-03",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "e619869b944a4a80bd426309e22946dd",
+      "id_cita": "d66eee676e6f4c48a48050d0e9ad3948",
       "observacions": ""
     },
     {
@@ -1439,7 +1439,7 @@
       "dia": "2027-08-04",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "ef7ee7cbec704788af05fb770dab826c",
+      "id_cita": "c066306f90764ca8b22fa4947e0c520b",
       "observacions": ""
     },
     {
@@ -1449,7 +1449,7 @@
       "dia": "2027-08-12",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "42b8ab7f420d42cdad8484ea344a8648",
+      "id_cita": "da6673d6676f4b88ac52ca04eee0e15e",
       "observacions": ""
     },
     {
@@ -1457,9 +1457,9 @@
       "id_pacient": "P004",
       "id_prova": "S-A01",
       "dia": "2027-01-26",
-      "hora_inici": "10:00",
-      "hora_fi": "10:30",
-      "id_cita": "7a051ac7d6ac4d9cb820368f30466767",
+      "hora_inici": "09:00",
+      "hora_fi": "09:30",
+      "id_cita": "e935941070e2409f9a099190eb932035",
       "observacions": ""
     },
     {
@@ -1469,27 +1469,27 @@
       "dia": "2027-02-01",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "8bc6f7a4cd3b4888891438a200a53c2f",
+      "id_cita": "c017c8e7421f49ee858636a9506ebe3a",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P004",
       "id_prova": "S-A03",
       "dia": "2027-02-01",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "6e2f660b36674fbc802a8cd38e2fdbb0",
+      "hora_inici": "08:25",
+      "hora_fi": "08:55",
+      "id_cita": "31f229a4c0914f54bb8fb2623147f334",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS02;NPSALA02",
+      "id_consultori": "NPS02;NPSALA01",
       "id_pacient": "P004",
       "id_prova": "S-A04",
       "dia": "2027-01-29",
       "hora_inici": "10:00",
       "hora_fi": "11:15",
-      "id_cita": "f7f538c9eebd468cbc60df7114245750",
+      "id_cita": "2170f0ae615d4bd585f6c4fc6d218b7b",
       "observacions": ""
     },
     {
@@ -1499,7 +1499,7 @@
       "dia": "2027-02-02",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "e67fc48d3a2b414a8c4fd50023356410",
+      "id_cita": "971fda8c28f4435fafcb07b0ec8b5d05",
       "observacions": ""
     },
     {
@@ -1509,7 +1509,7 @@
       "dia": "2027-01-27",
       "hora_inici": "10:55",
       "hora_fi": "12:55",
-      "id_cita": "7dd2557f72be45448f5024d1d48d778d",
+      "id_cita": "0ac81babbe7044ce8fd5481397c94dd8",
       "observacions": ""
     },
     {
@@ -1519,17 +1519,17 @@
       "dia": "2027-02-08",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "e0bb0dbe8f6e49a0ae0319d2604001b7",
+      "id_cita": "6eaea4a22f6c408e8cd3d3130adcd575",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P004",
       "id_prova": "S-A10",
       "dia": "2027-02-10",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "023ba6c26f134cc18735589962f276f9",
+      "hora_inici": "10:30",
+      "hora_fi": "10:50",
+      "id_cita": "280fe8066be745bfa345a5be5472d294",
       "observacions": ""
     },
     {
@@ -1539,7 +1539,7 @@
       "dia": "2027-02-22",
       "hora_inici": "08:40",
       "hora_fi": "09:25",
-      "id_cita": "459ab17bcfd844ba9ba1217b2c26a4e9",
+      "id_cita": "9f5d89bb8a3e42268f5179b9474d84d1",
       "observacions": ""
     },
     {
@@ -1547,19 +1547,19 @@
       "id_pacient": "P004",
       "id_prova": "B-A03",
       "dia": "2027-02-22",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "9e1add11f2da494091533a6ae5a9060e",
+      "hora_inici": "08:05",
+      "hora_fi": "08:35",
+      "id_cita": "57a8db21cf3343448f318538b7b353ec",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS01;NPSALA02",
+      "id_consultori": "NPS01;NPSALA01",
       "id_pacient": "P004",
       "id_prova": "B-A04",
       "dia": "2027-02-23",
       "hora_inici": "12:35",
       "hora_fi": "13:50",
-      "id_cita": "c80d0ba6713a4b45a2eb3ede9c0157e0",
+      "id_cita": "d37bff61b7f2451c88538f152d11c7bc",
       "observacions": ""
     },
     {
@@ -1569,17 +1569,17 @@
       "dia": "2027-02-23",
       "hora_inici": "08:55",
       "hora_fi": "09:15",
-      "id_cita": "fcd1142a61204ca082d040283c8093a6",
+      "id_cita": "67ab487555524daeaf63d53d12fcf3cc",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD01",
+      "id_consultori": "INF01;CAD02",
       "id_pacient": "P004",
       "id_prova": "B-A09",
       "dia": "2027-02-23",
       "hora_inici": "10:25",
       "hora_fi": "12:25",
-      "id_cita": "02762e34bccb443d9a2de3e6069d0fe7",
+      "id_cita": "f78a51c8a99e4badb838179530969c63",
       "observacions": ""
     },
     {
@@ -1587,9 +1587,9 @@
       "id_pacient": "P004",
       "id_prova": "B-A10",
       "dia": "2027-02-24",
-      "hora_inici": "08:30",
-      "hora_fi": "08:50",
-      "id_cita": "e3a006b3c8ea41038c15832b26984793",
+      "hora_inici": "08:00",
+      "hora_fi": "08:20",
+      "id_cita": "16fab31acbbc4670996a108bb675c9a9",
       "observacions": ""
     },
     {
@@ -1597,19 +1597,19 @@
       "id_pacient": "P004",
       "id_prova": "W4-A02",
       "dia": "2027-03-19",
-      "hora_inici": "12:20",
-      "hora_fi": "13:05",
-      "id_cita": "16f3d021fe93453f856aab74a10fb71d",
+      "hora_inici": "11:10",
+      "hora_fi": "11:55",
+      "id_cita": "2d4707af506942438d316612e122343f",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P004",
       "id_prova": "W4-A03",
       "dia": "2027-03-19",
       "hora_inici": "10:35",
       "hora_fi": "11:05",
-      "id_cita": "939fc3b3bc2f45b7bb5f39696a54761c",
+      "id_cita": "026e8341a95a47ebad09444343a6cbd7",
       "observacions": ""
     },
     {
@@ -1619,27 +1619,27 @@
       "dia": "2027-03-22",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "793cbb244af448008ecc5813de818698",
+      "id_cita": "fb69eabc59d042abb7d983a8a3dcc45b",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD01",
+      "id_consultori": "INF01;CAD02",
       "id_pacient": "P004",
       "id_prova": "W4-A09",
       "dia": "2027-03-23",
-      "hora_inici": "11:50",
-      "hora_fi": "13:50",
-      "id_cita": "e713b8640ad84131a6cf00b5527617d8",
+      "hora_inici": "09:30",
+      "hora_fi": "11:30",
+      "id_cita": "eac1a176b3cd40f6b7cf1bbcf774f73a",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P004",
       "id_prova": "W4-A10",
       "dia": "2027-03-24",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "d884817796444176830188f1bea9529b",
+      "id_cita": "6c2e26218bc242b5bf35445fe22eb4d7",
       "observacions": ""
     },
     {
@@ -1649,17 +1649,17 @@
       "dia": "2027-04-19",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "a896e94ed6ba42bd841b378759420172",
+      "id_cita": "9bc2628d3cdb4bf9870c3eb64764a57f",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P004",
       "id_prova": "W8-A03",
       "dia": "2027-04-16",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "4cb109b6ac984740b3dcfe2bce05d7bb",
+      "hora_inici": "09:30",
+      "hora_fi": "10:00",
+      "id_cita": "89e5c20858ed47758bf738650a50b67b",
       "observacions": ""
     },
     {
@@ -1669,17 +1669,17 @@
       "dia": "2027-04-20",
       "hora_inici": "09:45",
       "hora_fi": "10:35",
-      "id_cita": "408c8453858c4a2581443de4ec30ac77",
+      "id_cita": "b1661865a7264ae98774979c7485a1b2",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P004",
       "id_prova": "W8-A08",
       "dia": "2027-04-21",
       "hora_inici": "09:30",
       "hora_fi": "09:50",
-      "id_cita": "743d2e08f17f4ba09c2a565e6dba45cc",
+      "id_cita": "0a4a867af9334648a5b1969e3161e867",
       "observacions": ""
     },
     {
@@ -1689,17 +1689,17 @@
       "dia": "2027-04-21",
       "hora_inici": "10:00",
       "hora_fi": "12:00",
-      "id_cita": "6ee935add2484a9f80562360c7b76c40",
+      "id_cita": "b10317987fee4204b2a92416d65447c5",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P004",
       "id_prova": "W8-A10",
-      "dia": "2027-04-23",
+      "dia": "2027-04-21",
       "hora_inici": "12:30",
       "hora_fi": "12:50",
-      "id_cita": "ad1615769e9341679d10d0b0592d60d2",
+      "id_cita": "3b8581167c6c47998e7d3c66ee57a0d8",
       "observacions": ""
     },
     {
@@ -1709,17 +1709,17 @@
       "dia": "2027-05-12",
       "hora_inici": "14:05",
       "hora_fi": "14:50",
-      "id_cita": "401e9689380443cc8d45b3fa0de9feae",
+      "id_cita": "cb0327740ef34a49b3962c9b46571f56",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P004",
       "id_prova": "W12-A03",
       "dia": "2027-05-11",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "ee7d285092994a35b2bef4ec1b2aa2d7",
+      "hora_inici": "09:00",
+      "hora_fi": "09:30",
+      "id_cita": "f39dde049d9f47269f22255882a8507e",
       "observacions": ""
     },
     {
@@ -1729,7 +1729,7 @@
       "dia": "2027-05-12",
       "hora_inici": "12:35",
       "hora_fi": "13:50",
-      "id_cita": "7dfdb5f74ca94cfcab78b365bb8f8393",
+      "id_cita": "53aba73c6c594be78151c1d9bf895a03",
       "observacions": ""
     },
     {
@@ -1739,7 +1739,7 @@
       "dia": "2027-05-14",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "dc136d064ad040b08837f95411ddbc29",
+      "id_cita": "fafaf88942cf490da796d79cf7b86080",
       "observacions": ""
     },
     {
@@ -1749,7 +1749,7 @@
       "dia": "2027-05-19",
       "hora_inici": "09:55",
       "hora_fi": "11:55",
-      "id_cita": "c06e055ca74b41848e13aaf9f24d6a92",
+      "id_cita": "5c047db35cea4156ba976637515dadc7",
       "observacions": ""
     },
     {
@@ -1759,7 +1759,7 @@
       "dia": "2027-05-21",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "47dca5523ffa45faa62cecef6d64adc0",
+      "id_cita": "01b9385d93c54663b2d321c4df94e3c0",
       "observacions": ""
     },
     {
@@ -1769,7 +1769,7 @@
       "dia": "2027-06-09",
       "hora_inici": "08:40",
       "hora_fi": "09:25",
-      "id_cita": "398e9c8f19454e58a53f8a3eff27864d",
+      "id_cita": "aa94b8bb1dff42c09f2e1902e4a80267",
       "observacions": ""
     },
     {
@@ -1779,7 +1779,7 @@
       "dia": "2027-06-08",
       "hora_inici": "08:20",
       "hora_fi": "08:50",
-      "id_cita": "471889b5603745d5b8592edc03b3d8a8",
+      "id_cita": "5ed79438425a417791064066bb76ec25",
       "observacions": ""
     },
     {
@@ -1789,7 +1789,7 @@
       "dia": "2027-06-08",
       "hora_inici": "13:00",
       "hora_fi": "13:50",
-      "id_cita": "699a504a336749a386b3c2f418e3afd1",
+      "id_cita": "61e68bc4d73445db944e992fe2d89238",
       "observacions": ""
     },
     {
@@ -1797,9 +1797,9 @@
       "id_pacient": "P004",
       "id_prova": "W16-A08",
       "dia": "2027-06-11",
-      "hora_inici": "14:30",
-      "hora_fi": "14:50",
-      "id_cita": "7d7a802d86e34237a6d0a210b2abc66a",
+      "hora_inici": "11:30",
+      "hora_fi": "11:50",
+      "id_cita": "51af46b2541a4055901164f540053e98",
       "observacions": ""
     },
     {
@@ -1809,7 +1809,7 @@
       "dia": "2027-06-14",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "e761a24bef7844aab11b87a79cfbe1cd",
+      "id_cita": "c15c8ba33e5f4c11a4f435aa61c7f3d8",
       "observacions": ""
     },
     {
@@ -1819,7 +1819,7 @@
       "dia": "2027-06-15",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "646c3181ab3f401da0f5b4fcd165ea5d",
+      "id_cita": "af2c634b9342486e8c77d86108decb24",
       "observacions": ""
     },
     {
@@ -1827,9 +1827,9 @@
       "id_pacient": "P004",
       "id_prova": "W20-A02",
       "dia": "2027-07-06",
-      "hora_inici": "11:30",
-      "hora_fi": "12:15",
-      "id_cita": "ef6f9935822c4a458377cc95ff5934b3",
+      "hora_inici": "09:05",
+      "hora_fi": "09:50",
+      "id_cita": "ac222390bb154d6392a2ee1d08fba083",
       "observacions": ""
     },
     {
@@ -1839,7 +1839,7 @@
       "dia": "2027-07-06",
       "hora_inici": "08:30",
       "hora_fi": "09:00",
-      "id_cita": "c8f0d1669c8a400caa1f4ed22c03251a",
+      "id_cita": "150176a720e24803a673631b69dfd437",
       "observacions": ""
     },
     {
@@ -1849,17 +1849,17 @@
       "dia": "2027-07-07",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "65578c62e0464282980717382c63ce7a",
+      "id_cita": "1f4e011c3c06449ea75dcbd0201d730b",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD01",
+      "id_consultori": "INF02;CAD02",
       "id_pacient": "P004",
       "id_prova": "W20-A09",
       "dia": "2027-07-12",
-      "hora_inici": "08:00",
-      "hora_fi": "10:00",
-      "id_cita": "acc38c6675364520b5bdf5864807b195",
+      "hora_inici": "10:00",
+      "hora_fi": "12:00",
+      "id_cita": "e649ffa9ff0648edbd69d24527f1575a",
       "observacions": ""
     },
     {
@@ -1869,7 +1869,7 @@
       "dia": "2027-07-13",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "f976837f9d65488486458bbc95fc6b73",
+      "id_cita": "2db15db65d7948da920fadc1173106d1",
       "observacions": ""
     },
     {
@@ -1879,7 +1879,7 @@
       "dia": "2027-08-04",
       "hora_inici": "11:15",
       "hora_fi": "12:00",
-      "id_cita": "3c3128c0459f4838a1ffc564508eb6e4",
+      "id_cita": "4dc1be8135614228a947152c5cbaa779",
       "observacions": ""
     },
     {
@@ -1889,7 +1889,7 @@
       "dia": "2027-08-02",
       "hora_inici": "13:20",
       "hora_fi": "13:50",
-      "id_cita": "88b81bdacaef4a55824724497f2156f0",
+      "id_cita": "05d5bfe355c14a69beb9d7f6eef53b28",
       "observacions": ""
     },
     {
@@ -1897,9 +1897,9 @@
       "id_pacient": "P004",
       "id_prova": "W24-A04",
       "dia": "2027-08-02",
-      "hora_inici": "09:00",
-      "hora_fi": "10:15",
-      "id_cita": "6d7dbc26218a4ebfb7566027f5c5a736",
+      "hora_inici": "11:05",
+      "hora_fi": "12:20",
+      "id_cita": "34c6914f371b476aacded1b1e303915c",
       "observacions": ""
     },
     {
@@ -1909,7 +1909,7 @@
       "dia": "2027-08-03",
       "hora_inici": "10:30",
       "hora_fi": "11:20",
-      "id_cita": "9ec7fbee502741478d722cc258338138",
+      "id_cita": "49299011bdfa4da1a9e87379f29fe7f8",
       "observacions": ""
     },
     {
@@ -1919,7 +1919,7 @@
       "dia": "2027-08-09",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "8ad54ec583714c71968db4e90bb5cab3",
+      "id_cita": "e325a716f04a4277bfcb264db15ac552",
       "observacions": ""
     },
     {
@@ -1929,7 +1929,7 @@
       "dia": "2027-02-02",
       "hora_inici": "11:10",
       "hora_fi": "11:40",
-      "id_cita": "3d6460ea20074babb264f8ecd8ff9995",
+      "id_cita": "2abbe9aa895d4059928dcb94f854728c",
       "observacions": ""
     },
     {
@@ -1939,17 +1939,17 @@
       "dia": "2027-02-11",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "44ac794586b345f280fbf0830e248d97",
+      "id_cita": "5db003ddf423467f9385f153b9c0bf7c",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P005",
       "id_prova": "S-A03",
       "dia": "2027-02-08",
-      "hora_inici": "08:30",
-      "hora_fi": "09:00",
-      "id_cita": "87abe50fc6ef43e3b16f94190d887935",
+      "hora_inici": "09:30",
+      "hora_fi": "10:00",
+      "id_cita": "6e4b31f34d524a29be11a12ef453b853",
       "observacions": ""
     },
     {
@@ -1959,7 +1959,7 @@
       "dia": "2027-02-04",
       "hora_inici": "11:00",
       "hora_fi": "12:15",
-      "id_cita": "ad774e816f9e4769805bb2c76c284e7e",
+      "id_cita": "8afa1dc0ada64548bcb6d4934d267732",
       "observacions": ""
     },
     {
@@ -1969,7 +1969,7 @@
       "dia": "2027-02-04",
       "hora_inici": "09:35",
       "hora_fi": "10:25",
-      "id_cita": "64ebee00ec494d66a653497314ab4023",
+      "id_cita": "4fa716bd51af45f184b9f616e5bb18e9",
       "observacions": ""
     },
     {
@@ -1979,7 +1979,7 @@
       "dia": "2027-02-05",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "13b06724c40c455bae31969945baa444",
+      "id_cita": "0362232cd4c048fea9449aec8193e817",
       "observacions": ""
     },
     {
@@ -1989,37 +1989,37 @@
       "dia": "2027-02-12",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "8bfa72c00935487990a9d3f4e3f10d25",
+      "id_cita": "d7fe5cb80ed3463d84e8bf61ace17528",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P005",
       "id_prova": "S-A08",
       "dia": "2027-02-15",
       "hora_inici": "11:15",
       "hora_fi": "11:35",
-      "id_cita": "641ae4af92b94c1296aa15b400186d47",
+      "id_cita": "e70b961acc0641139871e19fa786d5a7",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P005",
       "id_prova": "S-A10",
       "dia": "2027-02-18",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "29ad48b043e040e4a8856e95d76833f9",
+      "hora_inici": "09:30",
+      "hora_fi": "09:50",
+      "id_cita": "932c498c30e5413cab75b9c39a7f4fff",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P005",
       "id_prova": "B-A02",
       "dia": "2027-03-01",
-      "hora_inici": "11:50",
-      "hora_fi": "12:35",
-      "id_cita": "4aa98b9e8f46468ba9ebd7ade8fc2d51",
+      "hora_inici": "12:25",
+      "hora_fi": "13:10",
+      "id_cita": "8ba918a4404f4a2daea8bf78a6227640",
       "observacions": ""
     },
     {
@@ -2027,9 +2027,9 @@
       "id_pacient": "P005",
       "id_prova": "B-A03",
       "dia": "2027-03-01",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "12e4937245094568bd627196a8a5def2",
+      "hora_inici": "11:50",
+      "hora_fi": "12:20",
+      "id_cita": "0d39eb816c2a4cdcbc9674e5266ef1a7",
       "observacions": ""
     },
     {
@@ -2037,9 +2037,9 @@
       "id_pacient": "P005",
       "id_prova": "B-A04",
       "dia": "2027-03-02",
-      "hora_inici": "10:30",
-      "hora_fi": "11:45",
-      "id_cita": "425f77b740f74c19901bd422b89ffc90",
+      "hora_inici": "10:05",
+      "hora_fi": "11:20",
+      "id_cita": "894ecd80e3364e369af7bc3c673b5cf2",
       "observacions": ""
     },
     {
@@ -2047,19 +2047,19 @@
       "id_pacient": "P005",
       "id_prova": "B-A08",
       "dia": "2027-03-01",
-      "hora_inici": "13:05",
-      "hora_fi": "13:25",
-      "id_cita": "dde39d528c094f4d81e6d7ca1863c047",
+      "hora_inici": "13:20",
+      "hora_fi": "13:40",
+      "id_cita": "b515b54d43ce402ea85c57fd9fb42dc3",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;CAD02",
+      "id_consultori": "INF02;CAD01",
       "id_pacient": "P005",
       "id_prova": "B-A09",
       "dia": "2027-03-02",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "25a07947e015429789ec5e49a6b6ff06",
+      "id_cita": "78defd3181b14292a7a19b6014f57e46",
       "observacions": ""
     },
     {
@@ -2069,7 +2069,7 @@
       "dia": "2027-03-04",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "83f60356a5964e378e6721b1853e8261",
+      "id_cita": "f3dd617908674e2b8d0129c81aa0f8c5",
       "observacions": ""
     },
     {
@@ -2079,7 +2079,7 @@
       "dia": "2027-03-30",
       "hora_inici": "10:05",
       "hora_fi": "10:50",
-      "id_cita": "3326759082ec4c47869cf6510912ba48",
+      "id_cita": "e1bd6dce054446b5900c25d8f4ec2232",
       "observacions": ""
     },
     {
@@ -2089,7 +2089,7 @@
       "dia": "2027-03-30",
       "hora_inici": "09:30",
       "hora_fi": "10:00",
-      "id_cita": "296b1c245130479aa5e69d93e65792a4",
+      "id_cita": "047f819748b246da9aff1963084ec24c",
       "observacions": ""
     },
     {
@@ -2099,17 +2099,17 @@
       "dia": "2027-04-01",
       "hora_inici": "08:55",
       "hora_fi": "09:15",
-      "id_cita": "a937ce7fd9524b20b439a4694eab4760",
+      "id_cita": "1cd9ac2b107843a3b9664f930969aa0d",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P005",
       "id_prova": "W4-A09",
       "dia": "2027-04-01",
       "hora_inici": "10:25",
       "hora_fi": "12:25",
-      "id_cita": "4cb7ac10e50e47eb962139fe2d803ed7",
+      "id_cita": "14a11658a477465b84cec6143576fff7",
       "observacions": ""
     },
     {
@@ -2119,7 +2119,7 @@
       "dia": "2027-04-02",
       "hora_inici": "09:30",
       "hora_fi": "09:50",
-      "id_cita": "905ce08dcc314ecba96c3c1d872f379c",
+      "id_cita": "74e5d9d21ec94de2b9acae6fa1bbb97d",
       "observacions": ""
     },
     {
@@ -2129,7 +2129,7 @@
       "dia": "2027-04-26",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "911ef5c254ad4651a027810d3a39fbf4",
+      "id_cita": "40b4460215164c7eb07dca269e60ec8c",
       "observacions": ""
     },
     {
@@ -2139,7 +2139,7 @@
       "dia": "2027-04-23",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "b1fa7c72b77a42c08dc101b681ea3484",
+      "id_cita": "fa3147173f954b7cae57ad946ded97c4",
       "observacions": ""
     },
     {
@@ -2149,7 +2149,7 @@
       "dia": "2027-04-27",
       "hora_inici": "10:30",
       "hora_fi": "11:20",
-      "id_cita": "68e3cb0d981745d6b831073c145729a4",
+      "id_cita": "c6f84b4ccf5844e09ea12f01917a884a",
       "observacions": ""
     },
     {
@@ -2157,9 +2157,9 @@
       "id_pacient": "P005",
       "id_prova": "W8-A08",
       "dia": "2027-04-29",
-      "hora_inici": "10:30",
-      "hora_fi": "10:50",
-      "id_cita": "447d9d175a4e41faa4bb3580162ca39d",
+      "hora_inici": "08:00",
+      "hora_fi": "08:20",
+      "id_cita": "4a3fc692be9949bdb0e549e2e8e77205",
       "observacions": ""
     },
     {
@@ -2167,9 +2167,9 @@
       "id_pacient": "P005",
       "id_prova": "W8-A09",
       "dia": "2027-04-29",
-      "hora_inici": "11:00",
-      "hora_fi": "13:00",
-      "id_cita": "e6edbcde03da4146a6f1fdd0ded5257a",
+      "hora_inici": "08:25",
+      "hora_fi": "10:25",
+      "id_cita": "a14b72702f644c03b1afe3a27073f5d4",
       "observacions": ""
     },
     {
@@ -2179,7 +2179,7 @@
       "dia": "2027-04-30",
       "hora_inici": "10:30",
       "hora_fi": "10:50",
-      "id_cita": "981db6b740894efeb40bc17d7caaf76a",
+      "id_cita": "5d4c47d3f849478d8b5f9b98658e6a33",
       "observacions": ""
     },
     {
@@ -2189,7 +2189,7 @@
       "dia": "2027-05-18",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "9150f787979d482d9fb196da2c686495",
+      "id_cita": "5d07e7654329457d9d4febd5dabc7fae",
       "observacions": ""
     },
     {
@@ -2199,7 +2199,7 @@
       "dia": "2027-05-18",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "55e4770eb5644073ace24570d278ed57",
+      "id_cita": "781c221a87014f0886b0d0c68f8bd235",
       "observacions": ""
     },
     {
@@ -2207,29 +2207,29 @@
       "id_pacient": "P005",
       "id_prova": "W12-A04",
       "dia": "2027-05-24",
-      "hora_inici": "12:35",
-      "hora_fi": "13:50",
-      "id_cita": "ad31a613338843c48f9e233009bbf950",
+      "hora_inici": "10:00",
+      "hora_fi": "11:15",
+      "id_cita": "bffb837bbf58441c9e3a5710677aed91",
       "observacions": ""
     },
     {
       "id_consultori": "NEU01;CON01",
       "id_pacient": "P005",
       "id_prova": "W12-A08",
-      "dia": "2027-05-20",
+      "dia": "2027-05-18",
       "hora_inici": "11:30",
       "hora_fi": "11:50",
-      "id_cita": "2a4f16eaa8cd4e4095ea1666e2a6c7e6",
+      "id_cita": "fdf2e13358794dc4990b31c092acabbe",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF02;CAD01",
       "id_pacient": "P005",
       "id_prova": "W12-A09",
       "dia": "2027-05-21",
-      "hora_inici": "09:00",
-      "hora_fi": "11:00",
-      "id_cita": "26d28911bf344a47a0889f33b414d30c",
+      "hora_inici": "10:30",
+      "hora_fi": "12:30",
+      "id_cita": "0d356a4beb5f43bd82fd2ecdd7031cb1",
       "observacions": ""
     },
     {
@@ -2239,7 +2239,7 @@
       "dia": "2027-05-25",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "bc61160bae3b440fbfa308ae2f6cb9ba",
+      "id_cita": "880c5b6aeff04c64aeed3454ac3862e2",
       "observacions": ""
     },
     {
@@ -2249,7 +2249,7 @@
       "dia": "2027-06-18",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "f2df2c378d0e425f9a31f19815066ee7",
+      "id_cita": "30666e9bd0ec47909f44c3c2fedd06f7",
       "observacions": ""
     },
     {
@@ -2259,7 +2259,7 @@
       "dia": "2027-06-17",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "681a2237756e47e4a5bd3160b40ffa91",
+      "id_cita": "f811746e1c9d42a2ada30a5f3c660617",
       "observacions": ""
     },
     {
@@ -2269,7 +2269,7 @@
       "dia": "2027-06-15",
       "hora_inici": "10:30",
       "hora_fi": "11:20",
-      "id_cita": "e0a64cd9bcb24120b9afc02108512937",
+      "id_cita": "e497507de8a54e28a7198fe8a17faf2d",
       "observacions": ""
     },
     {
@@ -2279,17 +2279,17 @@
       "dia": "2027-06-21",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "579fa41d0e064585968259c36e441e03",
+      "id_cita": "972a9c0c455748d9adc65f3bf7c454f4",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P005",
       "id_prova": "W16-A09",
       "dia": "2027-06-25",
-      "hora_inici": "08:00",
-      "hora_fi": "10:00",
-      "id_cita": "a71e45af90f74147bc26b6a617787bce",
+      "hora_inici": "10:00",
+      "hora_fi": "12:00",
+      "id_cita": "9e3afd1983244ac193369f7a00d91529",
       "observacions": ""
     },
     {
@@ -2299,7 +2299,7 @@
       "dia": "2027-06-28",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "ac963b79ee134547b1f393b55ac7a5ef",
+      "id_cita": "230ac658b5b1457fa93ac554a4b10019",
       "observacions": ""
     },
     {
@@ -2309,7 +2309,7 @@
       "dia": "2027-07-15",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "142da0903763447fb34182295bce5978",
+      "id_cita": "4946ba8ecfa44fa88a1b24c8a789068d",
       "observacions": ""
     },
     {
@@ -2319,7 +2319,7 @@
       "dia": "2027-07-13",
       "hora_inici": "13:20",
       "hora_fi": "13:50",
-      "id_cita": "b2dbb6dc83ef47ef85ac1f1891adc0b8",
+      "id_cita": "a3e8dc952bbe4ddc883219ce2eb8d943",
       "observacions": ""
     },
     {
@@ -2329,17 +2329,17 @@
       "dia": "2027-07-19",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "57cdf83886cf4cb2890048ff510fa71d",
+      "id_cita": "9628f8e4f5094b868363058523b2edc8",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;CAD02",
+      "id_consultori": "INF02;CAD01",
       "id_pacient": "P005",
       "id_prova": "W20-A09",
       "dia": "2027-07-20",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "7b4c8a65ff1c4819a8e06cb7ab36f692",
+      "id_cita": "45ee4de9a81848a092e4e5d6dd72c4f3",
       "observacions": ""
     },
     {
@@ -2349,7 +2349,7 @@
       "dia": "2027-07-26",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "8ea78d13d35c4f8a893fd77339b5cf40",
+      "id_cita": "ca1c4c5b74d14f78a4b41cbb0cfb4732",
       "observacions": ""
     },
     {
@@ -2359,7 +2359,7 @@
       "dia": "2027-08-10",
       "hora_inici": "08:30",
       "hora_fi": "09:15",
-      "id_cita": "e03597d001a54f1aa744133f0eae04a9",
+      "id_cita": "a7dbef0f0a3e45db99287b3e0816a56d",
       "observacions": ""
     },
     {
@@ -2369,7 +2369,7 @@
       "dia": "2027-08-09",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "47d3738fca6241b3bfeca5888a3d9805",
+      "id_cita": "12d30a5a747f495d8926483ebe2622c1",
       "observacions": ""
     },
     {
@@ -2379,17 +2379,17 @@
       "dia": "2027-08-12",
       "hora_inici": "09:40",
       "hora_fi": "10:55",
-      "id_cita": "c101231540304848a26ba8a183a26eeb",
+      "id_cita": "d73eb2148234437c8a7352f6743b2a1f",
       "observacions": ""
     },
     {
       "id_consultori": "RM01;RM_SALA",
       "id_pacient": "P005",
       "id_prova": "W24-A05",
-      "dia": "2027-08-17",
-      "hora_inici": "08:00",
-      "hora_fi": "08:50",
-      "id_cita": "73287db8cb1348ec96f91f69827488a9",
+      "dia": "2027-08-24",
+      "hora_inici": "09:05",
+      "hora_fi": "09:55",
+      "id_cita": "ec48c07227a644f781a46b71291c39f6",
       "observacions": ""
     },
     {
@@ -2399,7 +2399,7 @@
       "dia": "2027-08-13",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "ad26227c77044699b99eefe7fadd9dc7",
+      "id_cita": "276651bd60b34d0e85d815c3a9049fad",
       "observacions": ""
     },
     {
@@ -2407,9 +2407,9 @@
       "id_pacient": "P005",
       "id_prova": "W24-A10",
       "dia": "2027-08-24",
-      "hora_inici": "11:15",
-      "hora_fi": "11:35",
-      "id_cita": "ac2e1c59609246eebb4608e4ca1e1ac9",
+      "hora_inici": "10:10",
+      "hora_fi": "10:30",
+      "id_cita": "f0c24a61748546d3a13281f6ac9517d7",
       "observacions": ""
     },
     {
@@ -2419,7 +2419,7 @@
       "dia": "2027-02-02",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "5dc1f25b2a394d729a09db9b1ba9cc28",
+      "id_cita": "bc140800319c4e7884bff48f26705cb1",
       "observacions": ""
     },
     {
@@ -2427,19 +2427,19 @@
       "id_pacient": "P006",
       "id_prova": "S-A02",
       "dia": "2027-02-05",
-      "hora_inici": "13:15",
-      "hora_fi": "14:00",
-      "id_cita": "88d44a50f6d84578ac2d030d6fcd0c9f",
+      "hora_inici": "09:05",
+      "hora_fi": "09:50",
+      "id_cita": "b1d3ffb25f7d4f31b275393f14801863",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P006",
       "id_prova": "S-A03",
       "dia": "2027-02-05",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "1af786ae76674878abb9993a839d1200",
+      "hora_inici": "08:30",
+      "hora_fi": "09:00",
+      "id_cita": "e4128250735449a5b34fccb212f61074",
       "observacions": ""
     },
     {
@@ -2449,7 +2449,7 @@
       "dia": "2027-02-12",
       "hora_inici": "08:30",
       "hora_fi": "09:45",
-      "id_cita": "54c9318196e1417481bbbd35836ad677",
+      "id_cita": "45ca7e2a2d8a43dcb342a9de2762a025",
       "observacions": ""
     },
     {
@@ -2459,7 +2459,7 @@
       "dia": "2027-02-04",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "75b751b4a730453a886d1122250ca566",
+      "id_cita": "ec25fe5202fb4fd2807bde4ed2eb14ee",
       "observacions": ""
     },
     {
@@ -2469,7 +2469,7 @@
       "dia": "2027-02-03",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "6abcec17d8f241a397f3466297cfa551",
+      "id_cita": "eed38af549ca490d8e422f88e020175f",
       "observacions": ""
     },
     {
@@ -2479,7 +2479,7 @@
       "dia": "2027-02-08",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "4a820345764c45609ad827a809786c7e",
+      "id_cita": "61d8a1b0e84140288c7557f480f68b6d",
       "observacions": ""
     },
     {
@@ -2489,7 +2489,7 @@
       "dia": "2027-02-15",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "f1f35cc7db8545f99ff03f7ff861ac9b",
+      "id_cita": "ff142c89c81a4dad925a29ac8e77a01b",
       "observacions": ""
     },
     {
@@ -2499,17 +2499,17 @@
       "dia": "2027-03-01",
       "hora_inici": "09:20",
       "hora_fi": "10:05",
-      "id_cita": "88a85089153a48cea19edd00df0a20c3",
+      "id_cita": "82fb7ff9aa324b2296dc9388b4508184",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P006",
       "id_prova": "B-A03",
       "dia": "2027-03-01",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "8b08e2b7f9d244dcb79939fc59eaf359",
+      "id_cita": "7d1498a9027c4eefabee2c4e36aae706",
       "observacions": ""
     },
     {
@@ -2517,9 +2517,9 @@
       "id_pacient": "P006",
       "id_prova": "B-A04",
       "dia": "2027-03-03",
-      "hora_inici": "12:35",
-      "hora_fi": "13:50",
-      "id_cita": "970c9c89a9974cc3a5c56969729727e6",
+      "hora_inici": "09:30",
+      "hora_fi": "10:45",
+      "id_cita": "df932f1198584b1e8f9f38e8584166c8",
       "observacions": ""
     },
     {
@@ -2529,27 +2529,27 @@
       "dia": "2027-03-01",
       "hora_inici": "11:55",
       "hora_fi": "12:15",
-      "id_cita": "57610b73c7964c398aac920aae96fd2e",
+      "id_cita": "e9df7b394a7e49b69549894a53fc0e29",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P006",
       "id_prova": "B-A09",
       "dia": "2027-03-02",
       "hora_inici": "11:50",
       "hora_fi": "13:50",
-      "id_cita": "1cdc3feca2614a0c976c5aee1cabb800",
+      "id_cita": "879669e33e6b453aac6b34c5bb7052ee",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P006",
       "id_prova": "B-A10",
       "dia": "2027-03-04",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "a5043ca5bf834ec4bc6a6ff37696e226",
+      "id_cita": "0ce381d0e2704098967213f5fb543b5d",
       "observacions": ""
     },
     {
@@ -2559,17 +2559,17 @@
       "dia": "2027-03-31",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "993a96c2d30a4d33be590875ca083351",
+      "id_cita": "d85d7609c3054416a35c634b4153c874",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P006",
       "id_prova": "W4-A03",
       "dia": "2027-03-30",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "8cf3bad0542247198f1ba92b243f8f50",
+      "id_cita": "0cfd30c1f05c471599eb57f1b68f9b1a",
       "observacions": ""
     },
     {
@@ -2579,7 +2579,7 @@
       "dia": "2027-04-01",
       "hora_inici": "08:25",
       "hora_fi": "08:45",
-      "id_cita": "aefd7b7004644ad4a27584c6a48700bc",
+      "id_cita": "f8b5670f3c37414685eeb096e4a57788",
       "observacions": ""
     },
     {
@@ -2587,9 +2587,9 @@
       "id_pacient": "P006",
       "id_prova": "W4-A09",
       "dia": "2027-04-02",
-      "hora_inici": "08:00",
-      "hora_fi": "10:00",
-      "id_cita": "d8c62034a2064b089719f5a433d10b8b",
+      "hora_inici": "10:20",
+      "hora_fi": "12:20",
+      "id_cita": "d9486018812c41cba1dc403063c5a53d",
       "observacions": ""
     },
     {
@@ -2599,17 +2599,17 @@
       "dia": "2027-04-02",
       "hora_inici": "13:00",
       "hora_fi": "13:20",
-      "id_cita": "b799465796c942b49cd8722bb6761599",
+      "id_cita": "4221d9fd8f5d424c9ca7dbd22da3be9f",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P006",
       "id_prova": "W8-A02",
       "dia": "2027-04-26",
-      "hora_inici": "13:15",
-      "hora_fi": "14:00",
-      "id_cita": "c777ab7606e44d7a8d6855b0cf72e593",
+      "hora_inici": "09:30",
+      "hora_fi": "10:15",
+      "id_cita": "3bbc4dc4f19e45ce9df22fd7d0b6116d",
       "observacions": ""
     },
     {
@@ -2617,9 +2617,9 @@
       "id_pacient": "P006",
       "id_prova": "W8-A03",
       "dia": "2027-04-26",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "c0ac4e42193c4533864d1384d5b25065",
+      "hora_inici": "08:55",
+      "hora_fi": "09:25",
+      "id_cita": "b5cef53244c94272a7569670e9db36ee",
       "observacions": ""
     },
     {
@@ -2629,7 +2629,7 @@
       "dia": "2027-04-27",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "5dd8ec327a064a82ace904664bb24f83",
+      "id_cita": "4fe21920671a42aa8cfd6bbfd6661297",
       "observacions": ""
     },
     {
@@ -2639,17 +2639,17 @@
       "dia": "2027-04-28",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "62f1ad40258240d5afdb4ae04c7a86c9",
+      "id_cita": "b0b10a3a30604b62bf052b38ecebcbba",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P006",
       "id_prova": "W8-A09",
       "dia": "2027-04-29",
-      "hora_inici": "11:50",
-      "hora_fi": "13:50",
-      "id_cita": "373f0169ed6d4f57a833415980a1de50",
+      "hora_inici": "10:35",
+      "hora_fi": "12:35",
+      "id_cita": "770ce3e0bfd9454fae119e9ad793ba41",
       "observacions": ""
     },
     {
@@ -2659,7 +2659,7 @@
       "dia": "2027-04-30",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "c4a0cfb054314d9da4ad4296aedbaf6b",
+      "id_cita": "07e98700bed844f1a5d2e28c6fd6fd1b",
       "observacions": ""
     },
     {
@@ -2667,9 +2667,9 @@
       "id_pacient": "P006",
       "id_prova": "W12-A02",
       "dia": "2027-05-19",
-      "hora_inici": "13:15",
-      "hora_fi": "14:00",
-      "id_cita": "092ba77b9c234833bbae39c8a2f9246f",
+      "hora_inici": "09:30",
+      "hora_fi": "10:15",
+      "id_cita": "7382689697cb4c28abaf8af46feb78c9",
       "observacions": ""
     },
     {
@@ -2679,7 +2679,7 @@
       "dia": "2027-05-19",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "6aad36e57eed4423ae5fec69dde1a78f",
+      "id_cita": "dd2baa96d0dd4286bfd17abea7885bac",
       "observacions": ""
     },
     {
@@ -2689,17 +2689,17 @@
       "dia": "2027-05-21",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "fb80bc3724624df8885694dd16e6e9f9",
+      "id_cita": "bc8ae71227ba437ca0c6072aa09d647f",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P006",
       "id_prova": "W12-A08",
       "dia": "2027-05-20",
-      "hora_inici": "08:30",
-      "hora_fi": "08:50",
-      "id_cita": "b65eabd4919d4839adf74ae770fa1535",
+      "hora_inici": "09:30",
+      "hora_fi": "09:50",
+      "id_cita": "bc23e63d9f614f1dbfbf07bf31ff49cb",
       "observacions": ""
     },
     {
@@ -2709,7 +2709,7 @@
       "dia": "2027-05-25",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "552a29b6234d478f882a5f1d74b56158",
+      "id_cita": "370dc11b6cec4414bc52daed388ce654",
       "observacions": ""
     },
     {
@@ -2719,7 +2719,7 @@
       "dia": "2027-05-26",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "fa0b30359dca47f1a42ae24069c203ac",
+      "id_cita": "2f569714d7804614be9eb72025d8c1ca",
       "observacions": ""
     },
     {
@@ -2729,7 +2729,7 @@
       "dia": "2027-06-17",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "0a41fd395eff4bfba7b60f360dab6f3c",
+      "id_cita": "4e8b60169ec04030a50448b2d9eaec46",
       "observacions": ""
     },
     {
@@ -2739,7 +2739,7 @@
       "dia": "2027-06-16",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "3d86f0e5128e487ba7725a953cda318a",
+      "id_cita": "2e50a4f7812749f6a0d4e588afe01cdf",
       "observacions": ""
     },
     {
@@ -2749,7 +2749,7 @@
       "dia": "2027-06-15",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "d251a25db8144da4b2bad2b0b08caf88",
+      "id_cita": "13009ef08ade4d958c3060dc9a17dd52",
       "observacions": ""
     },
     {
@@ -2759,7 +2759,7 @@
       "dia": "2027-06-18",
       "hora_inici": "13:40",
       "hora_fi": "14:00",
-      "id_cita": "18139f9834744cc082b8a7e85e6e9e50",
+      "id_cita": "4fdf2ddfc09f4e4c8f19b38d53666675",
       "observacions": ""
     },
     {
@@ -2769,7 +2769,7 @@
       "dia": "2027-06-21",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "641f46e495234cf9bfd54f9b67d66380",
+      "id_cita": "b11f619cae734f8cac363e9ffa10411f",
       "observacions": ""
     },
     {
@@ -2777,9 +2777,9 @@
       "id_pacient": "P006",
       "id_prova": "W16-A10",
       "dia": "2027-06-22",
-      "hora_inici": "13:30",
-      "hora_fi": "13:50",
-      "id_cita": "e946e35e391d43d298e9952111ad9b2b",
+      "hora_inici": "09:30",
+      "hora_fi": "09:50",
+      "id_cita": "cb151392552c4d7bb5f47befc3d80004",
       "observacions": ""
     },
     {
@@ -2789,7 +2789,7 @@
       "dia": "2027-07-14",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "3db74cbcfa4e4c2ea66cff0c5e0e2cf4",
+      "id_cita": "c80df3de54a24af1ad0727eec2dba4ab",
       "observacions": ""
     },
     {
@@ -2799,7 +2799,7 @@
       "dia": "2027-07-13",
       "hora_inici": "09:00",
       "hora_fi": "09:30",
-      "id_cita": "2f85cbc04e0043729c8571d6cbd0a226",
+      "id_cita": "d2f861c4c6b646029429c79973dcaf60",
       "observacions": ""
     },
     {
@@ -2809,47 +2809,47 @@
       "dia": "2027-07-15",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "baf89a22a90d4a4daa575db3281c2da2",
+      "id_cita": "f84ac004b6b1428b8c60a1ffde4d2d85",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P006",
       "id_prova": "W20-A09",
       "dia": "2027-07-16",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "9b66b3c521d042ef98f7d91849563aad",
+      "id_cita": "96c9007ccde1438088ffb77c05216409",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P006",
       "id_prova": "W20-A10",
       "dia": "2027-07-22",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "d327871f06d14c9b9f062f832f673075",
+      "hora_inici": "10:30",
+      "hora_fi": "10:50",
+      "id_cita": "6ebd753a9fd74ff68feb0d47114ad6aa",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P006",
       "id_prova": "W24-A02",
       "dia": "2027-08-11",
-      "hora_inici": "08:00",
-      "hora_fi": "08:45",
-      "id_cita": "7bce29d062df45d3bb04b2b2f89bd005",
+      "hora_inici": "09:00",
+      "hora_fi": "09:45",
+      "id_cita": "37a6c008e00345ca92753c65cbaa2e88",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P006",
       "id_prova": "W24-A03",
       "dia": "2027-08-09",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "32138f8f3c3c4b19bbb76dfa10782bc6",
+      "hora_inici": "08:40",
+      "hora_fi": "09:10",
+      "id_cita": "f6c1c28527d44ecc9d18a197baa58924",
       "observacions": ""
     },
     {
@@ -2859,7 +2859,7 @@
       "dia": "2027-08-12",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "4603cb74e0f3422db698193d9384ac2a",
+      "id_cita": "aca3348056774b6bbc12a06780220be6",
       "observacions": ""
     },
     {
@@ -2869,17 +2869,17 @@
       "dia": "2027-08-10",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "f0241cf6e9794d1c94088b5942cf98b6",
+      "id_cita": "c94f9e437a2645cf941b6aed4f0032b0",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU01;CON02",
       "id_pacient": "P006",
       "id_prova": "W24-A10",
       "dia": "2027-08-17",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "02876adbde7741839be1e7fdd51e0a70",
+      "hora_inici": "10:30",
+      "hora_fi": "10:50",
+      "id_cita": "0d25c5e2596f476c89023a6adf12aaa3",
       "observacions": ""
     },
     {
@@ -2889,7 +2889,7 @@
       "dia": "2027-02-11",
       "hora_inici": "10:00",
       "hora_fi": "10:30",
-      "id_cita": "3f9b24bb64924410a442600b9250264d",
+      "id_cita": "03f25e514caf434a96afbeb82c6f54c0",
       "observacions": ""
     },
     {
@@ -2899,7 +2899,7 @@
       "dia": "2027-02-17",
       "hora_inici": "13:05",
       "hora_fi": "13:50",
-      "id_cita": "17b7641bedce4c5ca9666c8a452447ab",
+      "id_cita": "a490c5482f69491c82cb25fdfde4e941",
       "observacions": ""
     },
     {
@@ -2909,7 +2909,7 @@
       "dia": "2027-02-12",
       "hora_inici": "10:40",
       "hora_fi": "11:10",
-      "id_cita": "3f0437d093084789be19a9b417e4aa3a",
+      "id_cita": "7b4cbf26beb54e56abe1d2d3bf8b1f5a",
       "observacions": ""
     },
     {
@@ -2917,9 +2917,9 @@
       "id_pacient": "P007",
       "id_prova": "S-A04",
       "dia": "2027-02-15",
-      "hora_inici": "12:05",
-      "hora_fi": "13:20",
-      "id_cita": "efcdbdce80a54c3ab0dd1cf94af14b11",
+      "hora_inici": "10:30",
+      "hora_fi": "11:45",
+      "id_cita": "f728b20473864caebc27bc84e0a0f9c3",
       "observacions": ""
     },
     {
@@ -2929,7 +2929,7 @@
       "dia": "2027-02-11",
       "hora_inici": "10:45",
       "hora_fi": "11:35",
-      "id_cita": "41101a732fb5414ea9687dd051e3c410",
+      "id_cita": "c71565c06f8c40f9b26cd0662eb433e4",
       "observacions": ""
     },
     {
@@ -2939,7 +2939,7 @@
       "dia": "2027-02-17",
       "hora_inici": "10:10",
       "hora_fi": "12:10",
-      "id_cita": "52a2a82cf93941549fc91d868374cd63",
+      "id_cita": "7de6797e31964cf4b2a4bb5e66865693",
       "observacions": ""
     },
     {
@@ -2949,17 +2949,17 @@
       "dia": "2027-02-18",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "7dba979e9f86465dab41671d1c51caf8",
+      "id_cita": "b1f6900ad571498eae8e1de9d4134503",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P007",
       "id_prova": "S-A10",
       "dia": "2027-02-22",
       "hora_inici": "11:30",
       "hora_fi": "11:50",
-      "id_cita": "028d291b080b4115a3b10852dfc7de1e",
+      "id_cita": "6f69c0357031414ba04b51c7fe99dc43",
       "observacions": ""
     },
     {
@@ -2969,17 +2969,17 @@
       "dia": "2027-03-10",
       "hora_inici": "12:25",
       "hora_fi": "13:10",
-      "id_cita": "fa5772bab1304bf2882448f90612c06e",
+      "id_cita": "a128f496bfd1433b86682c20133f9d20",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P007",
       "id_prova": "B-A03",
       "dia": "2027-03-10",
       "hora_inici": "11:50",
       "hora_fi": "12:20",
-      "id_cita": "b473e6c581d7487fa2d40ca3f6a988e7",
+      "id_cita": "ce957f24a5bb4fed829179e8247c234d",
       "observacions": ""
     },
     {
@@ -2989,7 +2989,7 @@
       "dia": "2027-03-10",
       "hora_inici": "10:20",
       "hora_fi": "11:35",
-      "id_cita": "4fe3cb0fee13454699ea78e8221be067",
+      "id_cita": "6a8a8b92dabb402aa0d5c92c1f512602",
       "observacions": ""
     },
     {
@@ -2999,27 +2999,27 @@
       "dia": "2027-03-11",
       "hora_inici": "09:20",
       "hora_fi": "09:40",
-      "id_cita": "216f97e1889c4551a543f9cd04d07d75",
+      "id_cita": "e3a32b7181bf44bd9cd5a4d9616efece",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;CAD02",
+      "id_consultori": "INF02;CAD01",
       "id_pacient": "P007",
       "id_prova": "B-A09",
       "dia": "2027-03-11",
       "hora_inici": "09:45",
       "hora_fi": "11:45",
-      "id_cita": "a8881eadc0a9417b96186744506aa671",
+      "id_cita": "149bc57a278848d8a951c011d9fe9422",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P007",
       "id_prova": "B-A10",
       "dia": "2027-03-12",
-      "hora_inici": "13:30",
-      "hora_fi": "13:50",
-      "id_cita": "666ea35431f8498da8d6dd36c6623d2f",
+      "hora_inici": "09:30",
+      "hora_fi": "09:50",
+      "id_cita": "d9284d1ae63542338259caae1b520b4d",
       "observacions": ""
     },
     {
@@ -3029,7 +3029,7 @@
       "dia": "2027-04-05",
       "hora_inici": "13:05",
       "hora_fi": "13:50",
-      "id_cita": "35b0f343b71848daa1900a3f45ca9a98",
+      "id_cita": "13a487ef001e4792a686593860bbfb16",
       "observacions": ""
     },
     {
@@ -3039,17 +3039,17 @@
       "dia": "2027-04-05",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "e39cc5d952a642929d0da2d8f9cf17e9",
+      "id_cita": "6f0f1704b48644b2a8b731146b6ec4a1",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P007",
       "id_prova": "W4-A08",
       "dia": "2027-04-07",
       "hora_inici": "10:30",
       "hora_fi": "10:50",
-      "id_cita": "92d60065fb8e44f6835f1f773b803db7",
+      "id_cita": "01b55dd541224012b2bfd9b62d2fec33",
       "observacions": ""
     },
     {
@@ -3059,17 +3059,17 @@
       "dia": "2027-04-08",
       "hora_inici": "10:10",
       "hora_fi": "12:10",
-      "id_cita": "c4a525fa6d67466096e18eafb1339076",
+      "id_cita": "16d09803c00f4e18b67055c5e53824a4",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P007",
       "id_prova": "W4-A10",
       "dia": "2027-04-12",
       "hora_inici": "12:50",
       "hora_fi": "13:10",
-      "id_cita": "1ebe193ff8a7442484fb1239f7328725",
+      "id_cita": "63f399ce8cf4456da643a6f7d49c4d36",
       "observacions": ""
     },
     {
@@ -3079,7 +3079,7 @@
       "dia": "2027-05-05",
       "hora_inici": "10:10",
       "hora_fi": "10:55",
-      "id_cita": "0f0585f14f37447ab1d10dd072dc45d3",
+      "id_cita": "ee83bd35f98e4eeb9e504e7946a3edcd",
       "observacions": ""
     },
     {
@@ -3089,7 +3089,7 @@
       "dia": "2027-05-03",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "59f4f9ce3cea4eb384f90dbcbc4caa0a",
+      "id_cita": "b3f66267be0d430b9dd3d2a0b0da4a19",
       "observacions": ""
     },
     {
@@ -3099,7 +3099,7 @@
       "dia": "2027-05-06",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "5043c0a0b5e142799888533f45384080",
+      "id_cita": "7d5bd677979f488096f92a47d96bd368",
       "observacions": ""
     },
     {
@@ -3109,7 +3109,7 @@
       "dia": "2027-05-07",
       "hora_inici": "09:30",
       "hora_fi": "09:50",
-      "id_cita": "be7121f1d3054daa8dc58838b60f667b",
+      "id_cita": "f113c8c1c7de4969b6a90c09b1ba6254",
       "observacions": ""
     },
     {
@@ -3119,7 +3119,7 @@
       "dia": "2027-05-07",
       "hora_inici": "11:50",
       "hora_fi": "13:50",
-      "id_cita": "641f8455c7564e70a7558f93c6bdd38b",
+      "id_cita": "6631d4f428ae4df7ab1d8fb9daa97a1d",
       "observacions": ""
     },
     {
@@ -3129,17 +3129,17 @@
       "dia": "2027-05-10",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "e1f4238a2010448cba725def91298025",
+      "id_cita": "b08f657c1a974c0f98f2e5a86021d2c6",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P007",
       "id_prova": "W12-A02",
       "dia": "2027-05-27",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "f984922902c34522aa0558db7fee6bae",
+      "id_cita": "8b776fd45fe64019ab812fe1b75f29dd",
       "observacions": ""
     },
     {
@@ -3149,7 +3149,7 @@
       "dia": "2027-05-27",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "d4910229df934cb9bedf570beb0eb7ac",
+      "id_cita": "edbaa9a9706a4244ae6947603c9914e4",
       "observacions": ""
     },
     {
@@ -3159,7 +3159,7 @@
       "dia": "2027-05-28",
       "hora_inici": "09:25",
       "hora_fi": "10:40",
-      "id_cita": "355981b45cdb4361b569c4b942e4e590",
+      "id_cita": "2117a56aaac54e309ead8e4b16b5b132",
       "observacions": ""
     },
     {
@@ -3169,7 +3169,7 @@
       "dia": "2027-05-28",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "f1ac9217526c467b86e5453e2222d07e",
+      "id_cita": "3670dcc801234a17a3feadda2e21db96",
       "observacions": ""
     },
     {
@@ -3179,7 +3179,7 @@
       "dia": "2027-05-31",
       "hora_inici": "08:30",
       "hora_fi": "10:30",
-      "id_cita": "344bfdae239d47a8ae0a5aff5f3b2619",
+      "id_cita": "638d252506e84a8a976123ee7b5b3ec7",
       "observacions": ""
     },
     {
@@ -3189,7 +3189,7 @@
       "dia": "2027-06-02",
       "hora_inici": "11:30",
       "hora_fi": "11:50",
-      "id_cita": "53444879a58c45da9a0150ba9a2e0d69",
+      "id_cita": "a3fd76d6aa804aef8dfea50385d9ded8",
       "observacions": ""
     },
     {
@@ -3199,17 +3199,17 @@
       "dia": "2027-06-28",
       "hora_inici": "08:40",
       "hora_fi": "09:25",
-      "id_cita": "9f7675d846e540b4a82900231bd1a964",
+      "id_cita": "21bcf3709eb6490b9c66359315764a21",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P007",
       "id_prova": "W16-A03",
       "dia": "2027-06-25",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "e8ccdd1c0fe543d4a971771a14db03d5",
+      "hora_inici": "09:00",
+      "hora_fi": "09:30",
+      "id_cita": "4d79f6ade85f497c860aa544e5672ed3",
       "observacions": ""
     },
     {
@@ -3219,7 +3219,7 @@
       "dia": "2027-07-01",
       "hora_inici": "09:00",
       "hora_fi": "09:50",
-      "id_cita": "c0d0b675b7ea4ecca7bed36e6f8a0fb9",
+      "id_cita": "4e01adac60ab412d8a23cfc5567813a6",
       "observacions": ""
     },
     {
@@ -3229,7 +3229,7 @@
       "dia": "2027-07-02",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "85a50dee79654926939e58ea423fa060",
+      "id_cita": "521b42e567bc4f9b8101ff59905bfa7a",
       "observacions": ""
     },
     {
@@ -3239,7 +3239,7 @@
       "dia": "2027-07-05",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "35b26db394fd4291b669c7c6c797d6c3",
+      "id_cita": "bca9af3bd0f14b43b27e509f73546fd9",
       "observacions": ""
     },
     {
@@ -3249,7 +3249,7 @@
       "dia": "2027-07-07",
       "hora_inici": "11:45",
       "hora_fi": "12:05",
-      "id_cita": "49161afa4b9a4d25aed75a608ae56ec6",
+      "id_cita": "03ae7a5a7c3e4c4a97281762b0ef62d2",
       "observacions": ""
     },
     {
@@ -3259,17 +3259,17 @@
       "dia": "2027-07-22",
       "hora_inici": "13:05",
       "hora_fi": "13:50",
-      "id_cita": "760b48b9906b48c187946f26023957c6",
+      "id_cita": "46c8711b55db46e6ac3b83ba1b437c32",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P007",
       "id_prova": "W20-A03",
       "dia": "2027-07-22",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "d9458d009ce14ed3a3e34fc2440a1581",
+      "id_cita": "b046e8b41c1d41d1a6135de88eeee368",
       "observacions": ""
     },
     {
@@ -3279,7 +3279,7 @@
       "dia": "2027-07-23",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "47a00a9bc531402e8037cac42602c04b",
+      "id_cita": "d9eb33fc4ff342248be4e7a89fe49703",
       "observacions": ""
     },
     {
@@ -3289,7 +3289,7 @@
       "dia": "2027-07-26",
       "hora_inici": "09:55",
       "hora_fi": "11:55",
-      "id_cita": "0564994a648b4f878fa053a45090d9d9",
+      "id_cita": "addb817f0f3a499d90a266780056f421",
       "observacions": ""
     },
     {
@@ -3299,7 +3299,7 @@
       "dia": "2027-07-28",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "2fef040d318f4bd8bbd104dd2575a7c7",
+      "id_cita": "6d389160bb7a4db8a5dd4957c7c2e06a",
       "observacions": ""
     },
     {
@@ -3307,9 +3307,9 @@
       "id_pacient": "P007",
       "id_prova": "W24-A02",
       "dia": "2027-08-16",
-      "hora_inici": "08:40",
-      "hora_fi": "09:25",
-      "id_cita": "2abc36be25f34dcfa2fdcbafca309187",
+      "hora_inici": "08:35",
+      "hora_fi": "09:20",
+      "id_cita": "82fd7f889b6d49ac9dd66e332e6e86c2",
       "observacions": ""
     },
     {
@@ -3319,7 +3319,7 @@
       "dia": "2027-08-16",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "1b4a50493ba940f483efa489d9481359",
+      "id_cita": "5a6c2994f6ea4506a65dfa14e33870aa",
       "observacions": ""
     },
     {
@@ -3329,7 +3329,7 @@
       "dia": "2027-08-20",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "85f5fe7bdaf540b390e32b88147dcf97",
+      "id_cita": "c1ddf68c1a16434ba945eefc2b415fbd",
       "observacions": ""
     },
     {
@@ -3339,7 +3339,7 @@
       "dia": "2027-08-19",
       "hora_inici": "10:30",
       "hora_fi": "11:20",
-      "id_cita": "1d1cf543efdd440685530f7168cbace0",
+      "id_cita": "fb2458d980d24072a1c4a90473a93bd6",
       "observacions": ""
     },
     {
@@ -3349,7 +3349,7 @@
       "dia": "2027-08-25",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "0d58bef749c24632a20c8fd1cc31f281",
+      "id_cita": "540dc7bd834743bfb1e79b23182986eb",
       "observacions": ""
     },
     {
@@ -3359,7 +3359,7 @@
       "dia": "2027-02-10",
       "hora_inici": "10:00",
       "hora_fi": "10:30",
-      "id_cita": "c8bf2ed32201456ba4757a2dd57030ac",
+      "id_cita": "41c2606f0b3c48be96f667109485936d",
       "observacions": ""
     },
     {
@@ -3369,7 +3369,7 @@
       "dia": "2027-02-12",
       "hora_inici": "14:05",
       "hora_fi": "14:50",
-      "id_cita": "d7fbfb7a9b3b4e8da83a911859c27f6e",
+      "id_cita": "d1b6cd23431b4395ba3a6c0a5d71718d",
       "observacions": ""
     },
     {
@@ -3379,7 +3379,7 @@
       "dia": "2027-02-12",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "5db3882b803e4d8c9d7372bbde97a234",
+      "id_cita": "b197da64ecd4419babf62d4813d39f6d",
       "observacions": ""
     },
     {
@@ -3389,7 +3389,7 @@
       "dia": "2027-02-16",
       "hora_inici": "08:30",
       "hora_fi": "09:45",
-      "id_cita": "191f5c15f1e04267b35347f228b51059",
+      "id_cita": "0f75857260f64d35b950578573721822",
       "observacions": ""
     },
     {
@@ -3399,7 +3399,7 @@
       "dia": "2027-02-11",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "96d6b25f54f1458a9f0031043892a7e6",
+      "id_cita": "9ccd5965c27544c3be750f3f60a529f8",
       "observacions": ""
     },
     {
@@ -3409,7 +3409,7 @@
       "dia": "2027-02-17",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "91dd4a7356d543b58e036dff6744d246",
+      "id_cita": "569353f212b4424f96a36f9e365feffb",
       "observacions": ""
     },
     {
@@ -3419,17 +3419,17 @@
       "dia": "2027-02-26",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "5f3719fab6c14cd7aee4f5dd4a07e8b9",
+      "id_cita": "0022d96879b04e0fa2319eabe8bda04e",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P008",
       "id_prova": "S-A08",
       "dia": "2027-02-24",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "3310ce9447304eafbb612bf99b7d3e2b",
+      "hora_inici": "09:30",
+      "hora_fi": "09:50",
+      "id_cita": "16ab8e633652452fa1e43ff1d32fa4a4",
       "observacions": ""
     },
     {
@@ -3439,7 +3439,7 @@
       "dia": "2027-03-03",
       "hora_inici": "08:25",
       "hora_fi": "08:45",
-      "id_cita": "a67e0f505cf64f438420500bfa8b362e",
+      "id_cita": "9ab30b07a64548f48f42ff781c6a8a96",
       "observacions": ""
     },
     {
@@ -3449,7 +3449,7 @@
       "dia": "2027-03-09",
       "hora_inici": "08:35",
       "hora_fi": "09:20",
-      "id_cita": "a057ba3b7b404421ad906605a3d55d1e",
+      "id_cita": "d3b890d08d5c4078a60e4729f7d498c3",
       "observacions": ""
     },
     {
@@ -3459,7 +3459,7 @@
       "dia": "2027-03-09",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "f803e6a0bc13461eb365e5514b66aaa0",
+      "id_cita": "6efb5bc23457464797a03e2f4a396756",
       "observacions": ""
     },
     {
@@ -3467,9 +3467,9 @@
       "id_pacient": "P008",
       "id_prova": "B-A04",
       "dia": "2027-03-11",
-      "hora_inici": "08:25",
-      "hora_fi": "09:40",
-      "id_cita": "6df12a79cca34c81b954fd0ad6cdbe16",
+      "hora_inici": "08:00",
+      "hora_fi": "09:15",
+      "id_cita": "71717ef91c8e46c787fc213498886cec",
       "observacions": ""
     },
     {
@@ -3477,9 +3477,9 @@
       "id_pacient": "P008",
       "id_prova": "B-A08",
       "dia": "2027-03-09",
-      "hora_inici": "11:55",
-      "hora_fi": "12:15",
-      "id_cita": "35392897b25b4a6d81bc4fb7f0768935",
+      "hora_inici": "09:30",
+      "hora_fi": "09:50",
+      "id_cita": "884e70684b3f414fa570f5faa57a710b",
       "observacions": ""
     },
     {
@@ -3489,7 +3489,7 @@
       "dia": "2027-03-10",
       "hora_inici": "08:20",
       "hora_fi": "10:20",
-      "id_cita": "dd52813b955b4fc29f0718a31c10c227",
+      "id_cita": "d3d11b2dd6ef4430bbde23ac394f2d62",
       "observacions": ""
     },
     {
@@ -3499,7 +3499,7 @@
       "dia": "2027-03-12",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "c47dcba44f3847958494ef1181a9d725",
+      "id_cita": "a0d5c7e6db46495f8cd6ef82f3290fab",
       "observacions": ""
     },
     {
@@ -3507,19 +3507,19 @@
       "id_pacient": "P008",
       "id_prova": "W4-A02",
       "dia": "2027-04-06",
-      "hora_inici": "10:30",
-      "hora_fi": "11:15",
-      "id_cita": "37f0c2e6dd0f4961879061e39ba56d35",
+      "hora_inici": "08:35",
+      "hora_fi": "09:20",
+      "id_cita": "9e2b1e722c3f4efcbe7c7e9d1f89b5fc",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P008",
       "id_prova": "W4-A03",
       "dia": "2027-04-06",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "032b2500685c40eabc8969dc394ab318",
+      "id_cita": "6b50b98cefc54d73b445dfa86b5b47ba",
       "observacions": ""
     },
     {
@@ -3529,7 +3529,7 @@
       "dia": "2027-04-07",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "8b21d1480dcf49c0bc6240373fd14351",
+      "id_cita": "fbbb99a0ed31474db52e9434da447e08",
       "observacions": ""
     },
     {
@@ -3539,7 +3539,7 @@
       "dia": "2027-04-08",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "48c7cb9025ca4d0dba4e3abe0bec1533",
+      "id_cita": "f1a6601fff444cb2aa60b164c0ba232a",
       "observacions": ""
     },
     {
@@ -3547,29 +3547,29 @@
       "id_pacient": "P008",
       "id_prova": "W4-A10",
       "dia": "2027-04-09",
-      "hora_inici": "14:30",
-      "hora_fi": "14:50",
-      "id_cita": "cfb37f9d104c483c8bc07ade61317875",
+      "hora_inici": "10:00",
+      "hora_fi": "10:20",
+      "id_cita": "7453199c01cc407181afe6caa8536313",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P008",
       "id_prova": "W8-A02",
-      "dia": "2027-05-04",
+      "dia": "2027-05-05",
       "hora_inici": "09:40",
       "hora_fi": "10:25",
-      "id_cita": "acf89d13070e44a79ac926d324c6a6fb",
+      "id_cita": "ef705fe0dce14e0289813c165770fbd3",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P008",
       "id_prova": "W8-A03",
-      "dia": "2027-05-04",
+      "dia": "2027-05-05",
       "hora_inici": "09:05",
       "hora_fi": "09:35",
-      "id_cita": "d7cce3cad8ac4baaaa9ea6167722649a",
+      "id_cita": "95fb26855b774b55b41ff3f23aa665b7",
       "observacions": ""
     },
     {
@@ -3579,27 +3579,27 @@
       "dia": "2027-05-04",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "287b6e5cb4034e6c896929630b52f10f",
+      "id_cita": "fa6c5c890d1241109d9d1a9d1a30f26e",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P008",
       "id_prova": "W8-A08",
-      "dia": "2027-05-05",
-      "hora_inici": "09:30",
-      "hora_fi": "09:50",
-      "id_cita": "d6068c450cd84d209410fe8bb3bd365b",
+      "dia": "2027-05-06",
+      "hora_inici": "11:25",
+      "hora_fi": "11:45",
+      "id_cita": "edb2b0f1a9d547ea9151ae7a8ab89c24",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;CAD02",
+      "id_consultori": "INF02;CAD01",
       "id_pacient": "P008",
       "id_prova": "W8-A09",
       "dia": "2027-05-06",
       "hora_inici": "11:50",
       "hora_fi": "13:50",
-      "id_cita": "56ac515e9f9e4e3f9538696373cadb30",
+      "id_cita": "de7e4ba7628d4c709209e7db9953f219",
       "observacions": ""
     },
     {
@@ -3609,37 +3609,37 @@
       "dia": "2027-05-07",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "716512274ccd4c21a9af1ff6f6a5d682",
+      "id_cita": "a91b304407cf4538b67c536d58d371c7",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P008",
       "id_prova": "W12-A02",
       "dia": "2027-05-28",
-      "hora_inici": "14:05",
-      "hora_fi": "14:50",
-      "id_cita": "46d77f652f754a0388c3aadd71ccb632",
+      "hora_inici": "09:30",
+      "hora_fi": "10:15",
+      "id_cita": "67413351d66d43dfbfd196fa793e464a",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P008",
       "id_prova": "W12-A03",
       "dia": "2027-05-27",
-      "hora_inici": "08:25",
-      "hora_fi": "08:55",
-      "id_cita": "f64332612e804305874e3d1f0eb621ae",
+      "hora_inici": "08:40",
+      "hora_fi": "09:10",
+      "id_cita": "49e35ae2fc87463cbe962dc8e17a6930",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS02;NPSALA01",
+      "id_consultori": "NPS02;NPSALA02",
       "id_pacient": "P008",
       "id_prova": "W12-A04",
       "dia": "2027-05-26",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "b1e6ef7432b3436ca54cac2f2cb2a5dc",
+      "id_cita": "52ea6aa377924a25bdd6158c5b755e8f",
       "observacions": ""
     },
     {
@@ -3649,7 +3649,7 @@
       "dia": "2027-06-01",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "fbd0c5b643b146d6bdb4933bad780228",
+      "id_cita": "6b127d0a1ca847cabb8395ed96dfd847",
       "observacions": ""
     },
     {
@@ -3659,7 +3659,7 @@
       "dia": "2027-06-03",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "891066e6cf0d4438bacc739b0c0d49ea",
+      "id_cita": "e7c92c1c6663469fa2ba05670dc0650c",
       "observacions": ""
     },
     {
@@ -3669,7 +3669,7 @@
       "dia": "2027-06-09",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "4fa1aefc6c764d2786024d6a4d8559e4",
+      "id_cita": "68d81705842e40f5925cda57b0510244",
       "observacions": ""
     },
     {
@@ -3677,9 +3677,9 @@
       "id_pacient": "P008",
       "id_prova": "W16-A02",
       "dia": "2027-06-23",
-      "hora_inici": "09:00",
-      "hora_fi": "09:45",
-      "id_cita": "5e5397a8d76a4316b1c9c0269e005a8c",
+      "hora_inici": "11:05",
+      "hora_fi": "11:50",
+      "id_cita": "47a9ba82a9944048b9a8f778ff77acef",
       "observacions": ""
     },
     {
@@ -3687,9 +3687,9 @@
       "id_pacient": "P008",
       "id_prova": "W16-A03",
       "dia": "2027-06-23",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "430d750eb6264893ba0dff60d56042b7",
+      "hora_inici": "10:30",
+      "hora_fi": "11:00",
+      "id_cita": "41deb339c28444ae86749fa077edc0a6",
       "observacions": ""
     },
     {
@@ -3699,7 +3699,7 @@
       "dia": "2027-06-29",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "06e95b6222c848b886e1f64c335013fb",
+      "id_cita": "006c0581535e40a0a9708c59a8d5525e",
       "observacions": ""
     },
     {
@@ -3709,17 +3709,17 @@
       "dia": "2027-06-30",
       "hora_inici": "11:30",
       "hora_fi": "11:50",
-      "id_cita": "2a6de95255134d619b98afb8ff81c1df",
+      "id_cita": "6f1819beb9b946aa93860b9bcb04d930",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P008",
       "id_prova": "W16-A09",
       "dia": "2027-07-01",
-      "hora_inici": "08:00",
-      "hora_fi": "10:00",
-      "id_cita": "16a3e620ce9c4a41b9374fd488507338",
+      "hora_inici": "09:30",
+      "hora_fi": "11:30",
+      "id_cita": "e8a91b45d06846bb922d95e0818f843c",
       "observacions": ""
     },
     {
@@ -3729,7 +3729,7 @@
       "dia": "2027-07-07",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "f59c2fa06edf4561a27665b5b88f8288",
+      "id_cita": "8499bb04674047b6ad8545a4a6b23b06",
       "observacions": ""
     },
     {
@@ -3739,7 +3739,7 @@
       "dia": "2027-07-22",
       "hora_inici": "11:00",
       "hora_fi": "11:45",
-      "id_cita": "8a04186a2c2f402594b91305637b71a3",
+      "id_cita": "c360f5837c824023b57abddb1500af4f",
       "observacions": ""
     },
     {
@@ -3747,9 +3747,9 @@
       "id_pacient": "P008",
       "id_prova": "W20-A03",
       "dia": "2027-07-21",
-      "hora_inici": "08:35",
-      "hora_fi": "09:05",
-      "id_cita": "55346ea413984a53ac6d11d330102e90",
+      "hora_inici": "08:30",
+      "hora_fi": "09:00",
+      "id_cita": "b95ed940e76e46ab8a428693bd3ebf46",
       "observacions": ""
     },
     {
@@ -3759,7 +3759,7 @@
       "dia": "2027-07-27",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "55ad4632f50f431b8b041fe24c4f4bcd",
+      "id_cita": "2508fd26fa3b4956b274fa150fa1d3fc",
       "observacions": ""
     },
     {
@@ -3769,17 +3769,17 @@
       "dia": "2027-07-29",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "85a03d1ff23f42d3a35ead8895b08fca",
+      "id_cita": "0ed6228474c346c78dff8f4f26e1d31a",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P008",
       "id_prova": "W20-A10",
       "dia": "2027-08-03",
       "hora_inici": "13:30",
       "hora_fi": "13:50",
-      "id_cita": "45d36c815cd04cabb13f9c709adb2ae6",
+      "id_cita": "340978a003104bf4b66f32a51f56c0f0",
       "observacions": ""
     },
     {
@@ -3787,29 +3787,29 @@
       "id_pacient": "P008",
       "id_prova": "W24-A02",
       "dia": "2027-08-24",
-      "hora_inici": "09:25",
-      "hora_fi": "10:10",
-      "id_cita": "51c96aef44ab4802987135869d11b675",
+      "hora_inici": "11:35",
+      "hora_fi": "12:20",
+      "id_cita": "8548bc2cedf54894937b0dd0e60af2fa",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P008",
       "id_prova": "W24-A03",
       "dia": "2027-08-20",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "0c770b925364489abab499933b7a1a68",
+      "id_cita": "b7ca4314f9664b068047f8fe8a9a33c3",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS02;NPSALA01",
+      "id_consultori": "NPS02;NPSALA02",
       "id_pacient": "P008",
       "id_prova": "W24-A04",
       "dia": "2027-08-17",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "85a39d64a0964920b312f9706539a921",
+      "id_cita": "21913586c3854b8db6fbbc5b9368298f",
       "observacions": ""
     },
     {
@@ -3819,7 +3819,7 @@
       "dia": "2027-08-19",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "de14e872d2cb42eba5a9dcd8eedc050f",
+      "id_cita": "7b3e62f5fefa48439821dcec153fd693",
       "observacions": ""
     },
     {
@@ -3829,7 +3829,7 @@
       "dia": "2027-08-18",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "b72a9dc1d4354d139c47a22168858e94",
+      "id_cita": "d30c6c84f2494e97869208ec4270884b",
       "observacions": ""
     },
     {
@@ -3839,27 +3839,27 @@
       "dia": "2027-08-26",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "0ab583afee9b440792b46c99aa9bc4cf",
+      "id_cita": "e656aa965193484ab06d283538d569f7",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P009",
       "id_prova": "S-A01",
       "dia": "2027-02-16",
       "hora_inici": "11:45",
       "hora_fi": "12:15",
-      "id_cita": "a460df424a964723bd15bd0e316dc0bf",
+      "id_cita": "913d9104c6b3443f8cfd60983fa6f158",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU02;CON02",
+      "id_consultori": "NEU02;CON01",
       "id_pacient": "P009",
       "id_prova": "S-A02",
       "dia": "2027-02-19",
       "hora_inici": "13:15",
       "hora_fi": "14:00",
-      "id_cita": "03d51c0e1c3b47c6a926aa9e91f5aced",
+      "id_cita": "6b3aabebdd964f4584dd81a56f9605af",
       "observacions": ""
     },
     {
@@ -3869,7 +3869,7 @@
       "dia": "2027-02-17",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "e901907adafe4b1a973b4a4c6c7642c3",
+      "id_cita": "74e265f6dfca4db4826e9c7a1d726735",
       "observacions": ""
     },
     {
@@ -3877,9 +3877,9 @@
       "id_pacient": "P009",
       "id_prova": "S-A04",
       "dia": "2027-02-22",
-      "hora_inici": "12:35",
-      "hora_fi": "13:50",
-      "id_cita": "c513eabe7da1430987ea715856b9702b",
+      "hora_inici": "09:00",
+      "hora_fi": "10:15",
+      "id_cita": "317b5a21581b44e7b6e442302e376e2a",
       "observacions": ""
     },
     {
@@ -3887,9 +3887,9 @@
       "id_pacient": "P009",
       "id_prova": "S-A05",
       "dia": "2027-02-16",
-      "hora_inici": "13:00",
-      "hora_fi": "13:50",
-      "id_cita": "4d0b8dce95554afebbb68e5252f5e21b",
+      "hora_inici": "12:30",
+      "hora_fi": "13:20",
+      "id_cita": "1ec568b5d13d45b78d54ddc4d0e723ed",
       "observacions": ""
     },
     {
@@ -3899,7 +3899,7 @@
       "dia": "2027-02-24",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "1ac29c32a5d445079ce73ca87604fd7f",
+      "id_cita": "a691ce31687642748befeb7b8f1eb866",
       "observacions": ""
     },
     {
@@ -3909,7 +3909,7 @@
       "dia": "2027-02-26",
       "hora_inici": "10:50",
       "hora_fi": "11:10",
-      "id_cita": "adef3abd3ae541ab87e55b68b05eb8f4",
+      "id_cita": "865cca1d7c7a404f928a1cf6d4b5c31a",
       "observacions": ""
     },
     {
@@ -3919,27 +3919,27 @@
       "dia": "2027-03-08",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "964162739d9a49ec92bc85f98168293d",
+      "id_cita": "f7c73fc4301d491ea1b1aadcc0b60111",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU01;CON02",
       "id_pacient": "P009",
       "id_prova": "B-A02",
       "dia": "2027-03-15",
-      "hora_inici": "10:40",
-      "hora_fi": "11:25",
-      "id_cita": "49c33d9c9a2643ff811259b4291bcc61",
+      "hora_inici": "08:35",
+      "hora_fi": "09:20",
+      "id_cita": "032452df16024f439a43ec8ef63fc880",
       "observacions": ""
     },
     {
-      "id_consultori": "INF02;BOX02",
+      "id_consultori": "INF01;BOX02",
       "id_pacient": "P009",
       "id_prova": "B-A03",
       "dia": "2027-03-15",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "95b670624b644862b3f2170e67eab5eb",
+      "id_cita": "7742400895244e52ba69055990de0fa3",
       "observacions": ""
     },
     {
@@ -3949,17 +3949,17 @@
       "dia": "2027-03-16",
       "hora_inici": "10:00",
       "hora_fi": "11:15",
-      "id_cita": "773c490694df455f8a28d1bbfd7d21c3",
+      "id_cita": "8a41c5be14e744348d50f2207b0a43d5",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P009",
       "id_prova": "B-A08",
       "dia": "2027-03-15",
       "hora_inici": "12:55",
       "hora_fi": "13:15",
-      "id_cita": "a724063ae6134b68bbb189de666e6487",
+      "id_cita": "af06554f6fb54ff69bf01c8b0ac3cc81",
       "observacions": ""
     },
     {
@@ -3969,7 +3969,7 @@
       "dia": "2027-03-16",
       "hora_inici": "11:50",
       "hora_fi": "13:50",
-      "id_cita": "3fc8d295331741cd8f58f648e88331ea",
+      "id_cita": "8d2805ffab844bd7b925e63f7868cccc",
       "observacions": ""
     },
     {
@@ -3979,7 +3979,7 @@
       "dia": "2027-03-17",
       "hora_inici": "13:40",
       "hora_fi": "14:00",
-      "id_cita": "791aa8f1e8ba42a5b099cc5a1d4cfcb1",
+      "id_cita": "ce6fc8ab4af4475a9b5e0f5c56e27be8",
       "observacions": ""
     },
     {
@@ -3989,7 +3989,7 @@
       "dia": "2027-04-12",
       "hora_inici": "09:10",
       "hora_fi": "09:55",
-      "id_cita": "8d5772949a5944588c8e0d31b2e1babd",
+      "id_cita": "f19120fecd3b4cbc836f640335f691f6",
       "observacions": ""
     },
     {
@@ -3999,27 +3999,27 @@
       "dia": "2027-04-09",
       "hora_inici": "11:50",
       "hora_fi": "12:20",
-      "id_cita": "eedb0c7d4aef49bf9c70e7bf408de1ac",
+      "id_cita": "a5bb0e8b8fbd4c02bb0a96e9f4629be0",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU01;CON02",
       "id_pacient": "P009",
       "id_prova": "W4-A08",
       "dia": "2027-04-13",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "3c4b7fbe24684770ba4a9f6f8d2ca01e",
+      "hora_inici": "11:25",
+      "hora_fi": "11:45",
+      "id_cita": "311a450eadde413abe8e395709ffc76d",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD02",
+      "id_consultori": "INF01;CAD01",
       "id_pacient": "P009",
       "id_prova": "W4-A09",
-      "dia": "2027-04-14",
+      "dia": "2027-04-13",
       "hora_inici": "11:50",
       "hora_fi": "13:50",
-      "id_cita": "01e3d8e2ce9f4a598e175fbf9219a623",
+      "id_cita": "e77e907142994f5dbf759b78f048fd59",
       "observacions": ""
     },
     {
@@ -4029,27 +4029,27 @@
       "dia": "2027-04-16",
       "hora_inici": "11:20",
       "hora_fi": "11:40",
-      "id_cita": "9b7ceb94ceea4aac93b6e21f1a87ac83",
+      "id_cita": "f56ec1a3bbd74ffea0bdc8658788f12b",
       "observacions": ""
     },
     {
       "id_consultori": "NEU01;CON02",
       "id_pacient": "P009",
       "id_prova": "W8-A02",
-      "dia": "2027-05-10",
+      "dia": "2027-05-11",
       "hora_inici": "13:05",
       "hora_fi": "13:50",
-      "id_cita": "88e76c45a02544979b5c7314158424e3",
+      "id_cita": "8dbd1c00e5274f84a63e8d597f8b99c8",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX02",
+      "id_consultori": "INF01;BOX01",
       "id_pacient": "P009",
       "id_prova": "W8-A03",
-      "dia": "2027-05-10",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "3dd358675d3a4897830c0b97e3a61161",
+      "dia": "2027-05-11",
+      "hora_inici": "10:05",
+      "hora_fi": "10:35",
+      "id_cita": "a33d65403e7c4c2aa1945a427d28d7bd",
       "observacions": ""
     },
     {
@@ -4059,7 +4059,7 @@
       "dia": "2027-05-11",
       "hora_inici": "09:00",
       "hora_fi": "09:50",
-      "id_cita": "5baa40fdf3ad4f388bb2a596a930f0da",
+      "id_cita": "f39e8d178cde466e8e3abfc6e003bcb4",
       "observacions": ""
     },
     {
@@ -4069,7 +4069,7 @@
       "dia": "2027-05-12",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "dff7887f42ec41e690ba16611be18680",
+      "id_cita": "787478c4a6444b0584d91a761a96998a",
       "observacions": ""
     },
     {
@@ -4077,9 +4077,9 @@
       "id_pacient": "P009",
       "id_prova": "W8-A09",
       "dia": "2027-05-14",
-      "hora_inici": "09:30",
-      "hora_fi": "11:30",
-      "id_cita": "2be66e34cc1a45739057328e14e8f695",
+      "hora_inici": "09:55",
+      "hora_fi": "11:55",
+      "id_cita": "190eb644be594ebc9db9026223df5d98",
       "observacions": ""
     },
     {
@@ -4089,7 +4089,7 @@
       "dia": "2027-05-14",
       "hora_inici": "12:00",
       "hora_fi": "12:20",
-      "id_cita": "649e9e5a73144b69870ad131f3cf02af",
+      "id_cita": "e88548928e414a519e675b3c774a0e19",
       "observacions": ""
     },
     {
@@ -4099,7 +4099,7 @@
       "dia": "2027-06-01",
       "hora_inici": "08:55",
       "hora_fi": "09:40",
-      "id_cita": "9bd0b967f59c4850a7204db5ac314f74",
+      "id_cita": "d9e409ce8b2d4a7cbb23fb33f8efdfc6",
       "observacions": ""
     },
     {
@@ -4109,7 +4109,7 @@
       "dia": "2027-06-01",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "02e1b04be09f48619a257fa054e1a38a",
+      "id_cita": "a768f4c1dec24b1b92629e38d57ab3c2",
       "observacions": ""
     },
     {
@@ -4119,7 +4119,7 @@
       "dia": "2027-06-04",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "9f8649d7b8544bb5aadd5825b5a36626",
+      "id_cita": "0325455e65bb4427b1f1e0839f6e25a3",
       "observacions": ""
     },
     {
@@ -4127,9 +4127,9 @@
       "id_pacient": "P009",
       "id_prova": "W12-A08",
       "dia": "2027-06-02",
-      "hora_inici": "12:25",
-      "hora_fi": "12:45",
-      "id_cita": "79d9a935bdc54c83a761660b6c4d8df8",
+      "hora_inici": "12:55",
+      "hora_fi": "13:15",
+      "id_cita": "3c9c04b2d51c4008b5bf8d755c335344",
       "observacions": ""
     },
     {
@@ -4139,7 +4139,7 @@
       "dia": "2027-06-08",
       "hora_inici": "10:10",
       "hora_fi": "12:10",
-      "id_cita": "e1e199f09f624ea3878c4f255caf576c",
+      "id_cita": "499530289e7f497fa5876c3103ceee1d",
       "observacions": ""
     },
     {
@@ -4149,7 +4149,7 @@
       "dia": "2027-06-09",
       "hora_inici": "11:05",
       "hora_fi": "11:25",
-      "id_cita": "fc28b85c67f64c8ba2237306de9104b6",
+      "id_cita": "5c00f2c334fe441fbaeeaa5de0161bfd",
       "observacions": ""
     },
     {
@@ -4159,7 +4159,7 @@
       "dia": "2027-06-30",
       "hora_inici": "10:00",
       "hora_fi": "10:45",
-      "id_cita": "78df6fe5691940cb85768806ad5b856d",
+      "id_cita": "d52cb33133d04a2db300fd0a1f9e862f",
       "observacions": ""
     },
     {
@@ -4169,7 +4169,7 @@
       "dia": "2027-06-29",
       "hora_inici": "11:55",
       "hora_fi": "12:25",
-      "id_cita": "4e8aec608cfb48fcb688cbb29154fafb",
+      "id_cita": "ee782c6e24034df787f0636b28a7bb1f",
       "observacions": ""
     },
     {
@@ -4179,7 +4179,7 @@
       "dia": "2027-06-29",
       "hora_inici": "10:30",
       "hora_fi": "11:20",
-      "id_cita": "7eec5a15453145fdbbf6124ee492e5ac",
+      "id_cita": "a06d99fa6a7f4c6cb3538f3609a428a5",
       "observacions": ""
     },
     {
@@ -4189,7 +4189,7 @@
       "dia": "2027-07-02",
       "hora_inici": "13:30",
       "hora_fi": "13:50",
-      "id_cita": "014e3f0c21c340acbda0a4bfff2b38de",
+      "id_cita": "d32f3bb09c0f41bd8004ac2022a16d04",
       "observacions": ""
     },
     {
@@ -4199,7 +4199,7 @@
       "dia": "2027-07-05",
       "hora_inici": "10:10",
       "hora_fi": "12:10",
-      "id_cita": "0e07e3323b854d7ba2dff5832181de7b",
+      "id_cita": "fda24803735d4b3a857e605164593259",
       "observacions": ""
     },
     {
@@ -4209,7 +4209,7 @@
       "dia": "2027-07-07",
       "hora_inici": "10:05",
       "hora_fi": "10:25",
-      "id_cita": "a4c547815151483ca5425b19d10554e5",
+      "id_cita": "6efda58df37e48688fd87b58adf072a6",
       "observacions": ""
     },
     {
@@ -4219,7 +4219,7 @@
       "dia": "2027-07-27",
       "hora_inici": "10:05",
       "hora_fi": "10:50",
-      "id_cita": "257146acaafd4dc796929b83005562ab",
+      "id_cita": "8d6bd863e768440991a6f78f34175534",
       "observacions": ""
     },
     {
@@ -4229,7 +4229,7 @@
       "dia": "2027-07-27",
       "hora_inici": "08:55",
       "hora_fi": "09:25",
-      "id_cita": "67ea17d12f2649c68564ab685e005fa0",
+      "id_cita": "1d36d3dfc6454a74ab1f74fc0f444fa3",
       "observacions": ""
     },
     {
@@ -4239,7 +4239,7 @@
       "dia": "2027-07-28",
       "hora_inici": "11:00",
       "hora_fi": "11:20",
-      "id_cita": "366caf63d6df4418b23ec25b053271b1",
+      "id_cita": "08788d39196a476fa6251b319e3227fd",
       "observacions": ""
     },
     {
@@ -4249,7 +4249,7 @@
       "dia": "2027-07-30",
       "hora_inici": "10:10",
       "hora_fi": "12:10",
-      "id_cita": "5a94e67cee2448a1b515ef7e51285494",
+      "id_cita": "4de830ff032b44e0aa8c24f10986e257",
       "observacions": ""
     },
     {
@@ -4257,19 +4257,19 @@
       "id_pacient": "P009",
       "id_prova": "W20-A10",
       "dia": "2027-08-02",
-      "hora_inici": "13:40",
-      "hora_fi": "14:00",
-      "id_cita": "78134ff9b0074032862fee59ef46c09c",
+      "hora_inici": "10:30",
+      "hora_fi": "10:50",
+      "id_cita": "8887ef39feed4bd0b305819d4459258c",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P009",
       "id_prova": "W24-A02",
       "dia": "2027-08-25",
       "hora_inici": "10:35",
       "hora_fi": "11:20",
-      "id_cita": "f562bf9bfe074764b6ab1168379cc845",
+      "id_cita": "a2a932d3cc274e9aa221de5cd383a07f",
       "observacions": ""
     },
     {
@@ -4279,17 +4279,17 @@
       "dia": "2027-08-23",
       "hora_inici": "10:40",
       "hora_fi": "11:10",
-      "id_cita": "df2d134378174e2798ed40f60f7350ac",
+      "id_cita": "f26c767fbefa4a0d89d7787451eea0cd",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS01;NPSALA02",
+      "id_consultori": "NPS01;NPSALA01",
       "id_pacient": "P009",
       "id_prova": "W24-A04",
       "dia": "2027-08-24",
       "hora_inici": "11:30",
       "hora_fi": "12:45",
-      "id_cita": "1f4fb92b50fd45fea8f2e47d0f4ac3ab",
+      "id_cita": "20ef45ce021647eabcb6df0220a2647a",
       "observacions": ""
     },
     {
@@ -4297,9 +4297,9 @@
       "id_pacient": "P009",
       "id_prova": "W24-A05",
       "dia": "2027-08-24",
-      "hora_inici": "08:00",
-      "hora_fi": "08:50",
-      "id_cita": "3027fed3633249919e136193ba920507",
+      "hora_inici": "10:25",
+      "hora_fi": "11:15",
+      "id_cita": "9455ed5657904593a3cd44324cfd8686",
       "observacions": ""
     },
     {
@@ -4309,7 +4309,7 @@
       "dia": "2027-08-30",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "8ab69eb6eb564681afe63ebba012b536",
+      "id_cita": "65de014bc1f84b14b901874f1bd05430",
       "observacions": ""
     },
     {
@@ -4319,7 +4319,7 @@
       "dia": "2027-02-16",
       "hora_inici": "10:00",
       "hora_fi": "10:30",
-      "id_cita": "4b5809c395a64e9d9032cbce711a530f",
+      "id_cita": "362e67808f4b4364bd8ce9b88ed7b75d",
       "observacions": ""
     },
     {
@@ -4329,7 +4329,7 @@
       "dia": "2027-02-23",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "38bc4fb5870b4d18be5443c017f36256",
+      "id_cita": "a67fa8b15a564be792c49c2f37863804",
       "observacions": ""
     },
     {
@@ -4339,17 +4339,17 @@
       "dia": "2027-02-18",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "5a03496ff66f4f3882cec9853dea13ab",
+      "id_cita": "6d0df147e1dc4f6586c7460c3f4e7046",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS02;NPSALA01",
+      "id_consultori": "NPS02;NPSALA02",
       "id_pacient": "P010",
       "id_prova": "S-A04",
       "dia": "2027-02-25",
       "hora_inici": "09:05",
       "hora_fi": "10:20",
-      "id_cita": "ca0ec041bea54a359e1e2935c078fd7d",
+      "id_cita": "7fc9239c3a4643ee8c5ab3fad783f21a",
       "observacions": ""
     },
     {
@@ -4359,7 +4359,7 @@
       "dia": "2027-02-25",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "d67a07ad697045febd04b9fbf1e23af9",
+      "id_cita": "9d5c0727fdc7475cb0deff31904f758f",
       "observacions": ""
     },
     {
@@ -4369,7 +4369,7 @@
       "dia": "2027-02-19",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "5a02d5ea4db749eb9ef8ffaf1d1e8bbb",
+      "id_cita": "79774bc6092547559bf8c223f3f622b7",
       "observacions": ""
     },
     {
@@ -4379,7 +4379,7 @@
       "dia": "2027-03-01",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "d3f693f33d264348a9b6df699d09d9d5",
+      "id_cita": "2d347b5570b44ebe84e3d2e8e68b5002",
       "observacions": ""
     },
     {
@@ -4389,67 +4389,67 @@
       "dia": "2027-03-11",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "140ced4e62f94f9084f4e59bd4fc6bcd",
+      "id_cita": "751ec6dee59044498c6747b49573d823",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU01;CON02",
       "id_pacient": "P010",
       "id_prova": "B-A02",
-      "dia": "2027-03-15",
+      "dia": "2027-03-16",
       "hora_inici": "08:50",
       "hora_fi": "09:35",
-      "id_cita": "b8a8ed432e0148b2963063aa5ce91b7c",
+      "id_cita": "713c2315bfd74fcab5e3d291713970dc",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;BOX01",
+      "id_consultori": "INF02;BOX01",
       "id_pacient": "P010",
       "id_prova": "B-A03",
-      "dia": "2027-03-15",
+      "dia": "2027-03-16",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "bd13fd756034434fbce409b1ab0cd5e8",
+      "id_cita": "ea4b282abcdc4eb58c1545b1fcb95807",
       "observacions": ""
     },
     {
-      "id_consultori": "NPS01;NPSALA01",
+      "id_consultori": "NPS02;NPSALA02",
       "id_pacient": "P010",
       "id_prova": "B-A04",
-      "dia": "2027-03-16",
-      "hora_inici": "12:35",
-      "hora_fi": "13:50",
-      "id_cita": "c8f41762880e4b838eca7f67580cd324",
+      "dia": "2027-03-18",
+      "hora_inici": "10:30",
+      "hora_fi": "11:45",
+      "id_cita": "6b4e55df695144f0ae786f2cdf2dcd32",
       "observacions": ""
     },
     {
       "id_consultori": "NEU01;CON02",
       "id_pacient": "P010",
       "id_prova": "B-A08",
-      "dia": "2027-03-15",
+      "dia": "2027-03-16",
       "hora_inici": "09:45",
       "hora_fi": "10:05",
-      "id_cita": "5c8f580869f64a6e95c8a56e44ca2630",
+      "id_cita": "0216f7e0365c4e76852fd7e6655ab98b",
       "observacions": ""
     },
     {
-      "id_consultori": "INF01;CAD01",
+      "id_consultori": "INF01;CAD02",
       "id_pacient": "P010",
       "id_prova": "B-A09",
       "dia": "2027-03-16",
-      "hora_inici": "08:00",
-      "hora_fi": "10:00",
-      "id_cita": "8d6b6a7c5f3f4f828e5bd191c1b3111f",
+      "hora_inici": "10:10",
+      "hora_fi": "12:10",
+      "id_cita": "b9d0d17bffd246878df4627d08592cbe",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON01",
+      "id_consultori": "NEU02;CON02",
       "id_pacient": "P010",
       "id_prova": "B-A10",
       "dia": "2027-03-18",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "a2b208e4b76e47a0acb2c60105c311b4",
+      "hora_inici": "12:00",
+      "hora_fi": "12:20",
+      "id_cita": "c6414fa9523445ccb592de883d08bd60",
       "observacions": ""
     },
     {
@@ -4459,7 +4459,7 @@
       "dia": "2027-04-12",
       "hora_inici": "14:05",
       "hora_fi": "14:50",
-      "id_cita": "72d14c7d913540e2a8d33d28bd5d21c9",
+      "id_cita": "1b4721f8189c4aa2b85de3fd1e0ff5a9",
       "observacions": ""
     },
     {
@@ -4469,7 +4469,7 @@
       "dia": "2027-04-09",
       "hora_inici": "08:30",
       "hora_fi": "09:00",
-      "id_cita": "13e298cd606a4a97bb63f7382503cb48",
+      "id_cita": "0b8e5ce0425242549cb9a81f665d19ce",
       "observacions": ""
     },
     {
@@ -4479,7 +4479,7 @@
       "dia": "2027-04-13",
       "hora_inici": "10:30",
       "hora_fi": "10:50",
-      "id_cita": "60508e26f9204999ae9bee13497a8528",
+      "id_cita": "6f6352ef3c254730a3c32c340729636d",
       "observacions": ""
     },
     {
@@ -4489,7 +4489,7 @@
       "dia": "2027-04-15",
       "hora_inici": "09:00",
       "hora_fi": "11:00",
-      "id_cita": "f9802d7f701844249410db33bc5c2008",
+      "id_cita": "42aad93daf4045eebfff84e6a2e2d3d5",
       "observacions": ""
     },
     {
@@ -4499,17 +4499,17 @@
       "dia": "2027-04-16",
       "hora_inici": "09:00",
       "hora_fi": "09:20",
-      "id_cita": "1bbba1b379f94e42bb7ba38743fd8265",
+      "id_cita": "dad64bffcdbd42b59b6e2dfba6348675",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P010",
       "id_prova": "W8-A02",
       "dia": "2027-05-10",
       "hora_inici": "08:00",
       "hora_fi": "08:45",
-      "id_cita": "4f92a453a92c4a339a55fc8ec9cb1d39",
+      "id_cita": "9827e1a9980f47e1b8e34d3667922b14",
       "observacions": ""
     },
     {
@@ -4517,9 +4517,9 @@
       "id_pacient": "P010",
       "id_prova": "W8-A03",
       "dia": "2027-05-07",
-      "hora_inici": "08:00",
-      "hora_fi": "08:30",
-      "id_cita": "63d14f0d0ccf429d83704e2608c891f7",
+      "hora_inici": "08:05",
+      "hora_fi": "08:35",
+      "id_cita": "9b55193815c546a1a723ccbf2b1cf9c9",
       "observacions": ""
     },
     {
@@ -4529,17 +4529,17 @@
       "dia": "2027-05-11",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "5fe9c0117b1f42698298aff02506d500",
+      "id_cita": "864810ef0d8c4666aa36c425374a1b36",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P010",
       "id_prova": "W8-A08",
       "dia": "2027-05-13",
       "hora_inici": "08:30",
       "hora_fi": "08:50",
-      "id_cita": "4cdb4e0e9cb84c20a17a9fd27911e2be",
+      "id_cita": "4a041f24fbaf4c8b810d314181d6525a",
       "observacions": ""
     },
     {
@@ -4549,7 +4549,7 @@
       "dia": "2027-05-13",
       "hora_inici": "11:20",
       "hora_fi": "13:20",
-      "id_cita": "426e174a85e04a49b57554acb74d9499",
+      "id_cita": "aa8dce06bdc94beebbbfaeeaa923d69b",
       "observacions": ""
     },
     {
@@ -4559,17 +4559,17 @@
       "dia": "2027-05-14",
       "hora_inici": "11:30",
       "hora_fi": "11:50",
-      "id_cita": "62b5fca5b15941d89caa04d4e1afbd50",
+      "id_cita": "bf7969926de140ebaa440160b6445bd1",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P010",
       "id_prova": "W12-A02",
       "dia": "2027-06-03",
-      "hora_inici": "08:00",
-      "hora_fi": "08:45",
-      "id_cita": "71e02b5cd92d4d73bdf41dc71368ab65",
+      "hora_inici": "10:30",
+      "hora_fi": "11:15",
+      "id_cita": "c377b989d7294a3ca0e078b7ef5c783b",
       "observacions": ""
     },
     {
@@ -4579,7 +4579,7 @@
       "dia": "2027-06-01",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "ee5d1b17a3274be18ea3288495ba36c9",
+      "id_cita": "32f116efd50944a39b3a8b17e8de9a06",
       "observacions": ""
     },
     {
@@ -4589,7 +4589,7 @@
       "dia": "2027-06-08",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "3d7858ac0dac4c78ad7c289516da7e20",
+      "id_cita": "671d40adef9648c1b616e70ce9a3e744",
       "observacions": ""
     },
     {
@@ -4597,9 +4597,9 @@
       "id_pacient": "P010",
       "id_prova": "W12-A08",
       "dia": "2027-06-07",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "41fb1e10647a451080cab22ba6a266ed",
+      "hora_inici": "08:30",
+      "hora_fi": "08:50",
+      "id_cita": "7dfa540b4be54cd8b4e9996596c0ffd2",
       "observacions": ""
     },
     {
@@ -4609,7 +4609,7 @@
       "dia": "2027-06-10",
       "hora_inici": "11:50",
       "hora_fi": "13:50",
-      "id_cita": "08f6d673f2854b59ac0bf4952247db18",
+      "id_cita": "7cee26bf4d3c4a95b7bca2865035415d",
       "observacions": ""
     },
     {
@@ -4617,9 +4617,9 @@
       "id_pacient": "P010",
       "id_prova": "W12-A10",
       "dia": "2027-06-14",
-      "hora_inici": "08:00",
-      "hora_fi": "08:20",
-      "id_cita": "9f29486778ec4ef9bcfd5f8e5c5773f2",
+      "hora_inici": "09:35",
+      "hora_fi": "09:55",
+      "id_cita": "1f1611d841d046faa2c472a74cea6c65",
       "observacions": ""
     },
     {
@@ -4629,7 +4629,7 @@
       "dia": "2027-07-02",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "bc89c514beae4b27ae218e6eab3581cc",
+      "id_cita": "83124a02329f4ae1a1c0e22be5fe5bd8",
       "observacions": ""
     },
     {
@@ -4639,7 +4639,7 @@
       "dia": "2027-06-29",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "f97e8496c72445f6b903b30a65a2bc86",
+      "id_cita": "b065f21924c140a8a3a768ede84b36de",
       "observacions": ""
     },
     {
@@ -4649,7 +4649,7 @@
       "dia": "2027-07-01",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "32bd6abaee87454e85baa20234a0911d",
+      "id_cita": "e896656b27a64e5187c9f6a1249cfdde",
       "observacions": ""
     },
     {
@@ -4659,7 +4659,7 @@
       "dia": "2027-07-05",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "6020e81ef9fb4a12846f5d1687930d8c",
+      "id_cita": "d1ce1e5ae1154676a0d1be063667ed41",
       "observacions": ""
     },
     {
@@ -4669,7 +4669,7 @@
       "dia": "2027-07-06",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "e664c378f8a642ff889aa3d5c414396d",
+      "id_cita": "61d62b778c4f425a9792c4680e28c8d1",
       "observacions": ""
     },
     {
@@ -4679,7 +4679,7 @@
       "dia": "2027-07-08",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "1324e881c3dd41d9ace2dfa21255a70a",
+      "id_cita": "334108e91bdd4f40b3ca837578120649",
       "observacions": ""
     },
     {
@@ -4689,7 +4689,7 @@
       "dia": "2027-07-29",
       "hora_inici": "09:00",
       "hora_fi": "09:45",
-      "id_cita": "00aef5cd2a07493e984bf0fe46a0928c",
+      "id_cita": "83c2f818f06940f09f0815e9ae58d3fd",
       "observacions": ""
     },
     {
@@ -4699,7 +4699,7 @@
       "dia": "2027-07-27",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "f26ea1ae9b8b4e97848297d16f864b4f",
+      "id_cita": "bc2a1fea08a8453181e6189ca7bbdd5e",
       "observacions": ""
     },
     {
@@ -4709,7 +4709,7 @@
       "dia": "2027-07-29",
       "hora_inici": "14:30",
       "hora_fi": "14:50",
-      "id_cita": "cac9309494b24f19af3e456611e5f035",
+      "id_cita": "644ff5a2e04f437e8760d24039efb54d",
       "observacions": ""
     },
     {
@@ -4719,7 +4719,7 @@
       "dia": "2027-07-30",
       "hora_inici": "08:00",
       "hora_fi": "10:00",
-      "id_cita": "6fe8e3f20d85472cb0d5591d5bd55e8a",
+      "id_cita": "e4d107eb846e4a028e0ef22a74f64a3a",
       "observacions": ""
     },
     {
@@ -4729,7 +4729,7 @@
       "dia": "2027-08-03",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "308c86b627e343759f9cfaea3484c3d4",
+      "id_cita": "292ecf3df5524dfc81324769c4a1c6f6",
       "observacions": ""
     },
     {
@@ -4737,9 +4737,9 @@
       "id_pacient": "P010",
       "id_prova": "W24-A02",
       "dia": "2027-08-24",
-      "hora_inici": "08:00",
-      "hora_fi": "08:45",
-      "id_cita": "512d5b22e7e6444880eab159f573a5c3",
+      "hora_inici": "10:40",
+      "hora_fi": "11:25",
+      "id_cita": "e0b6b227cd004d31985b1e1c50f8a3ae",
       "observacions": ""
     },
     {
@@ -4749,7 +4749,7 @@
       "dia": "2027-08-23",
       "hora_inici": "08:00",
       "hora_fi": "08:30",
-      "id_cita": "a132836e26594f12912eb0990ed143b4",
+      "id_cita": "2214c6dad5a74f15b7c638bcef86d89d",
       "observacions": ""
     },
     {
@@ -4759,7 +4759,7 @@
       "dia": "2027-08-31",
       "hora_inici": "08:00",
       "hora_fi": "09:15",
-      "id_cita": "1e08d04471a14aea98b8b384abe6437d",
+      "id_cita": "cbdab3fb407f47c88c3c27d2126cca86",
       "observacions": ""
     },
     {
@@ -4769,17 +4769,17 @@
       "dia": "2027-08-26",
       "hora_inici": "08:00",
       "hora_fi": "08:50",
-      "id_cita": "286a47dca228419bb7c19d743e1fdd22",
+      "id_cita": "8beb30e7ae424a45ba9b7dc1e0c9f0a7",
       "observacions": ""
     },
     {
-      "id_consultori": "NEU01;CON02",
+      "id_consultori": "NEU01;CON01",
       "id_pacient": "P010",
       "id_prova": "W24-A10",
       "dia": "2027-09-06",
       "hora_inici": "08:00",
       "hora_fi": "08:20",
-      "id_cita": "829ff2aaa7574eed84aa15c03b420649",
+      "id_cita": "6f18ee00b5ab4b5988d52a8e198b43cb",
       "observacions": ""
     }
   ]

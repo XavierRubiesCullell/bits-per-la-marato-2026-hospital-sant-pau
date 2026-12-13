@@ -314,20 +314,80 @@ def resumir_execucio_global(
         p for p in estudi_base.llista_pacients
         if p.id_protocol == protocol.id_protocol and p.id_pacient in ids_Amb_cites
     ]
-    kpis_p = [calcular_kpis_pacient(estudi_base, cites, p, protocol) for p in pacients]
+
+    cites_per_p: Dict[str, int] = defaultdict(int)
+    dies_per_p: Dict[str, set] = defaultdict(set)
+    for c in cites:
+        cites_per_p[c.id_pacient] += 1
+        dies_per_p[c.id_pacient].add(c.dia)
+
+    per_pacient = []
+    dies_totals = 0
+    for p in pacients:
+        dies = sorted(dies_per_p[p.id_pacient])
+        n_dies = len(dies)
+        durada = (data_a_int(dies[-1]) - data_a_int(dies[0]) + 1) if dies else 0
+        dies_totals += n_dies
+        per_pacient.append({
+            "Pacient": p.id_pacient,
+            "Cites": cites_per_p[p.id_pacient],
+            "Dies presencials": n_dies,
+            "Durada assaig (dies)": durada,
+        })
 
     return {
         "disponible": True,
         "pacients": len(pacients),
         "cites": len(cites),
-        "dies_totals": sum(k["dies_presencials"] for k in kpis_p),
-        "dies_mitjana": round(sum(k["dies_presencials"] for k in kpis_p) / max(1, len(pacients)), 1),
-        "espera_total": sum(k["espera_min"] for k in kpis_p),
-        "canvis_edifici": sum(k["canvis_edifici"] for k in kpis_p),
-        "canvis_sala": sum(k["canvis_sala"] for k in kpis_p),
-        "score_z": sum(k["score_z"] for k in kpis_p),
+        "dies_totals": dies_totals,
+        "per_pacient": per_pacient,
+        "cites_obj": cites,
         "temps_s": res_mode["temps_s"],
     }
+
+
+def construir_heatmap_visites(cites: List[Cita]) -> go.Figure:
+    """Mini heatmap estil GitHub amb el nombre de visites per dia (files = dies de la setmana)."""
+    if not cites:
+        return go.Figure()
+
+    dies = [datetime.strptime(c.dia, "%Y-%m-%d").date() for c in cites]
+    d_min, d_max = min(dies), max(dies)
+    inici = d_min - timedelta(days=d_min.weekday())
+    fi = d_max - timedelta(days=d_max.weekday())
+    n_setmanes = (fi - inici).days // 7 + 1
+
+    z = [[0] * n_setmanes for _ in range(7)]
+    for d in dies:
+        setmana = (d - inici).days // 7
+        z[d.weekday()][setmana] += 1
+
+    x = [inici + timedelta(weeks=w) for w in range(n_setmanes)]
+    y = ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"]
+    max_v = max((max(fila) for fila in z), default=1) or 1
+
+    fig = go.Figure(
+        go.Heatmap(
+            z=z, x=x, y=y,
+            colorscale=[
+                [0.0, "#ebedf0"], [0.15, "#9be9a8"], [0.4, "#40c463"],
+                [0.7, "#30a14e"], [1.0, "#216e39"],
+            ],
+            zmin=0, zmax=max_v,
+            showscale=False,
+            xgap=2, ygap=2,
+            hovertemplate="%{x|%d %b %Y} · %{y}<br>%{z} visites<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        height=140,
+        margin=dict(l=6, r=6, t=6, b=6),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        yaxis=dict(autorange="reversed", showgrid=False, tickfont=dict(size=8)),
+        xaxis=dict(showgrid=False, tickformat="%b", dtick="M1", tickfont=dict(size=8)),
+    )
+    return fig
 
 
 def generar_ics_pacient(pacient: Pacient, cites: List[Cita], protocol: Protocol) -> str:
@@ -834,7 +894,7 @@ st.divider()
 # ------------------------------------------------------------------------------
 # SECCIÓ 3: RESULTATS D'EXECUCIÓ GLOBAL VS. SEQÜENCIAL
 # ------------------------------------------------------------------------------
-st.header("3. Comparativa d'Execució: Mode Seqüencial vs. Mode Global")
+st.header("3. Planificador")
 st.markdown(
     " Comparem l'estratègia **Seqüencial (*Fix & Relax + Warm-Start* per índex de dificultat)** amb la resolució "
     "**Global Simultània** de tots els pacients alhora."
@@ -904,15 +964,20 @@ for col_ui, titol_m, r_data in (
                 else:
                     st.info("Pendent d'executar. Prem el botó superior o executa'l des del menú lateral.")
             else:
-                a1, a2, a3 = st.columns(3)
-                a1.metric("Score Objectiu Z", f"{r_data['score_z']:,}")
-                a2.metric("Dies Presencials", f"{r_data['dies_totals']}", f"{r_data['dies_mitjana']} d/pacient")
-                a3.metric("Temps Càlcul", f"{r_data['temps_s']}s" if r_data["temps_s"] > 0 else "Cache")
-                st.caption(
-                    f"**{r_data['pacients']}** pacients · **{r_data['cites']}** cites · "
-                    f"Espera total: **{r_data['espera_total']} min** · "
-                    f"Canvis edifici A↔B: **{r_data['canvis_edifici']}** · "
-                    f"Canvis sala/box: **{r_data['canvis_sala']}**"
+                a1, a2, a3, a4 = st.columns(4)
+                a1.metric("Solució", "Sí")
+                a2.metric("Temps càlcul", f"{r_data['temps_s']}s" if r_data["temps_s"] > 0 else "—")
+                a3.metric("Cites", f"{r_data['cites']}")
+                a4.metric("Dies presencials", f"{r_data['dies_totals']}")
+                st.dataframe(
+                    pd.DataFrame(r_data["per_pacient"]),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+                st.caption("Visites per dia")
+                st.plotly_chart(
+                    construir_heatmap_visites(r_data.get("cites_obj", [])),
+                    use_container_width=True,
                 )
 
 opcions_vista = ["Seqüencial", "Global"]
