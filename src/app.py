@@ -902,17 +902,6 @@ st.markdown(
     "Un cop garantides les regles dures, el model busca l'agenda **més còmoda possible**. "
     "Ho fa sumant un **cost** per a cada criteri: com més gran és el valor d'un criteri, pitjor és l'agenda en aquell aspecte."
 )
-st.markdown("El cost total que el model minimitza és:")
-st.latex(
-    r"""
-    Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}} \Big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \Big)
-    """
-)
-st.caption(
-    "On $E_k$ és l'escala de normalització del criteri $k$, $w_{p,k}$ el pes del criteri per al pacient $p$ "
-    "(segons el seu perfil) i $\\Phi_{p,k}(x)$ el valor mesurat del criteri a l'agenda $x$. "
-    "L'escala només serveix perquè dies i minuts es puguin sumar de manera comparable."
-)
 
 st.markdown("**Els 7 criteris que minimitzem:**")
 st.markdown(
@@ -926,12 +915,29 @@ st.markdown(
 7. **Amplitud de fase** — compactar cada fase fins a la visita de tancament `A10`.
 """
 )
+
+st.markdown(
+    "**Perfils de pacient:** cada perfil pondera de manera diferent aquests 7 criteris "
+    "(un treballador prioritza compactar dies; un jubilat, evitar desplaçaments i tenir pauses)."
+)
+st.plotly_chart(construir_grafic_pesos_soft(), use_container_width=True)
+
 st.markdown(
     "**En afegir un pacient nou (admissió dinàmica):** es penalitza moure cites ja confirmades "
     "—més si canvia el dia que si només canvia l'hora— per protegir l'estabilitat de l'agenda."
 )
 
-st.plotly_chart(construir_grafic_pesos_soft(), use_container_width=True)
+st.markdown("Amb aquests criteris i pesos, el cost total que el model minimitza és:")
+st.latex(
+    r"""
+    Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}} \Big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \Big)
+    """
+)
+st.caption(
+    "On $E_k$ és l'escala de normalització del criteri $k$, $w_{p,k}$ el pes del criteri per al pacient $p$ "
+    "(segons el seu perfil) i $\\Phi_{p,k}(x)$ el valor mesurat del criteri a l'agenda $x$. "
+    "L'escala només serveix perquè dies i minuts es puguin sumar de manera comparable."
+)
 
 st.divider()
 
