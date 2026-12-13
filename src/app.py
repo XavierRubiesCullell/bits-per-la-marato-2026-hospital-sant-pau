@@ -659,7 +659,7 @@ def construir_calendari_fase_pacient(
             y=0.98,
             yanchor="top",
         ),
-        height=430,
+        height=500,
         margin=dict(l=20, r=20, t=110, b=40),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
