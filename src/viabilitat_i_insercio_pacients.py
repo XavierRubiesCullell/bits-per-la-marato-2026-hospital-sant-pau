@@ -307,9 +307,11 @@ def inserir_pacient_protocol(
     permetre_moure_existents: bool = True,
     temps_limit_segons: float = 90.0,
     perfil_defecte: Optional[str] = None,
+    pes_estabilitat: Optional[int] = None,
 ) -> Optional[Dict[str, Any]]:
     """Encaixa `nou_pacient` dins `id_protocol` aprofitant les `Cita` existents a `estudi`."""
-    pes_estabilitat = PLANIFICACIO.pes_estabilitat
+    if pes_estabilitat is None:
+        pes_estabilitat = PLANIFICACIO.pes_estabilitat
 
     protocol = _obtenir_protocol(estudi, id_protocol)
     pacients = _obtenir_pacients_protocol(estudi, id_protocol)
