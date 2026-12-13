@@ -231,7 +231,14 @@ class Estudi:
         with open(ruta, "r", encoding="utf-8") as f:
             return cls.from_dict(json.load(f))
 
-    def planificar_protocol(self, id_protocol: str) -> None:
+    def planificar_protocol(
+        self,
+        id_protocol: str,
+        temps_limit_segons: float = 300.0,
+        perfil_defecte: Optional[str] = None,
+        estrategia_ordre: str = "facil_primer",
+        mode: str = "sequential",
+    ) -> None:
         """Elimina de llista_cites les cites pertanyents al protocol id_protocol i reconstrueix el calendari."""
         from src.scheduler import planificar_protocol
 
@@ -244,7 +251,14 @@ class Estudi:
 
         self.llista_cites = preservades
         try:
-            noves = planificar_protocol(self, id_protocol)
+            noves = planificar_protocol(
+                self,
+                id_protocol,
+                temps_limit_segons=temps_limit_segons,
+                perfil_defecte=perfil_defecte,
+                estrategia_ordre=estrategia_ordre,
+                mode=mode,
+            )
         except Exception:
             self.llista_cites = cites_anteriors
             raise
@@ -254,3 +268,162 @@ class Estudi:
             return
 
         self.llista_cites = preservades + noves
+
+    def cites_de_pacient(self, id_pacient: str) -> List[Cita]:
+        """Retorna les cites planificades d'un pacient (font de veritat: llista_cites)."""
+        return [c for c in self.llista_cites if c.id_pacient == id_pacient]
+
+    def cites_de_protocol(self, id_protocol: str) -> List[Cita]:
+        """Retorna les cites planificades d'un protocol a partir dels seus pacients."""
+        ids = {p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol}
+        return [c for c in self.llista_cites if c.id_pacient in ids]
+
+    def viabilitat_pacient(
+        self,
+        id_protocol: str,
+        pacient: Pacient,
+    ) -> Dict[str, Any]:
+        """Avalua la dificultat i viabilitat d'incorporar `pacient` a `id_protocol`
+        tenint en compte les cites ja planificades a l'estudi, sense modificar-ne l'estat.
+        """
+        from src.scheduler import avaluar_viabilitat_pacient
+
+        if not any(p.id_protocol == id_protocol for p in self.llista_protocols):
+            raise ValueError(f"No s'ha trobat el protocol {id_protocol} a l'estudi.")
+
+        if any(p.id_pacient == pacient.id_pacient for p in self.llista_pacients):
+            raise ValueError(f"El pacient {pacient.id_pacient} ja existeix a l'estudi.")
+
+        return avaluar_viabilitat_pacient(self, id_protocol, pacient)
+
+    def afegir_pacient_al_protocol(
+        self,
+        id_protocol: str,
+        pacient: Pacient,
+        permetre_moure_existents: bool = True,
+        pes_estabilitat: int = 10,
+        temps_limit_segons: float = 90.0,
+        perfil_defecte: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Afegeix un nou `Pacient` al protocol i el planifica sobre el calendari existent.
+
+        1. Comprova que el protocol existeixi i que el pacient no estigui duplicat.
+        2. Si `pacient.restriccions_calendari` té bloquejos, els incorpora a `llista_bloquejos`.
+        3. Intenta encaixar el nou pacient respectant les cites existents; si no cap i
+           `permetre_moure_existents=True`, reajusta el mínim de cites possibles.
+        4. Si falla, fa rollback complet de pacients, bloquejos i cites.
+        """
+        from src.scheduler import inserir_pacient_protocol
+
+        if not any(p.id_protocol == id_protocol for p in self.llista_protocols):
+            raise ValueError(f"No s'ha trobat el protocol {id_protocol} a l'estudi.")
+
+        if any(p.id_pacient == pacient.id_pacient for p in self.llista_pacients):
+            raise ValueError(f"El pacient {pacient.id_pacient} ja existeix a l'estudi.")
+
+        pacient.id_protocol = id_protocol
+
+        pacients_anteriors = list(self.llista_pacients)
+        bloquejos_anteriors = list(self.llista_bloquejos)
+        cites_anteriors = list(self.llista_cites)
+
+        self.llista_pacients.append(pacient)
+        for bloc in pacient.restriccions_calendari:
+            if bloc not in self.llista_bloquejos:
+                self.llista_bloquejos.append(bloc)
+
+        try:
+            resultat = inserir_pacient_protocol(
+                estudi=self,
+                id_protocol=id_protocol,
+                nou_pacient=pacient,
+                permetre_moure_existents=permetre_moure_existents,
+                pes_estabilitat=pes_estabilitat,
+                temps_limit_segons=temps_limit_segons,
+                perfil_defecte=perfil_defecte,
+            )
+        except Exception:
+            self.llista_pacients = pacients_anteriors
+            self.llista_bloquejos = bloquejos_anteriors
+            self.llista_cites = cites_anteriors
+            raise
+
+        if resultat is None or resultat.get("estat") not in ("OPTIMAL", "FEASIBLE"):
+            self.llista_pacients = pacients_anteriors
+            self.llista_bloquejos = bloquejos_anteriors
+            self.llista_cites = cites_anteriors
+            estat = (resultat or {}).get("estat", "INFEASIBLE")
+            return {
+                "estat": estat,
+                "mode_resolucio": None,
+                "cites_noves_pacient": [],
+                "num_cites_mogudes": 0,
+                "cites_mogudes": [],
+            }
+
+        ids_protocol = {p.id_pacient for p in self.llista_pacients if p.id_protocol == id_protocol}
+        preservades_altres_protocols = [c for c in cites_anteriors if c.id_pacient not in ids_protocol]
+        self.llista_cites = preservades_altres_protocols + resultat["cites_protocol_actualitzades"]
+
+        return {
+            "estat": resultat["estat"],
+            "mode_resolucio": resultat["mode_resolucio"],
+            "cites_noves_pacient": resultat["cites_noves_pacient"],
+            "num_cites_mogudes": len(resultat["cites_mogudes"]),
+            "cites_mogudes": resultat["cites_mogudes"],
+        }
+    
+    def exportar_calendari_html(
+        self,
+        ruta_html: str = "calendari_estudi.html",
+        id_protocol: Optional[str] = None,
+        resultat_insercio: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Genera un calendari mensual interactiu en HTML amb totes les cites,
+        bloquejos base i finestres D0 de l'estudi.
+        """
+        from src.visualitzador import generar_html_calendari
+        from src.utils import resol_ruta
+
+        return generar_html_calendari(
+            estudi=self,
+            ruta_sortida=resol_ruta(ruta_html),
+            id_protocol=id_protocol,
+            resultat_insercio=resultat_insercio,
+        )
+
+    def exportar_grafic_calendari(
+        self,
+        ruta_imatge: str = "calendari_estudi.png",
+        id_protocol: Optional[str] = None,
+        resultat_insercio: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Genera una imatge (PNG/SVG/PDF) de la línia temporal dels pacients,
+        mostrant la disponibilitat base i els dies assignats pel planificador.
+        """
+        from src.visualitzador import generar_grafic_timeline
+        from src.utils import resol_ruta
+
+        return generar_grafic_timeline(
+            estudi=self,
+            ruta_sortida=resol_ruta(ruta_imatge),
+            id_protocol=id_protocol,
+            resultat_insercio=resultat_insercio,
+        )
+
+    def exportar_grafic_protocol(
+        self,
+        ruta_imatge: str = "protocol.png",
+        id_protocol: Optional[str] = None,
+    ) -> str:
+        """Genera una imatge general del protocol: fases, finestres i activitats per fase."""
+        from src.visualitzador import generar_grafic_protocol
+        from src.utils import resol_ruta
+
+        protocol = next(
+            (p for p in self.llista_protocols if p.id_protocol == id_protocol),
+            self.llista_protocols[0] if self.llista_protocols else None,
+        )
+        if protocol is None:
+            raise ValueError("No s'ha trobat cap protocol a l'estudi.")
+        return generar_grafic_protocol(protocol, ruta_sortida=resol_ruta(ruta_imatge))
