@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 import sys
 import time
 from collections import defaultdict
@@ -37,6 +38,28 @@ RUTA_CACHE_GLOB = "outputs/resultats_global.json"
 TEMPS_GLOBAL = 300.0  # El mode global simultani necessita el mateix timing que abans
 
 NOMS_DIES = ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"]
+
+
+class StreamlitLogHandler(logging.Handler):
+    """Escriu els logs del scheduler en un placeholder de Streamlit, en directe."""
+
+    def __init__(self, placeholder, max_lines: int = 500):
+        super().__init__(level=logging.INFO)
+        self.placeholder = placeholder
+        self.max_lines = max_lines
+        self.linies: List[str] = []
+        self.setFormatter(
+            logging.Formatter("%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
+        )
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            self.linies.append(self.format(record))
+            if len(self.linies) > self.max_lines:
+                self.linies = self.linies[-self.max_lines:]
+            self.placeholder.code("\n".join(self.linies), language="bash")
+        except Exception:
+            pass
 
 st.set_page_config(
     page_title="NEURO-RUTA-02 · Planificació Clínica",
@@ -987,21 +1010,33 @@ with st.expander("ℹ️ Com funciona el model (regles, criteris i funció objec
     )
 
 if st.button("⚡ Executar / Actualitzar Tots Dos Modes (Seqüencial + Global)", type="primary"):
-    for nom_m, clau_st, ruta_c in (
-        ("sequential", "res_sequential", RUTA_CACHE_SEQ),
-        ("global", "res_global", RUTA_CACHE_GLOB),
-    ):
-        est_run = copy.deepcopy(estudi_base)
-        temps_mode = TEMPS_GLOBAL if nom_m == "global" else float(temps_limit_sidebar)
-        with st.spinner(f"Executant model en mode {nom_m.upper()} (límit {temps_mode:.0f}s)..."):
-            t0 = time.perf_counter()
-            cites_m = planificar_protocol(
-                est_run, id_protocol, temps_limit_segons=temps_mode, mode=nom_m
-            )
-            dt_m = time.perf_counter() - t0
-            st.session_state[clau_st] = desar_resultat_mode(ruta_c, cites_m, dt_m)
+    with st.status("Executant els dos models (Seqüencial + Global)...", expanded=True) as status:
+        log_placeholder = st.empty()
+        handler = StreamlitLogHandler(log_placeholder)
+        logger_sched = logging.getLogger("neuro_ruta.scheduler")
+        nivell_previ = logger_sched.level
+        logger_sched.setLevel(logging.INFO)
+        logger_sched.addHandler(handler)
+        try:
+            for nom_m, clau_st, ruta_c in (
+                ("sequential", "res_sequential", RUTA_CACHE_SEQ),
+                ("global", "res_global", RUTA_CACHE_GLOB),
+            ):
+                est_run = copy.deepcopy(estudi_base)
+                temps_mode = TEMPS_GLOBAL if nom_m == "global" else float(temps_limit_sidebar)
+                t0 = time.perf_counter()
+                cites_m = planificar_protocol(
+                    est_run, id_protocol, temps_limit_segons=temps_mode, mode=nom_m
+                )
+                dt_m = time.perf_counter() - t0
+                st.session_state[clau_st] = desar_resultat_mode(ruta_c, cites_m, dt_m)
+        finally:
+            logger_sched.removeHandler(handler)
+            logger_sched.setLevel(nivell_previ)
+        st.session_state["log_models"] = list(handler.linies)
+        status.update(label="Models executats", state="complete")
     invalidar_comparativa_perfils()
-    st.rerun()
+    # No st.rerun(): els resultats es recalculen més avall en aquest mateix run.
 
 resum_seq = resumir_execucio_global(estudi_base, protocol_obj, st.session_state.get("res_sequential"))
 resum_glob = resumir_execucio_global(estudi_base, protocol_obj, st.session_state.get("res_global"))
@@ -1036,6 +1071,10 @@ for col_ui, titol_m, r_data in (
                     construir_heatmap_visites(r_data.get("cites_obj", [])),
                     use_container_width=True,
                 )
+
+if st.session_state.get("log_models"):
+    with st.expander("🧾 Log de l'última execució dels models"):
+        st.code("\n".join(st.session_state["log_models"]), language="bash")
 
 st.divider()
 
