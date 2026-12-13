@@ -599,6 +599,8 @@ def _objectiu_estabilitat(
     dia_var = variables["dia_var"]
     slot_var = variables["slot_var"]
     terms: List[Any] = []
+    variables.setdefault("mogut_dia_vars", [])
+    variables.setdefault("mogut_slot_vars", [])
 
     for clau, (d_ref, s_ref) in cites_ref.items():
         if clau not in dia_var:
@@ -609,6 +611,8 @@ def _objectiu_estabilitat(
         model.Add(dia_var[clau] == d_ref).OnlyEnforceIf(mogut_dia.Not())
         model.Add(slot_var[clau] != s_ref).OnlyEnforceIf(mogut_slot)
         model.Add(slot_var[clau] == s_ref).OnlyEnforceIf(mogut_slot.Not())
+        variables["mogut_dia_vars"].append(mogut_dia)
+        variables["mogut_slot_vars"].append(mogut_slot)
         terms.append(pes_estabilitat * ESCALA_ESTABILITAT_DIA * mogut_dia)
         terms.append(pes_estabilitat * ESCALA_ESTABILITAT_SLOT * mogut_slot)
 
@@ -625,20 +629,22 @@ def _afegir_objectiu(
     pesos_custom: Optional[Dict[str, int]],
     cites_referencia_estabilitat: Optional[Dict[Tuple[str, str, str], Tuple[int, int]]],
     pes_estabilitat: int,
+    nomes_estabilitat: bool = False,
 ) -> None:
     dia_var = variables["dia_var"]
     objectiu_terms: List[Any] = []
 
-    for p in pacients:
-        w = _obtenir_pesos_pacient(p, perfil_defecte, perfils_per_pacient, pesos_custom)
-        objectiu_terms.extend(_objectiu_d0(model, p, w, dia_var))
-        contexts = _preparar_context_dies(model, p, w, variables)
-        objectiu_terms.extend(_objectiu_dies_presencials(w, contexts))
-        objectiu_terms.extend(_objectiu_canvi_edifici(model, w, contexts))
-        objectiu_terms.extend(_objectiu_espera(model, w, contexts))
-        objectiu_terms.extend(_objectiu_sales(model, p, w, franges_index, variables))
-        objectiu_terms.extend(_objectiu_respiracio(model, p, w, variables))
-        objectiu_terms.extend(_objectiu_span_fase(model, p, w, protocol, variables))
+    if not nomes_estabilitat:
+        for p in pacients:
+            w = _obtenir_pesos_pacient(p, perfil_defecte, perfils_per_pacient, pesos_custom)
+            objectiu_terms.extend(_objectiu_d0(model, p, w, dia_var))
+            contexts = _preparar_context_dies(model, p, w, variables)
+            objectiu_terms.extend(_objectiu_dies_presencials(w, contexts))
+            objectiu_terms.extend(_objectiu_canvi_edifici(model, w, contexts))
+            objectiu_terms.extend(_objectiu_espera(model, w, contexts))
+            objectiu_terms.extend(_objectiu_sales(model, p, w, franges_index, variables))
+            objectiu_terms.extend(_objectiu_respiracio(model, p, w, variables))
+            objectiu_terms.extend(_objectiu_span_fase(model, p, w, protocol, variables))
 
     objectiu_terms.extend(
         _objectiu_estabilitat(model, cites_referencia_estabilitat, pes_estabilitat, variables)
@@ -658,6 +664,8 @@ def _construir_model_base(
     assignacions_fixades: Optional[Dict[Tuple[str, str, str], Tuple[int, int, int]]] = None,
     cites_referencia_estabilitat: Optional[Dict[Tuple[str, str, str], Tuple[int, int]]] = None,
     pes_estabilitat: int = PLANIFICACIO.pes_estabilitat,
+    nomes_estabilitat: bool = False,
+    max_moguts: Optional[int] = None,
 ) -> Tuple[cp_model.CpModel, Dict[str, Any]]:
     """Construeix el model CP-SAT base per a un conjunt de pacients."""
     model = cp_model.CpModel()
@@ -683,16 +691,13 @@ def _construir_model_base(
             pesos_custom,
             cites_referencia_estabilitat,
             pes_estabilitat,
+            nomes_estabilitat=nomes_estabilitat,
         )
 
-    return model, {
-        "dia_var": variables["dia_var"],
-        "slot_var": variables["slot_var"],
-        "inici_var": variables["inici_var"],
-        "fi_var": variables["fi_var"],
-        "seleccio_franges": variables["seleccio_franges"],
-        "tasques_per_pacient": variables["tasques_per_pacient"],
-    }
+    if max_moguts is not None and variables.get("mogut_dia_vars"):
+        model.Add(sum(variables["mogut_dia_vars"]) <= max_moguts)
+
+    return model, variables
 
 def _obtenir_franja_escollida(
     solver: cp_model.CpSolver, vars_dict: Dict[str, Any], clau: Tuple[str, str, str]
@@ -757,6 +762,8 @@ def _construir_i_resoldre(
     prohibit_assignacio: Optional[Tuple[Tuple[str, str, str], Tuple[int, int]]] = None,
     hints: Optional[Dict[Tuple[str, str, str], Tuple[int, int, int]]] = None,
     incloure_objectiu: bool = True,
+    nomes_estabilitat: bool = False,
+    max_moguts: Optional[int] = None,
 ) -> Tuple[cp_model.CpSolver, Dict[str, Any], int]:
     model, variables = _construir_model_base(
         pacients,
@@ -769,6 +776,8 @@ def _construir_i_resoldre(
         assignacions_fixades=fixades_estrictes or {},
         cites_referencia_estabilitat=cites_ref,
         pes_estabilitat=pes_estabilitat,
+        nomes_estabilitat=nomes_estabilitat,
+        max_moguts=max_moguts,
     )
     if prohibit_assignacio is not None:
         _prohibir_assignacio(model, variables, *prohibit_assignacio)
@@ -809,20 +818,46 @@ def _resoldre_amb_fixacions(
         return None, None, None, None
 
     logger.info("Reajustant calendari amb pes_estabilitat=%d...", pes_estabilitat)
-    solver, variables, status = _construir_i_resoldre(
+    temps_restant = max(TEMPS_MINIM_ETAPA, temps_limit_segons - solver.WallTime())
+
+    # Fase A: minimitzar NOMÉS els canvis (sense SOFT) per trobar una solució
+    # factible que mogui el mínim de cites possible.
+    solver_a, vars_a, status_a = _construir_i_resoldre(
         pacients,
         protocol,
         franges_index,
-        max(TEMPS_MINIM_ETAPA, temps_limit_segons - solver.WallTime()),
+        min(temps_restant * 0.5, 60.0),
         perfil_defecte=perfil_defecte,
         cites_ref=cites_ref,
         pes_estabilitat=pes_estabilitat,
+        nomes_estabilitat=True,
         prohibit_assignacio=prohibit_assignacio,
         hints=fixades_estrictes,
     )
-    if _es_factible(status):
-        return solver, variables, mode_flexible, status
-    return None, None, None, None
+    if not _es_factible(status_a):
+        return None, None, None, None
+
+    moguts = sum(solver_a.Value(v) for v in vars_a.get("mogut_dia_vars", []))
+
+    # Fase B: optimitzar el SOFT mantenint els canvis dins del mínim trobat.
+    temps_b = max(TEMPS_MINIM_ETAPA, temps_restant - solver_a.WallTime())
+    solver_b, vars_b, status_b = _construir_i_resoldre(
+        pacients,
+        protocol,
+        franges_index,
+        temps_b,
+        perfil_defecte=perfil_defecte,
+        cites_ref=cites_ref,
+        pes_estabilitat=pes_estabilitat,
+        max_moguts=moguts,
+        prohibit_assignacio=prohibit_assignacio,
+        hints=fixades_estrictes,
+    )
+    if _es_factible(status_b):
+        return solver_b, vars_b, mode_flexible, status_b
+
+    # Si la fase B no acaba, ens quedem amb la solució de la fase A.
+    return solver_a, vars_a, mode_flexible, status_a
 
 def _extreure_cites_estudi(
     solver: cp_model.CpSolver, variables: Dict[str, Any], pacients: List[Pacient]
