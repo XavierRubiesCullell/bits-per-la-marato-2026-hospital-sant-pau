@@ -829,41 +829,107 @@ st.markdown(
     "**Global Simultània** de tots els pacients alhora."
 )
 
-with st.expander("ℹ️ Com funciona el model (regles, criteris i funció objectiu)", expanded=False):
-    st.markdown("El model resol un problema de programació amb restriccions (CP-SAT) en dues capes:")
+with st.expander("ℹ️ Com funciona el model (regles, perfils i funció objectiu)", expanded=False):
     st.markdown(
-        """
-**1) Regles dures (sempre es compleixen)**
-- **Finestres:** B-A09 fixa el D0 dins `[d0_min, d0_max]`; cada fase dins `[D0+dia_min, D0+dia_max]`.
-- **Ordre:** cada fase després de tancar l'anterior; `A01` primera a S; `A10` última de cada visita.
-- **Dependències:** `A02`←`A03`; `A08`←`A02` + resultats de `A05`/`A06`; `A09`←`A08`; `A06` i `A07` en dies diferents; `A07` només si és elegible/acceptat.
-- **Resultats:** `A03` a D+2 (08:00); `A05`/`A06` a D+1 (08:00).
-- **Recursos:** sense solapaments i +10 min de preparació; 5 min de trasllat (mateix edifici) / 15 min (A↔B); `A04` descans 15 min; màxim actiu diari.
-"""
+        "El planificador divideix el calendari en **blocs de 5 minuts** i resol un model de "
+        "programació amb restriccions (**CP-SAT**) en dues capes: primer assegura el **100% de "
+        "les normes mèdiques** i, dins les agendes vàlides, tria la més còmoda per a la vida de cada pacient."
     )
+
+    # --- CAPA 1: REGLES DURES ---
+    st.markdown("#### 1) Regles clíniques dures (compliment obligatori)")
+    c_h1, c_h2 = st.columns(2)
+    with c_h1:
+        st.markdown(
+            "- **Finestres i àncora D0:** la visita `B-A09` fixa el dia basal **D0** dins `[d0_min, d0_max]`, "
+            "i cada fase queda acotada dins `[D0 + dia_min, D0 + dia_max]`.\n"
+            "- **Ordre de visita:** cap fase s'obre abans de tancar l'anterior; `A01` obre l'Screening (`S`) "
+            "i `A10` tanca sempre cada fase.\n"
+            "- **Precedències i Tau:** `A03 → A02`; `A02 + informes(A05/A06) → A08 → A09`. "
+            "La prova `A07` només es fa en pacients *Tau* i mai coincideix en dia amb `A06`."
+        )
+    with c_h2:
+        st.markdown(
+            "- **Temps d'informe clínic:** els resultats d'`A03` estan disponibles a **D+2 (08:00h)** "
+            "i els d'`A05`/`A06` a **D+1 (08:00h)**.\n"
+            "- **Capacitat:** zero solapaments en consultoris/equips i **+10 min** de reserva "
+            "extra post-prova per la sala.\n"
+            "- **Trasllats i fatiga:** mínim **5 min** entre proves al mateix edifici, **15 min** si canvia "
+            "d'edifici (`A ↔ B`), **15 min** de descans rere `A04` i límit màxim de minuts actius/dia."
+        )
+
+    st.divider()
+
+    # --- CAPA 2: PERFILS PRIMER, CRITERIS DESPRÉS ---
+    st.markdown("#### 2) Perfils humans i criteris de confort (`SOFT`)")
     st.markdown(
-        """
-**2) Criteris SOFT (el model els minimitza)**
-1. **Dies presencials** — quants dies ha de venir el pacient a l'hospital. Com menys, millor.
-2. **Desviació de D0** — com de lluny queda el dia basal respecte del D0 preferit (el punt mig de la seva finestra).
-3. **Canvis d'edifici (A↔B)** — dies en què el pacient ha de creuar entre l'edifici A i el B.
-4. **Espera intradia** — minuts morts entre la primera i l'última prova del mateix dia.
-5. **Fidelitat de sala** — intentar mantenir el mateix consultori/box entre visites del mateix grup.
-6. **Respir post-prova** — fins a 30 min de pausa després d'una prova llarga (≥ 75 min).
-7. **Amplitud de fase** — dies entre la primera prova d'una fase i el seu tancament (`A10`); com més compacte, millor.
-"""
+        "Un calendari «òptim» no és igual per a tothom. Cada pacient té un **perfil** que assigna "
+        "un pes d'importància $w_{p,k} \\in [0, 10]$ a cada molèstia que volem evitar:"
     )
-    st.markdown(
-        "**Pesos per perfil:** cada perfil pondera diferent aquests criteris "
-        "(treballador → compactar dies; jubilat → evitar desplaçaments i tenir pauses)."
+
+    p1, p2, p3 = st.columns(3)
+    p1.info(
+        "**💼 Treballador**\n\n"
+        "Prioritza **venir el mínim de dies** a l'hospital, tancar cada fase ràpid "
+        "i eliminar esperes al passadís, concentrant proves en menys jornades."
     )
+    p2.success(
+        "**🌿 Jubilat**\n\n"
+        "Prioritza la **calma i comoditat física**: evitar canviar d'edifici `A ↔ B`, "
+        "tenir pauses de 30 min rere proves llargues i mantenir sempre la mateixa consulta/box."
+    )
+    p3.warning(
+        "**⚖️ Equilibrat**\n\n"
+        "Reparteix el pes de manera homogènia entre agrupar visites, contenir esperes "
+        "i evitar desplaçaments interns."
+    )
+
+    st.markdown("**Els 7 indicadors que el model mesura i minimitza (amb la seva escala base $E_k$):**")
+    s1, s2 = st.columns(2)
+    with s1:
+        st.markdown(
+            "1. **Dies presencials** *($E = 1000$ pts/dia)* — dies totals que el pacient ve a l'hospital.\n"
+            "2. **Desviació de D0** *($E = 150$ pts/dia)* — distància respecte al dia mig de la seva finestra D0.\n"
+            "3. **Canvis d'edifici A↔B** *($E = 80$ pts/dia)* — dies en què ha de creuar d'un edifici a l'altre.\n"
+            "4. **Fidelitat de sala** *($E = 50$ pts/canvi)* — canvis de consultori/box dins del mateix grup."
+        )
+    with s2:
+        st.markdown(
+            "5. **Amplitud de fase** *($E = 40$ pts/dia)* — dies entre la 1a prova d'una fase i el tancament `A10`.\n"
+            "6. **Respir post-prova** *($E = 4$ pts/min)* — minuts que falten per a 30 min de pausa rere proves ≥ 75 min.\n"
+            "7. **Espera intradia** *($E = 2$ pts/min)* — minuts morts entre la primera entrada i l'última sortida del dia."
+        )
+
     st.plotly_chart(construir_grafic_pesos_soft(), use_container_width=True)
+
+    st.divider()
+
+    # --- CAPA 3: FUNCIÓ OBJECTIU EXPLICADA SENSE AMBIGÜITATS ---
+    st.markdown("#### 3) Funció objectiu: com es calcula el cost total ($Z$)?")
     st.markdown(
-        "**Cost total que es minimitza** (en admissió dinàmica s'hi afegeix una penalització per moure cites confirmades):"
+        "Com que no es poden sumar directament **dies sencers** amb **minuts d'espera**, cada criteri "
+        "es multiplica primer per la seva **escala de normalització ($E_k$)** i després pel **pes del perfil "
+        "del pacient ($w_{p,k}$)**. El solver busca l'agenda amb el **cost $Z$ mínim**:"
     )
-    st.latex(r"Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}} \big( E_k \cdot w_{p,k} \cdot \Phi_{p,k}(x) \big)")
+
+    st.latex(
+        r"Z \;=\; \sum_{p \in P} \sum_{k \in \mathcal{C}} \Big( "
+        r"\underbrace{E_k}_{\text{Escala d'unitats}} \cdot "
+        r"\underbrace{w_{p,k}}_{\text{Pes perfil (0..10)}} \cdot "
+        r"\underbrace{\text{Valor}_{p,k}}_{\text{Dies, minuts o canvis}} \Big)"
+    )
+
     st.caption(
-        "On E_k és l'escala de normalització, w_{p,k} el pes del criteri segons el perfil del pacient i Phi_{p,k}(x) el valor mesurat del criteri."
+        "💡 **Exemple:** per a un *Treballador* ($w_{\\text{dies}}=10,\\; w_{\\text{espera}}=9$), estalviar-li **1 dia d'hospital** "
+        "val $1000 \\times 10 \\times 1 = \\mathbf{10.000\\text{ pts}}$, mentre que esperar **20 min al passadís** costa "
+        "$2 \\times 9 \\times 20 = \\mathbf{360\\text{ pts}}$. Així el model dedueix sol que compensa esperar 20 minuts un matí "
+        "si amb això s'evita fer-lo tornar un altre dia."
+    )
+
+    st.markdown(
+        "**I en la Gestió en viu (quan entra un pacient nou o es reprograma una cita)?**  \n"
+        "Primer s'intenta encaixar amb **0 canvis** sobre l'agenda ja confirmada. Si no hi ha buit i es permet reajustar, "
+        "s'afegeix una penalització d'estabilitat que protegeix les cites existents (prioritzant moure només l'hora abans que canviar el dia):"
     )
 
 if st.button("⚡ Executar / Actualitzar Tots Dos Modes (Seqüencial + Global)", type="primary"):
