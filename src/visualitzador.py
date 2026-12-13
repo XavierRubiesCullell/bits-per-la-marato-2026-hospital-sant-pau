@@ -10,6 +10,8 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+from src.config import PLANIFICACIO
+
 if TYPE_CHECKING:
     from src.models import Estudi
 
@@ -140,7 +142,7 @@ def generar_html_calendari(
                     edif_str = f"Ed.{''.join(edifs)}" if edifs else ""
                     es_nova = c.id_cita in ids_cites_noves
                     anterior = cites_mogudes_map.get((c.id_pacient, c.id_prova))
-                    es_d0 = c.id_prova == "B-A09"
+                    es_d0 = c.id_prova == PLANIFICACIO.activitat_d0
 
                     tag_extra = ""
                     if es_nova:
