@@ -174,15 +174,15 @@ def construir_taula_activitats_protocol(protocol: Protocol, filtre_fase: str = "
             files.append({
                 "Prova": act.id_prova,
                 "Activitat": act.nom_activitat,
-                "Finestra Fase (vs D0)": f"[{fase.dia_min:+d}, {fase.dia_max:+d}] dies",
+                "Finestra": f"[{fase.dia_min:+d}, {fase.dia_max:+d}] dies",
                 "Durada": f"{act.minuts_durada} min",
-                "Recursos Simultanis": " + ".join(act.grups_consultoris_simultanis) or "—",
+                "Recursos": " + ".join(act.grups_consultoris_simultanis) or "—",
                 "Servei": act.servei,
-                "Condició": "Només Tau" if act.opcional else "Obligatòria",
-                "Genera Informe": f"D+{act.dies_generacio_informe} (08:00h)" if act.dies_generacio_informe > 0 else "—",
-                "Precedències (Requereix)": ", ".join(reqs) if reqs else "—",
-                "Incompatible Dia Amb": ", ".join(act.incompatible_dia_amb) if act.incompatible_dia_amb else "—",
-                "Descans Post": f"{act.descans_posterior_min} min" if act.descans_posterior_min > 0 else "5m / 15m (A↔B)",
+                "Cond.": "Només Tau" if act.opcional else "Obligatòria",
+                "Informe": f"D+{act.dies_generacio_informe} (08:00h)" if act.dies_generacio_informe > 0 else "—",
+                "Requereix": ", ".join(reqs) if reqs else "—",
+                "Incompat.": ", ".join(act.incompatible_dia_amb) if act.incompatible_dia_amb else "—",
+                "Descans": f"{act.descans_posterior_min} min" if act.descans_posterior_min > 0 else "5m / 15m (A↔B)",
             })
         return pd.DataFrame(files)
 
@@ -199,22 +199,22 @@ def construir_taula_activitats_protocol(protocol: Protocol, filtre_fase: str = "
                 agrupat[act.id_activitat] = {
                     "Codi": act.id_activitat,
                     "Activitat": act.nom_activitat,
-                    "Fases on s'aplica": [fase.id_fase],
+                    "Fases": [fase.id_fase],
                     "Durada": f"{act.minuts_durada} min",
-                    "Recursos Simultanis (+10m neteja)": " + ".join(act.grups_consultoris_simultanis) or "—",
-                    "Condició": "Opcional (Tau)" if act.opcional else "Obligatòria",
-                    "Informe Clínic": f"D+{act.dies_generacio_informe} (08:00h)" if act.dies_generacio_informe > 0 else "—",
-                    "Precedències": ", ".join(reqs) if reqs else "—",
-                    "Incompatible Dia": ", ".join(incomps) if incomps else "—",
-                    "Descans Post-Prova": f"{act.descans_posterior_min} min" if act.descans_posterior_min > 0 else "Estàndard (5/15m)",
+                    "Recursos": " + ".join(act.grups_consultoris_simultanis) or "—",
+                    "Cond.": "Opcional (Tau)" if act.opcional else "Obligatòria",
+                    "Informe": f"D+{act.dies_generacio_informe} (08:00h)" if act.dies_generacio_informe > 0 else "—",
+                    "Requereix": ", ".join(reqs) if reqs else "—",
+                    "Incompat.": ", ".join(incomps) if incomps else "—",
+                    "Descans": f"{act.descans_posterior_min} min" if act.descans_posterior_min > 0 else "Estàndard (5/15m)",
                 }
             else:
-                agrupat[act.id_activitat]["Fases on s'aplica"].append(fase.id_fase)
+                agrupat[act.id_activitat]["Fases"].append(fase.id_fase)
 
     files_resum = []
     for k in sorted(agrupat.keys()):
         item = agrupat[k]
-        item["Fases on s'aplica"] = ", ".join(item["Fases on s'aplica"])
+        item["Fases"] = ", ".join(item["Fases"])
         files_resum.append(item)
     return pd.DataFrame(files_resum)
 
@@ -808,10 +808,16 @@ filtre_fase_act = st.selectbox(
     options=opcions_filtre_act,
     format_func=lambda x: "Catàleg consolidat per tipus d'activitat (A01..A11)" if x == "Resum per activitat" else f"Detall de la Fase {x}",
 )
+df_act = construir_taula_activitats_protocol(protocol_obj, filtre_fase_act)
+_amplades = {"Activitat": "medium", "Requereix": "medium"}
+_config_act = {
+    c: st.column_config.TextColumn(width=_amplades.get(c, "small")) for c in df_act.columns
+}
 st.dataframe(
-    construir_taula_activitats_protocol(protocol_obj, filtre_fase_act),
+    df_act,
     use_container_width=True,
     hide_index=True,
+    column_config=_config_act,
 )
 
 st.divider()
