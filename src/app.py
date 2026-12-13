@@ -801,7 +801,6 @@ with _col_est:
         "Estudi actiu",
         ["NEURO-RUTA 02"],
         index=0,
-        help="De moment treballem amb un únic estudi. El panell està pensat per externalitzar-se a més protocols.",
     )
 
 st.title("NEURO-RUTA-02 · Planificació Clínica d'Assajos d'Alta Complexitat")
