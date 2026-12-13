@@ -551,22 +551,22 @@ def generar_grafic_protocol(
 
     # Línia D0
     ax.axvline(0, color="#dc2626", linestyle="--", linewidth=1.2, zorder=1)
-    ax.text(0, n - 0.3, "D0 (basal B-A09)", color="#dc2626", ha="center", va="bottom", fontsize=9, fontweight="bold")
+    ax.text(0, n + 0.35, "D0 (basal B-A09)", color="#dc2626", ha="center", va="bottom", fontsize=9, fontweight="bold")
 
     ax.set_yticks([n - 1 - i for i in range(n)])
     ax.set_yticklabels([f"{f.id_fase} · {f.nom_fase}" for f in fases], fontsize=10, fontweight="medium")
     ax.set_xlim(offset_min - 4, offset_max + 85)
-    ax.set_ylim(-0.7, n - 0.2)
+    ax.set_ylim(-0.7, n + 0.9)
     ax.set_xlabel("Dies respecte D0 (D0 = dia basal B-A09)", fontsize=10, fontweight="bold")
     ax.set_ylabel("Fase del protocol", fontsize=10, fontweight="bold")
     ax.grid(axis="x", linestyle="--", alpha=0.45, color="#cbd5e1")
     ax.set_title(
         f"Protocol {protocol.id_protocol} · fases, finestres i activitats",
-        fontsize=13, fontweight="bold", pad=12,
+        fontsize=13, fontweight="bold", pad=16,
     )
 
     # Capçalera de la columna d'activitats
-    ax.text(offset_max + 8, n - 0.2, "Activitats de la fase", fontsize=9, fontweight="bold", color="#475569")
+    ax.text(offset_max + 8, n + 0.35, "Activitats de la fase", fontsize=9, fontweight="bold", color="#475569")
     # Nota al peu (fora dels eixos, inclosa pel bbox tight)
     fig.text(
         0.01, 0.005,
