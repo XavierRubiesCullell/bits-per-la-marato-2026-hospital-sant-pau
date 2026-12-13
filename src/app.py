@@ -460,14 +460,20 @@ def construir_grafic_pesos_soft() -> go.Figure:
         )
     fig.update_layout(
         barmode="group",
-        title="Comparativa de Pesos SOFT (0..10) segons el Perfil del Pacient",
-        height=340,
-        margin=dict(l=15, r=15, t=45, b=25),
+        title=dict(
+            text="Comparativa de Pesos SOFT (0..10) segons el Perfil del Pacient",
+            x=0.0,
+            xanchor="left",
+            y=0.98,
+            yanchor="top",
+        ),
+        height=400,
+        margin=dict(l=15, r=15, t=95, b=25),
         plot_bgcolor="#ffffff",
         paper_bgcolor="#ffffff",
         xaxis=dict(title="Pes relatiu w (0 = irrellevant, 10 = màxima prioritat)", range=[0, 10.5], gridcolor="#f1f5f9"),
         yaxis=dict(autorange="reversed"),
-        legend=dict(orientation="h", y=1.13, x=0),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left"),
     )
     return fig
 
@@ -970,7 +976,13 @@ with st.expander("ℹ️ Com funciona el model (regles, criteris i funció objec
     st.markdown(
         """
 **2) Criteris SOFT (el model els minimitza)**
-1. Dies presencials · 2. Desviació de D0 · 3. Canvis d'edifici A↔B · 4. Espera intradia · 5. Fidelitat de sala · 6. Respir post-prova · 7. Amplitud de fase.
+1. **Dies presencials** — quants dies ha de venir el pacient a l'hospital. Com menys, millor.
+2. **Desviació de D0** — com de lluny queda el dia basal respecte del D0 preferit (el punt mig de la seva finestra).
+3. **Canvis d'edifici (A↔B)** — dies en què el pacient ha de creuar entre l'edifici A i el B.
+4. **Espera intradia** — minuts morts entre la primera i l'última prova del mateix dia.
+5. **Fidelitat de sala** — intentar mantenir el mateix consultori/box entre visites del mateix grup.
+6. **Respir post-prova** — fins a 30 min de pausa després d'una prova llarga (≥ 75 min).
+7. **Amplitud de fase** — dies entre la primera prova d'una fase i el seu tancament (`A10`); com més compacte, millor.
 """
     )
     st.markdown(
