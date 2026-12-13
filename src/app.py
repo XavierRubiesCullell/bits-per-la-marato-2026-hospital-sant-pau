@@ -863,7 +863,7 @@ with st.sidebar:
                             pacient=copy.deepcopy(pac_lliure_obj),
                             permetre_moure_existents=permetre_moure_sb,
                             pes_estabilitat=pes_stab_sb,
-                            temps_limit_segons=max(300.0, float(temps_limit_sidebar)),
+                            temps_limit_segons=max(180.0, float(temps_limit_sidebar)),
                         )
                         st.session_state["resultat_9p_mes_1"] = res_ins
                         st.session_state["vista_activa"] = "Simulació 9+1"
@@ -1258,7 +1258,7 @@ with tab_intro:
 
             s1, s2 = st.columns(2)
             permetre_moure = s1.checkbox("Permetre moure cites existents", value=True)
-            temps_sim = s2.slider("Temps mínim CP-SAT (s)", 300, 600, 300, 60, help="La inserció d'un pacient nou sobre una agenda plena necessita temps per trobar una solució estable.")
+            temps_sim = s2.slider("Temps mínim CP-SAT (s)", 180, 600, 180, 60, help="La inserció d'un pacient nou sobre una agenda plena necessita temps per trobar una solució estable.")
 
             b_viab, b_ins = st.columns(2)
             accio_viab = b_viab.form_submit_button("🔍 Avaluar viabilitat", use_container_width=True)
@@ -1348,7 +1348,7 @@ with tab_cites:
         )
         g1, g2 = st.columns(2)
         permetre_moure_c = g1.checkbox("Permetre moure cites existents", value=True, key="cites_moure")
-        temps_c = g2.slider("Temps mínim CP-SAT (s)", 300, 600, 300, 60, key="cites_temps")
+        temps_c = g2.slider("Temps mínim CP-SAT (s)", 180, 600, 180, 60, key="cites_temps")
 
         if st.button("🔁 Cancel·lar i reprogramar", type="primary", key="btn_reprogramar"):
             try:
