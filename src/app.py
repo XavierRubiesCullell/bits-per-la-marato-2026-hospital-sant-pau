@@ -833,39 +833,64 @@ st.header("2. Formulació del Motor Matemàtic")
 
 st.subheader("2.1 Regles Clíniques Obligatòries (`HARD Constraints`)")
 st.markdown(
-    "Totes les solucions generades pel motor compleixen de manera estricta les normes mèdiques i logístiques de l'hospital:"
+    "Totes les solucions generades pel motor compleixen de manera estricta **les normes del protocol**:"
 )
-st.markdown(
-    """
-**Àncora basal i ordre de fases**
-- L'administració basal `B-A09` determina el dia **D0** del pacient, dins la seva finestra permesa `[d0_min, d0_max]`.
-- Cada visita de les 8 fases (`S` … `W24`) queda acotada dins `[D0 + dia_min, D0 + dia_max]`.
-- Cada fase requereix que l'anterior hagi acabat: no s'inicia una fase fins a tancar l'anterior amb `A10`.
 
-**Requeriments a cada fase**
-- `A02` (visita) requereix haver fet `A03` (extracció).
-- `A08` (revisió) requereix `A02` i els resultats de `A05` (RM cerebral) i `A06` (PET amiloide).
-- `A09` (administració) requereix `A08`.
-- `A06` (PET amiloide) i `A07` (PET tau) en dies diferents.
-- `A10` (tancament) ha de ser l'última activitat de la visita.
+tab_a, tab_b, tab_c, tab_d = st.tabs([
+    "🧭 Àncora i fases",
+    "🔗 Requeriments per visita",
+    "🚶 Descansos i trasllats",
+    "📄 Generació de resultats",
+])
 
-**Requeriments a S (selecció)**
-- La primera activitat ha de ser `A01` (consentiment informat).
-- `A08` requereix els resultats de `A03` (constants i extracció).
-- `A07` (PET tau) només si el pacient és accessible i l'accepta.
-
-**Descansos i trasllats**
-- `A04` (avaluació neuropsicològica) requereix un descans posterior de 15 minuts (i es pren només aquest descans, no se suma).
-- Mínim 5 min entre proves de sales d'un mateix edifici i 15 min entre sales d'edificis diferents (A↔B).
-- Cal reservar 10 minuts addicionals de cada recurs a cada activitat (preparació i neteja).
-- El temps total de proves d'un participant no pot superar el seu màxim actiu diari.
-
-**Generació de resultats**
-- `A03`: a les 08:00 del segon dia natural posterior.
-- `A05`: a les 08:00 del dia natural posterior.
-- `A06`: a les 08:00 del dia natural posterior.
+with tab_a:
+    st.markdown(
+        """
+- L'administració basal `B-A09` fixa el dia **D0** dins `[d0_min, d0_max]`.
+- Cada fase (`S` … `W24`) queda dins `[D0 + dia_min, D0 + dia_max]`.
+- No s'inicia una fase fins a tancar l'anterior amb `A10`.
 """
-)
+    )
+
+with tab_b:
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown(
+            """
+- `A02` ← `A03`
+- `A08` ← `A02` + resultats de `A05` i `A06`
+- `A09` ← `A08`
+- `A10` és l'última de la visita
+"""
+        )
+    with c2:
+        st.markdown(
+            """
+- `A06` i `A07` en dies diferents
+- `A07` només si accessible i acceptat
+- A `S`: `A01` és la primera
+- A `S`: `A08` ← resultats de `A03`
+"""
+        )
+
+with tab_c:
+    st.markdown(
+        """
+- `A04`: descans posterior de **15 min** (no se suma)
+- **5 min** entre sales del mateix edifici; **15 min** entre edificis (A↔B)
+- **+10 min** de reserva de cada recurs per activitat
+- El total de proves diàries no supera el **màxim actiu** del pacient
+"""
+    )
+
+with tab_d:
+    st.markdown(
+        """
+- `A03`: 08:00 del **D+2**
+- `A05`: 08:00 del **D+1**
+- `A06`: 08:00 del **D+1**
+"""
+    )
 
 st.subheader("2.2 Definició de la Funció Objectiu Multi-Criteri i Proposta `SOFT`")
 st.markdown(
