@@ -1098,13 +1098,12 @@ else:
     cites_fase_kpi = [c for c in kpis_pac["llista_cites"] if c.id_prova.startswith(f"{fase_sel}-")]
     kpis_fase = calcular_kpis_pacient(estudi_base, cites_fase_kpi, pac_obj, protocol_obj)
 
-    m1, m2, m3, m4, m5, m6 = st.columns(6)
+    m1, m2, m3, m4, m5 = st.columns(5)
     m1.metric("Perfil del Pacient", (pac_obj.perfil or "equilibrat").capitalize())
     m2.metric("Data Basal D0", kpis_pac["dia_d0"] or "—")
     m3.metric(f"Cites ({fase_sel})", f"{kpis_fase['cites']}")
     m4.metric(f"Dies presencials ({fase_sel})", f"{kpis_fase['dies_presencials']}")
     m5.metric(f"Espera intradia ({fase_sel})", f"{kpis_fase['espera_min']} min")
-    m6.metric(f"Canvis edif./sala ({fase_sel})", f"{kpis_fase['canvis_edifici']} · {kpis_fase['canvis_sala']}")
 
     # Visualització horària de la fase i les seves restriccions
     fig_fase, notes_fase = construir_calendari_fase_pacient(
