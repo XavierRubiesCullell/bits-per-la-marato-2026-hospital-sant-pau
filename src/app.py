@@ -297,6 +297,14 @@ def calcular_kpis_pacient(
     }
 
 
+def _format_temps(segons: float) -> str:
+    if not segons or segons <= 0:
+        return "—"
+    if segons >= 60:
+        return f"{int(segons) // 60} min {int(segons) % 60} s"
+    return f"{segons:.1f} s"
+
+
 def resumir_execucio_global(
     estudi_base: Estudi,
     protocol: Protocol,
@@ -964,11 +972,12 @@ for col_ui, titol_m, r_data in (
                 else:
                     st.info("Pendent d'executar. Prem el botó superior o executa'l des del menú lateral.")
             else:
-                a1, a2, a3, a4 = st.columns(4)
-                a1.metric("Solució", "Sí")
-                a2.metric("Temps càlcul", f"{r_data['temps_s']}s" if r_data["temps_s"] > 0 else "—")
-                a3.metric("Cites", f"{r_data['cites']}")
-                a4.metric("Dies presencials", f"{r_data['dies_totals']}")
+                r1c1, r1c2 = st.columns(2)
+                r1c1.metric("Solució", "Sí")
+                r1c2.metric("Temps càlcul", _format_temps(r_data["temps_s"]))
+                r2c1, r2c2 = st.columns(2)
+                r2c1.metric("Cites", f"{r_data['cites']}")
+                r2c2.metric("Dies presencials", f"{r_data['dies_totals']}")
                 st.dataframe(
                     pd.DataFrame(r_data["per_pacient"]),
                     use_container_width=True,
